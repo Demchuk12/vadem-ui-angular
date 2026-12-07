@@ -431,6 +431,7 @@
   },
   "@vadem/ui/chart": {
     "exports": [
+      "vdArcPath",
       "vdAreaPath",
       "VdBand (type)",
       "vdBands",
@@ -442,6 +443,10 @@
       "VdChartKind (type)",
       "VdChartRange (type)",
       "VdChartSeries (type)",
+      "vdDonutAngles",
+      "VdDonutChart",
+      "VdDonutSlice (type)",
+      "vdDonutSlices",
       "vdExtent",
       "vdLinearScale",
       "VdLinearScale (type)",
@@ -488,6 +493,22 @@
         "outputs": [
           "pointerLeave"
         ]
+      },
+      "VdDonutChart": {
+        "kind": "component",
+        "selector": "vd-donut-chart",
+        "inputs": [
+          "categories",
+          "description",
+          "format",
+          "loading",
+          "maxSlices",
+          "otherLabel",
+          "title",
+          "totalLabel",
+          "values"
+        ],
+        "outputs": []
       },
       "VdLineChart": {
         "kind": "component",

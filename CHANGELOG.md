@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 - 2026-12-07
+
+### Added
+
+- Chart: `vd-donut-chart` for the parts of one total, such as a month's spending by category.
+  The total sits in the centre of the ring, and a list shows every part with value and share,
+  largest first. Hovering a slice or a row pairs them: the slice pops out and a tooltip outside
+  the ring shows the part's value and share. Past `maxSlices` (default 6) the smallest parts
+  merge into a neutral "Other". The list is the accessible data; the ring is decorative. Tokens
+  `--vd-donut-size`, `--vd-donut-track`; helpers `vdDonutSlices`, `vdDonutAngles`, `vdArcPath`;
+  locale keys `chart.totalLabel`, `chart.otherLabel` (en, uk).
+
 ## 0.7.0 - 2026-11-26
 
 ### Added

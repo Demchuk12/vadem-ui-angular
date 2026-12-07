@@ -62,6 +62,27 @@ test('the data table is the accessible twin of the chart', async ({ page }) => {
   await expect(stacked.locator('svg')).toBeHidden();
 });
 
+test('donut pairs slices with list rows; the hovered slice pops out with a tooltip', async ({
+  page,
+}) => {
+  await openGallery(page, 'chart');
+  const donut = page
+    .locator('vd-donut-chart')
+    .filter({ has: page.getByText('Витрати за грудень', { exact: true }) });
+  await expect(donut.getByRole('listitem')).toHaveCount(6);
+  await expect(donut.getByRole('listitem').last()).toContainText('Other');
+  await expect(donut.locator('.vd-donut__center')).toContainText('26 409');
+  await donut.locator('.vd-donut__slice').nth(1).hover();
+  await expect(donut.locator('.vd-donut__tooltip')).toContainText('Комуналка');
+  await expect(donut.locator('.vd-donut__tooltip')).toContainText('16%');
+  await expect(donut.locator('.vd-donut__item[data-active]')).toContainText('4 310');
+  await expect(donut.locator('.vd-donut__slice[data-muted]')).toHaveCount(5);
+  await expect(donut.locator('.vd-donut__slice[data-active]')).toHaveCSS('scale', '1.05');
+  await page.mouse.move(0, 0);
+  await expect(donut.locator('.vd-donut__tooltip')).toHaveCount(0);
+  await expect(donut.locator('.vd-donut__center')).toContainText('Витрачено');
+});
+
 test('dashboard emphasises the peak day and keeps the chart keyboard reachable', async ({
   page,
 }) => {

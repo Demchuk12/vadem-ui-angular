@@ -42,6 +42,10 @@
   .vd-chart [data-series='8'] {
     --vd-chart-series: var(--vd-color-chart-8);
   }
+  /* A donut's merged remainder ("Other") is neutral, never a palette slot of its own. */
+  .vd-chart [data-series='rest'] {
+    --vd-chart-series: var(--vd-color-text-subtle);
+  }
 
   .vd-chart__figure {
     display: grid;
@@ -360,10 +364,171 @@
     translate: -50% -50%;
   }
 
+  /* ---------------------------------------------------------------- donut */
+
+  /* Ring and list stack on narrow containers and sit side by side from 30rem. */
+  .vd-donut-chart {
+    --vd-donut-size: 12rem;
+    --vd-donut-track: var(--vd-color-fill);
+
+    container-type: inline-size;
+  }
+  .vd-donut {
+    display: grid;
+    gap: var(--vd-space-4);
+    align-items: center;
+  }
+  @container (min-width: 30rem) {
+    .vd-donut {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--vd-space-6);
+    }
+  }
+  /* Ring geometry and its tooltip anchor are not mirrored in RTL; text inside sets its own. */
+  .vd-donut__ring {
+    position: relative;
+    direction: ltr;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    inline-size: min(100%, var(--vd-donut-size));
+    aspect-ratio: 1;
+  }
+  /* Geometry runs clockwise from 12 o'clock in every writing direction. */
+  .vd-donut__svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    direction: ltr;
+  }
+  .vd-donut__track {
+    fill: var(--vd-donut-track);
+  }
+  /* The surface-coloured stroke is the 2px gap between neighbouring slices. The highlighted slice
+     moves out along its middle and grows a little (offset from the component, in ring units). */
+  .vd-donut__slice {
+    fill: var(--vd-chart-series);
+    stroke: var(--vd-chart-surface);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    transition:
+      fill var(--vd-duration-fast) var(--vd-ease-out),
+      translate var(--vd-duration-base) var(--vd-ease-out),
+      scale var(--vd-duration-base) var(--vd-ease-out);
+  }
+  .vd-donut__slice[data-active] {
+    translate: var(--vd-donut-dx, 0) var(--vd-donut-dy, 0);
+    scale: 1.05;
+  }
+  .vd-donut__slice[data-muted] {
+    fill: color-mix(in oklch, var(--vd-chart-series) 35%, transparent);
+  }
+  /* The centre text must fit the hole (70% of the ring). */
+  .vd-donut__center {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--vd-space-0-5);
+    max-inline-size: 62%;
+    margin: 0;
+    text-align: center;
+  }
+  .vd-donut__center-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--vd-color-text-muted);
+    font-size: var(--vd-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vd-donut__center-value {
+    color: var(--vd-color-text);
+    font-size: var(--vd-text-lg);
+    font-weight: var(--vd-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--vd-leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  /* Opens away from the ring along its slice: right of a slice at 3 o'clock, above one at 12. */
+  .vd-donut__tooltip {
+    z-index: 2;
+    translate: calc(-50% + 50% * var(--vd-donut-tip-sin, 0) + var(--vd-donut-tip-shift, 0px))
+      calc(-50% - 50% * var(--vd-donut-tip-cos, 1));
+  }
+  .vd-donut__tooltip-figures {
+    display: flex;
+    align-items: baseline;
+    gap: var(--vd-space-2);
+  }
+
+  .vd-donut__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--vd-text-sm);
+  }
+  .vd-donut__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 3.5em;
+    align-items: center;
+    gap: var(--vd-space-3);
+    padding-block: var(--vd-space-2);
+    padding-inline: var(--vd-space-2);
+    border-radius: var(--vd-radius-sm);
+  }
+  .vd-donut__item + .vd-donut__item {
+    border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+  }
+  .vd-donut__item[data-active] {
+    background: var(--vd-color-fill);
+  }
+  .vd-donut__name {
+    overflow-wrap: anywhere;
+    color: var(--vd-color-text);
+  }
+  .vd-donut__value {
+    color: var(--vd-color-text);
+    font-weight: var(--vd-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .vd-donut__share {
+    color: var(--vd-color-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .vd-donut-chart .vd-chart__figure[data-loading] .vd-donut {
+    opacity: 0.5;
+    transition: opacity var(--vd-duration-base) var(--vd-ease-out);
+  }
+  /* First appearance: the ring turns into place as it fades in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .vd-donut__marks {
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+      animation: vd-donut-in var(--vd-duration-slow) var(--vd-ease-out);
+    }
+  }
+  @keyframes vd-donut-in {
+    from {
+      opacity: 0;
+      rotate: -60deg;
+      scale: 0.9;
+    }
+  }
+
   @media (forced-colors: active) {
     /* Keep series hues; the legend and data table carry identity as text. */
     .vd-chart__svg,
     .vd-chart__key,
+    .vd-donut__svg,
     .vd-sparkline {
       forced-color-adjust: none;
     }

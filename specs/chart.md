@@ -3,7 +3,8 @@
 Status: draft · Pattern: SVG figure with a data-table twin; method: dataviz (form, color, marks,
 interaction, accessibility)
 
-`vd-bar-chart`, `vd-line-chart` and `vd-sparkline` render data the application already has.
+`vd-bar-chart`, `vd-line-chart`, `vd-donut-chart` and `vd-sparkline` render data the application
+already has.
 Values are plain numbers; text comes from `format` (default `Intl.NumberFormat` in the locale).
 
 ## Choosing a form
@@ -13,13 +14,16 @@ Values are plain numbers; text comes from `format` (default `Intl.NumberFormat` 
 | One current value + change | Stat (`vd-stat`), optionally with a sparkline |
 | Compare magnitude across categories | Bar chart, one series (accent); `highlight` for emphasis |
 | Distinct series side by side | Bar chart, grouped (2–8 series, categorical palette) |
-| Part-to-whole | Bar chart, `stacked` (no donut: angles compare worse than lengths) |
+| Part-to-whole across categories (per month, per region) | Bar chart, `stacked` |
+| Part-to-whole of one total (this month's spending by category) | Donut, with its list |
 | Trend over ordered categories | Line chart; one series gets an area wash |
 | Long category names | Bar chart, `orientation="horizontal"` |
 
 Never two value axes. Two measures of different scale are two charts.
 
 ## Anatomy
+
+Bar and line:
 
 ```html
 <vd-bar-chart class="vd-bar-chart" data-orientation="vertical">
@@ -52,6 +56,29 @@ Never two value axes. Two measures of different scale are two charts.
 </vd-bar-chart>
 ```
 
+Donut (no data-table toggle: the list is the data):
+
+```html
+<vd-donut-chart class="vd-chart vd-donut-chart">
+  <figure class="vd-chart__figure" aria-labelledby="title-id">
+    <figcaption class="vd-chart__head">…</figcaption>
+    <div class="vd-donut">                                 <!-- side by side from 30rem -->
+      <div class="vd-donut__ring">
+        <svg class="vd-donut__svg" aria-hidden="true">    <!-- proportions only -->
+          <path class="vd-donut__track" />
+          <g class="vd-donut__marks"><path class="vd-donut__slice" data-series="1" /></g>
+        </svg>
+        <p class="vd-donut__center">Разом <span>26 409 ₴</span></p>
+        <div class="vd-chart__tooltip vd-donut__tooltip" aria-hidden="true">…</div>  <!-- hovered part -->
+      </div>
+      <ul class="vd-donut__list" role="list">
+        <li class="vd-donut__item">key · name · value · share</li>
+      </ul>
+    </div>
+  </figure>
+</vd-donut-chart>
+```
+
 ## Props
 
 | Name | Type | Default | Notes |
@@ -73,13 +100,18 @@ Never two value axes. Two measures of different scale are two charts.
 | ranges (line) | `{ from, to, label, tone? }[]` | `[]` | Highlighted stretches of categories (indexes, inclusive) behind the marks; see Ranges |
 | rangeLabel (line) | string | locale: `chart.rangeLabel` | Header of the ranges column in the data table |
 | zero (line) | boolean | true | `false` fits the value axis to the data (heart rate, weight); the area rests on the plot floor. Bars always start at zero |
+| categories, values (donut) | `string[]`, `(number \| null)[]` | `[]` | Parallel; zero, negative and missing parts are left out |
+| maxSlices (donut) | number | 6 | 2..8 slices; past it the smallest parts merge into one neutral slice |
+| totalLabel (donut) | string | locale: `chart.totalLabel` | Caption of the centre total |
+| otherLabel (donut) | string | locale: `chart.otherLabel` | Name of the merged slice |
 | values, label (sparkline) | `number[]`, string | required label | `role="img"`, spoken summary (locale `chart.trendSummary`) |
 
 ## Color
 
 One series uses the accent. Several use `--vd-color-chart-1..8` in order, never cycled; an
 entity keeps its slot when others are filtered out (pass series in a stable order). The palette
-is validated for color-vision deficiency in both themes (D106). Slot 4 is 2.3:1 on the light
+is validated for color-vision deficiency in both themes (D106). A donut takes slots in order of size
+(largest first) and gives its merged remainder the neutral `data-series="rest"`. Slot 4 is 2.3:1 on the light
 surface, which the always-present legend and data table relieve. Text never takes a series
 color: values, labels and legends use text tokens; identity sits in the key beside the text.
 
@@ -91,6 +123,11 @@ surface ring. Grid lines are 1px solid in the border color; zero is a step stron
 labels are thinned so they never overlap; horizontal bars reserve up to 40% for names.
 Lines get direct end labels for 2–4 series; labels that would collide are dropped (the legend
 still names every series).
+
+Donut: a ring 15% of its diameter thick (the hole is 70%), slices separated by 2px surface gaps,
+no rounded ends, starting at 12 o'clock and running clockwise in every writing direction. A single
+part is a full ring without a seam. The centre holds the total in large tabular figures. The
+highlighted slice moves out along its middle and grows by 5%.
 
 ## Ranges
 
@@ -120,6 +157,7 @@ ranges as a dashed outline.
 | Arrow keys, Home, End | Move between categories; tooltip follows focus |
 | Leaving | Tooltip hides |
 | Table toggle | Swaps the plot for a data table (`aria-pressed`), the same values in full |
+| Pointer over a donut slice or list row | Pairs them: the row is highlighted, the slice pops out while the others recede, and a tooltip outside the ring names the part with value and share; it stays inside the chart |
 
 Tooltips list every series at that category, value first (strong) then name (muted), keyed by a
 short line. They are visual only (`aria-hidden`); the focused category's accessible name carries
@@ -135,16 +173,23 @@ from the zero line and lines draw themselves (`duration-slow`); later data, size
 do not animate, and reduced motion turns it off. Forced colors: series
 hues are kept (`forced-color-adjust: none`) while legend and table carry identity as text.
 
+A donut is the exception to the table twin: its ring and tooltip are hidden from assistive
+technology and its list, always visible, is the data: every part's name, value and share in order
+of size, read as "Продукти: 12 840 ₴, 49%". Hovering only pairs ring and list visually, so it
+needs no keyboard equivalent. Shares are whole percents; a part that would round to 0 reads "<1%".
+
 ## Component tokens
 
 `--vd-chart-range-fill` → color-fill (`accent` tone: color-action-subtle);
 `--vd-chart-surface` (gaps, rings) → color-surface; `--vd-chart-grid` → color-border;
-`--vd-chart-axis` → color-text-muted; `--vd-chart-band` → color-fill; `--vd-chart-crosshair` →
+`--vd-chart-axis` → color-text-muted; `--vd-donut-size` 12rem (ring diameter, shrinks to fit);
+`--vd-donut-track` (empty ring) → color-fill; `--vd-chart-band` → color-fill; `--vd-chart-crosshair` →
 color-border-strong; `--vd-chart-area-opacity` 0.12; `--vd-sparkline-ink` → color-text-subtle;
 `--vd-sparkline-block-size` → space-8.
 
 ## Adapter notes
 
 Core (`core/chart-math.ts`, no Angular): `vdLinearScale`, `vdNiceTicks`, `vdBands`, `vdNearestIndex`,
-`vdStack`, `vdExtent`, `vdBarPath`, `vdLinePath`, `vdAreaPath`. Angular: `@vadem/ui/chart` exports
-`VdBarChart`, `VdLineChart`, `VdSparkline` and the frame.
+`vdStack`, `vdExtent`, `vdBarPath`, `vdLinePath`, `vdAreaPath`, `vdDonutSlices`, `vdDonutAngles`,
+`vdArcPath`. Angular: `@vadem/ui/chart` exports `VdBarChart`, `VdLineChart`, `VdDonutChart`,
+`VdSparkline` and the frame.

@@ -1,0 +1,238 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { vdUniqueId } from '@vadem/ui/field';
+import { VD_LOCALE, vdTexts } from '@vadem/ui/locale';
+import { vdArcPath, vdDonutAngles, vdDonutSlices } from './core/chart-math';
+import { seriesSlot, type VdChartFormat } from './chart-frame';
+
+/** Drawing box 100×100; the ring scales with `--vd-donut-size`. */
+const C = 50;
+const OUTER = 50;
+const INNER = 35;
+/** How far the highlighted slice moves out from the ring. */
+const POP = 3;
+/** Room between the ring and its tooltip, in ring units. */
+const TIP_GAP = 3;
+
+/**
+ * Part-to-whole as a ring with the total in its centre and a list of every part with its value
+ * and share. The list carries the data (exact numbers, read in order); the ring only shows
+ * proportions and is hidden from assistive technology. Spec: specs/chart.md
+ */
+@Component({
+  selector: 'vd-donut-chart',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    // The `title` input would otherwise also stay as a native tooltip on the host.
+    '[attr.title]': 'null',
+    class: 'vd-chart vd-donut-chart',
+  },
+  template: `
+    <figure
+      class="vd-chart__figure"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-busy]="loading() || null"
+      [attr.data-loading]="loading() ? '' : null"
+    >
+      <figcaption class="vd-chart__head">
+        <span class="vd-chart__title" [id]="titleId">{{ title() }}</span>
+        @if (description()) {
+          <span class="vd-chart__description">{{ description() }}</span>
+        }
+      </figcaption>
+
+      <div class="vd-donut">
+        <div class="vd-donut__ring" (pointerleave)="active.set(-1)">
+          <svg class="vd-donut__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <path class="vd-donut__track" [attr.d]="track" />
+            <g class="vd-donut__marks">
+              @for (arc of arcs(); track $index) {
+                <path
+                  class="vd-donut__slice"
+                  vector-effect="non-scaling-stroke"
+                  [attr.d]="arc.d"
+                  [attr.data-series]="arc.slot"
+                  [attr.data-active]="active() === $index ? '' : null"
+                  [attr.data-muted]="active() >= 0 && active() !== $index ? '' : null"
+                  [style.--vd-donut-dx.px]="arc.dx"
+                  [style.--vd-donut-dy.px]="arc.dy"
+                  (pointerenter)="active.set($index)"
+                />
+              }
+            </g>
+          </svg>
+          <p class="vd-donut__center">
+            <span class="vd-donut__center-label">{{ t().totalLabel }}</span>
+            <span class="vd-donut__center-value">{{ valueText(total()) }}</span>
+          </p>
+          @if (tip(); as tip) {
+            <div
+              #tooltip
+              class="vd-chart__tooltip vd-donut__tooltip"
+              role="presentation"
+              aria-hidden="true"
+              [style.--vd-chart-tip-x.%]="tip.x"
+              [style.--vd-chart-tip-y.%]="tip.y"
+              [style.--vd-donut-tip-sin]="tip.sin"
+              [style.--vd-donut-tip-cos]="tip.cos"
+            >
+              <span class="vd-chart__tooltip-row">
+                <span class="vd-chart__key" [attr.data-series]="slot(active())"></span>
+                <span class="vd-chart__tooltip-category" dir="auto">{{ tip.slice.label }}</span>
+              </span>
+              <span class="vd-donut__tooltip-figures">
+                <strong class="vd-chart__tooltip-value">{{ valueText(tip.slice.value) }}</strong>
+                <span class="vd-chart__tooltip-name">{{ shareText(tip.slice.share) }}</span>
+              </span>
+            </div>
+          }
+        </div>
+
+        @if (slices().length > 0) {
+          <ul class="vd-donut__list" role="list">
+            @for (s of slices(); track $index; let i = $index) {
+              <li
+                class="vd-donut__item"
+                [attr.data-active]="active() === i ? '' : null"
+                (pointerenter)="active.set(i)"
+                (pointerleave)="active.set(-1)"
+              >
+                <span class="vd-chart__key" aria-hidden="true" [attr.data-series]="slot(i)"></span>
+                <span class="vd-donut__name" dir="auto">{{ s.label }}</span>
+                <span class="vd-visually-hidden">: </span>
+                <span class="vd-donut__value">{{ valueText(s.value) }}</span>
+                <span class="vd-visually-hidden">, </span>
+                <span class="vd-donut__share">{{ shareText(s.share) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </figure>
+  `,
+})
+export class VdDonutChart {
+  readonly title = input.required<string>();
+  readonly description = input<string>();
+  /** Part names; parallel to `values`. */
+  readonly categories = input<readonly string[]>([]);
+  /** Part sizes. Zero, negative and missing values are left out. */
+  readonly values = input<readonly (number | null)[]>([]);
+  /** Most slices drawn (2..8); past it the smallest parts merge into one "Other" slice. */
+  readonly maxSlices = input(6, { transform: numberAttribute });
+  /** Value text for the centre and the list. Defaults to Intl in the locale. */
+  readonly format = input<VdChartFormat>();
+  readonly totalLabel = input<string>();
+  readonly otherLabel = input<string>();
+  readonly loading = input(false, { transform: booleanAttribute });
+
+  protected readonly t = vdTexts('chart', {
+    totalLabel: this.totalLabel,
+    otherLabel: this.otherLabel,
+  });
+  private readonly locale = inject(VD_LOCALE);
+  protected readonly titleId = vdUniqueId('vd-chart-title');
+  protected readonly track = vdArcPath(C, C, OUTER, INNER, 0, 2 * Math.PI);
+  /** Highlighted part (pointer over its slice or row), -1 when none. */
+  protected readonly active = signal(-1);
+
+  protected readonly slices = computed(() =>
+    vdDonutSlices(
+      this.categories(),
+      this.values(),
+      Math.min(8, Math.max(2, this.maxSlices())),
+      this.t().otherLabel,
+    ),
+  );
+  protected readonly total = computed(() => this.slices().reduce((sum, s) => sum + s.value, 0));
+  protected readonly arcs = computed(() => {
+    const slices = this.slices();
+    return vdDonutAngles(slices.map((s) => s.share)).map(([start, end], i) => {
+      const mid = (start + end) / 2;
+      // A full ring has no direction to move out in; it only grows.
+      const pop = slices.length > 1 ? POP : 0;
+      return {
+        d: vdArcPath(C, C, OUTER, INNER, start, end),
+        slot: this.slot(i),
+        mid,
+        dx: Math.round(Math.sin(mid) * pop * 100) / 100,
+        dy: Math.round(-Math.cos(mid) * pop * 100) / 100,
+      };
+    });
+  });
+
+  /**
+   * Tooltip of the highlighted part, anchored just outside the ring at the middle of its slice
+   * (percent of the ring box). It opens away from the ring in that direction, so it never covers
+   * the ring or its total.
+   */
+  protected readonly tip = computed(() => {
+    const slice = this.slices()[this.active()];
+    const arc = this.arcs()[this.active()];
+    if (!slice || !arc) return null;
+    const radius = OUTER + POP + TIP_GAP;
+    const sin = Math.round(Math.sin(arc.mid) * 1000) / 1000;
+    const cos = Math.round(Math.cos(arc.mid) * 1000) / 1000;
+    return { slice, x: C + sin * radius, y: C - cos * radius, sin, cos };
+  });
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly tooltip = viewChild<ElementRef<HTMLElement>>('tooltip');
+
+  constructor() {
+    // Keep the tooltip inside the chart: a slice at 3 or 9 o'clock would push it past the edge of
+    // a narrow card. The shift is measured without itself, so it never accumulates.
+    afterRenderEffect({
+      earlyRead: () => {
+        this.tip();
+        const tooltip = this.tooltip()?.nativeElement;
+        if (!tooltip) return null;
+        const current = parseFloat(tooltip.style.getPropertyValue('--vd-donut-tip-shift')) || 0;
+        const box = this.host.nativeElement.getBoundingClientRect();
+        const tip = tooltip.getBoundingClientRect();
+        const left = tip.left - current;
+        const right = tip.right - current;
+        const shift = left < box.left ? box.left - left : right > box.right ? box.right - right : 0;
+        return { tooltip, shift: Math.round(shift) };
+      },
+      write: (measured) => {
+        const value = measured();
+        value?.tooltip.style.setProperty('--vd-donut-tip-shift', `${value.shift}px`);
+      },
+    });
+  }
+
+  private readonly numberFormat = computed(() => new Intl.NumberFormat(this.locale.code));
+  private readonly percentFormat = computed(
+    () => new Intl.NumberFormat(this.locale.code, { style: 'percent', maximumFractionDigits: 0 }),
+  );
+
+  protected slot(index: number): string {
+    const slices = this.slices();
+    return slices[index]?.rest ? 'rest' : seriesSlot(index, slices.length);
+  }
+
+  protected valueText(value: number): string {
+    return (this.format() ?? ((v: number) => this.numberFormat().format(v)))(value);
+  }
+
+  /** Whole percents; a sliver that would round to 0 reads "<1 %", not "0 %". */
+  protected shareText(share: number): string {
+    return share > 0 && share < 0.005
+      ? `<${this.percentFormat().format(0.01)}`
+      : this.percentFormat().format(share);
+  }
+}

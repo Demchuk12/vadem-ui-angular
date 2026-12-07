@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { VD_CARD } from '@vadem/ui/card';
-import { VdBarChart, VdLineChart, VdSparkline } from '@vadem/ui/chart';
+import { VdBarChart, VdDonutChart, VdLineChart, VdSparkline } from '@vadem/ui/chart';
 import { VdStat } from '@vadem/ui/stat';
 
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
@@ -8,16 +8,16 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
 
 @Component({
   selector: 'demo-chart',
-  imports: [VD_CARD, VdBarChart, VdLineChart, VdSparkline, VdStat],
+  imports: [VD_CARD, VdBarChart, VdDonutChart, VdLineChart, VdSparkline, VdStat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
       <p class="vd-eyebrow">Components / Charts</p>
       <h1>Charts</h1>
       <p>
-        Bar, line and sparkline on SVG and tokens. Hover or tab into a chart and use the arrow keys;
-        every chart has a data table. One series uses the accent, several the validated categorical
-        palette in a fixed order.
+        Bar, line, donut and sparkline on SVG and tokens. Hover or tab into a chart and use the
+        arrow keys; every chart has a data table. One series uses the accent, several the validated
+        categorical palette in a fixed order.
       </p>
     </header>
 
@@ -96,6 +96,38 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
             [categories]="workoutMinutes"
             [series]="[{ name: 'Пульс', values: heartRate }]"
             [format]="bpm"
+          />
+        </article>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="chart-donut">
+      <div class="demo-section__head">
+        <h2 id="chart-donut">Donut</h2>
+        <p>
+          Part-to-whole of one total, read through its list: every part with value and share,
+          largest first. The ring shows proportions only; hover a slice or a row to pair them. Past
+          six parts the smallest merge into a neutral "Other".
+        </p>
+      </div>
+      <div class="demo-chart-grid">
+        <article vdCard>
+          <vd-donut-chart
+            title="Витрати за грудень"
+            description="За категоріями, ₴"
+            totalLabel="Витрачено"
+            [categories]="spendingCategories"
+            [values]="spending"
+            [format]="uah"
+          />
+        </article>
+        <article vdCard>
+          <vd-donut-chart
+            title="Надходження"
+            description="Одна частина займає все коло"
+            [categories]="['Зарплата']"
+            [values]="[52000]"
+            [format]="uah"
           />
         </article>
       </div>
@@ -202,5 +234,18 @@ export default class ChartPage {
     { from: 7, to: 9, label: 'Відпочинок' },
     { from: 9, to: 10, label: 'Підхід 4', tone: 'accent' },
   ];
+  protected readonly spendingCategories = [
+    'Продукти',
+    'Комуналка',
+    'Транспорт',
+    'Кафе й ресторани',
+    "Здоров'я",
+    'Розваги',
+    'Подарунки',
+    'Підписки',
+  ];
+  protected readonly spending = [12840, 4310, 2650, 3120, 1480, 960, 700, 349];
+  protected readonly uah = (v: number) =>
+    `${new Intl.NumberFormat('uk', { maximumFractionDigits: 0 }).format(v)} ₴`;
   protected readonly bpm = (v: number) => `${new Intl.NumberFormat('uk').format(v)} уд/хв`;
 }

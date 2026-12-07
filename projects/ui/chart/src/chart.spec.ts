@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
 import { VdBarChart } from './bar-chart';
+import { VdDonutChart } from './donut-chart';
 import { VdLineChart } from './line-chart';
 import { VdSparkline } from './sparkline';
 import type { VdChartSeries } from './core/chart-math';
@@ -33,6 +34,22 @@ class Host {
   `,
 })
 class RangesHost {}
+
+@Component({
+  imports: [VdDonutChart],
+  providers: [vdLocaleProvider(vdLocaleUk)],
+  template: `
+    <vd-donut-chart
+      title="Витрати"
+      [maxSlices]="3"
+      [categories]="['Кава', 'Їжа', 'Таксі', 'Кіно', 'Нуль']"
+      [values]="values()"
+    />
+  `,
+})
+class DonutHost {
+  readonly values = signal<(number | null)[]>([10, 50, 25, 15, 0]);
+}
 
 describe('Charts', () => {
   it('names the figure, hides the legend for one series and offers a data table', async () => {
@@ -95,5 +112,44 @@ describe('Charts', () => {
     );
     expect(head).toEqual(['Категорія', 'Проміжок', 'Пульс']);
     expect(rows.map((r) => r[1])).toEqual(['—', 'Підхід 1', 'Підхід 1', '—']);
+  });
+
+  it('donut: the list carries every part largest first, with value and share', async () => {
+    const fixture = TestBed.createComponent(DonutHost);
+    await fixture.whenStable();
+    const chart = (fixture.nativeElement as HTMLElement).querySelector('vd-donut-chart')!;
+    expect(chart.hasAttribute('title')).toBe(false);
+    expect(chart.querySelector('figure')!.getAttribute('aria-labelledby')).toBe(
+      chart.querySelector('.vd-chart__title')!.id,
+    );
+    expect(chart.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    const rows = [...chart.querySelectorAll('.vd-donut__item')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toEqual(['Їжа: 50, 50%', 'Таксі: 25, 25%', 'Інше: 25, 25%']);
+    const slots = [...chart.querySelectorAll('.vd-donut__slice')].map((p) =>
+      p.getAttribute('data-series'),
+    );
+    expect(slots).toEqual(['1', '2', 'rest']);
+    expect(chart.querySelector('.vd-donut__center')!.textContent).toContain('Разом');
+    expect(chart.querySelector('.vd-donut__center')!.textContent).toContain('100');
+
+    (chart.querySelectorAll('.vd-donut__item')[1] as HTMLElement).dispatchEvent(
+      new Event('pointerenter'),
+    );
+    await fixture.whenStable();
+    const tooltip = chart.querySelector('.vd-donut__tooltip')!;
+    expect(tooltip.getAttribute('aria-hidden')).toBe('true');
+    expect(tooltip.textContent).toContain('Таксі');
+    expect(tooltip.textContent).toContain('25%');
+    expect(chart.querySelectorAll('.vd-donut__slice[data-muted]')).toHaveLength(2);
+    expect(chart.querySelector('.vd-donut__slice[data-active]')!.getAttribute('style')).toContain(
+      '--vd-donut-dx',
+    );
+
+    fixture.componentInstance.values.set([0, 0, 0, 0, 0]);
+    await fixture.whenStable();
+    expect(chart.querySelector('.vd-donut__list')).toBeNull();
+    expect(chart.querySelector('.vd-donut__track')).not.toBeNull();
   });
 });

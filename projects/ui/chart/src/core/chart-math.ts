@@ -225,3 +225,75 @@ export function vdAreaPath(points: readonly VdPoint[], baseline: number): string
     )
     .join('');
 }
+
+/** One part of a donut: what it is, how much, its share of the whole (0..1). */
+export interface VdDonutSlice {
+  label: string;
+  value: number;
+  share: number;
+  /** The merged remainder ("Other") when there are more parts than slices. */
+  rest: boolean;
+}
+
+/**
+ * Parts largest first, positive values only. Past `maxSlices`, the smallest parts merge into
+ * one remainder slice labelled `otherLabel`, so the ring never needs more colors than the palette.
+ */
+export function vdDonutSlices(
+  labels: readonly string[],
+  values: readonly (number | null)[],
+  maxSlices: number,
+  otherLabel: string,
+): VdDonutSlice[] {
+  const parts = labels
+    .map((label, i) => ({ label, value: values[i] ?? 0 }))
+    .filter((p) => Number.isFinite(p.value) && p.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const total = parts.reduce((sum, p) => sum + p.value, 0);
+  const limit = Math.max(1, Math.floor(maxSlices));
+  const kept = parts.length > limit ? parts.slice(0, limit - 1) : parts;
+  const slices = kept.map((p) => ({ ...p, share: p.value / total, rest: false }));
+  if (parts.length > limit) {
+    const value = parts.slice(limit - 1).reduce((sum, p) => sum + p.value, 0);
+    slices.push({ label: otherLabel, value, share: value / total, rest: true });
+  }
+  return slices;
+}
+
+/** Start and end angles (radians, clockwise from 12 o'clock) of consecutive shares. */
+export function vdDonutAngles(shares: readonly number[]): [number, number][] {
+  let at = 0;
+  return shares.map((share) => {
+    const start = at;
+    at += share * 2 * Math.PI;
+    return [start, at];
+  });
+}
+
+/**
+ * A ring segment between radii `inner` and `outer` around (cx, cy), from `start` to `end`
+ * (radians, clockwise from 12 o'clock). A full turn is drawn as two closed circles, so it has
+ * no seam.
+ */
+export function vdArcPath(
+  cx: number,
+  cy: number,
+  outer: number,
+  inner: number,
+  start: number,
+  end: number,
+): string {
+  const at = (angle: number, radius: number) =>
+    `${r(cx + radius * Math.sin(angle))} ${r(cy - radius * Math.cos(angle))}`;
+  if (end - start >= 2 * Math.PI - 1e-6) {
+    const circle = (radius: number, sweep: 0 | 1) =>
+      `M${at(0, radius)} A${radius} ${radius} 0 1 ${sweep} ${at(Math.PI, radius)} ` +
+      `A${radius} ${radius} 0 1 ${sweep} ${at(0, radius)}Z`;
+    return `${circle(outer, 1)} ${circle(inner, 0)}`;
+  }
+  const large = end - start > Math.PI ? 1 : 0;
+  return (
+    `M${at(start, outer)} A${outer} ${outer} 0 ${large} 1 ${at(end, outer)} ` +
+    `L${at(end, inner)} A${inner} ${inner} 0 ${large} 0 ${at(start, inner)}Z`
+  );
+}

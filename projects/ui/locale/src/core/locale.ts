@@ -41,6 +41,10 @@ export interface VdLocale {
     rangeLabel: string;
     /** Spoken summary of a sparkline: values arrive already formatted. */
     trendSummary: (first: string, last: string, min: string, max: string) => string;
+    /** Caption of the donut's centre total. */
+    totalLabel: string;
+    /** The donut slice that merges the smallest parts. */
+    otherLabel: string;
   };
   datePicker: { openLabel: string; dialogLabel: string; previousLabel: string; nextLabel: string };
   colorPicker: {
@@ -237,6 +241,8 @@ export const vdLocaleEn: VdLocale = {
     categoryLabel: 'Category',
     rangeLabel: 'Range',
     trendSummary: (first, last, min, max) => `from ${first} to ${last}, low ${min}, high ${max}`,
+    totalLabel: 'Total',
+    otherLabel: 'Other',
   },
   datePicker: {
     openLabel: 'Choose date',
@@ -449,6 +455,8 @@ export const vdLocaleUk: VdLocale = {
     rangeLabel: 'Проміжок',
     trendSummary: (first, last, min, max) =>
       `від ${first} до ${last}, мінімум ${min}, максимум ${max}`,
+    totalLabel: 'Разом',
+    otherLabel: 'Інше',
   },
   datePicker: {
     openLabel: 'Обрати дату',

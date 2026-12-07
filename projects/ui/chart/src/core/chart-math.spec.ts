@@ -1,7 +1,10 @@
 import {
+  vdArcPath,
   vdAreaPath,
   vdBands,
   vdBarPath,
+  vdDonutAngles,
+  vdDonutSlices,
   vdExtent,
   vdLinePath,
   vdLinearScale,
@@ -92,5 +95,38 @@ describe('chart math', () => {
     const pts = [[0, 10], [10, 20], null, [30, 5], [40, 0]] as const;
     expect(vdLinePath(pts)).toBe('M0,10L10,20M30,5L40,0');
     expect(vdAreaPath(pts, 50)).toBe('M0,50L0,10L10,20L10,50ZM30,50L30,5L40,0L40,50Z');
+  });
+
+  it('orders donut parts largest first and merges the smallest past the slice limit', () => {
+    const slices = vdDonutSlices(
+      ['Кава', 'Їжа', 'Порожньо', 'Таксі', 'Кіно', 'Мінус'],
+      [10, 50, 0, 25, 15, -5],
+      3,
+      'Інше',
+    );
+    expect(slices.map((s) => [s.label, s.value, s.share, s.rest])).toEqual([
+      ['Їжа', 50, 0.5, false],
+      ['Таксі', 25, 0.25, false],
+      ['Інше', 25, 0.25, true],
+    ]);
+    expect(vdDonutSlices(['А', 'Б'], [3, 1], 2, 'Інше').map((s) => s.label)).toEqual(['А', 'Б']);
+    expect(vdDonutSlices(['А'], [0], 6, 'Інше')).toEqual([]);
+  });
+
+  it('turns shares into consecutive clockwise angles', () => {
+    expect(vdDonutAngles([0.25, 0.75])).toEqual([
+      [0, Math.PI / 2],
+      [Math.PI / 2, 2 * Math.PI],
+    ]);
+  });
+
+  it('draws ring segments, and a full turn without a seam', () => {
+    expect(vdArcPath(50, 50, 50, 30, 0, Math.PI / 2)).toBe(
+      'M50 0 A50 50 0 0 1 100 50 L80 50 A30 30 0 0 0 50 20Z',
+    );
+    expect(vdArcPath(50, 50, 50, 30, 0, (3 * Math.PI) / 2)).toContain('A50 50 0 1 1 0 50');
+    expect(vdArcPath(50, 50, 50, 30, 0, 2 * Math.PI)).toBe(
+      'M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0Z M50 20 A30 30 0 1 0 50 80 A30 30 0 1 0 50 20Z',
+    );
   });
 });

@@ -1819,7 +1819,6 @@ usage guide shows the formula. No new tokens or tooling; an application's ramp f
 changes automatically because it references the same custom properties. Step values may be retuned
 in minors; step names are stable until a major.
 
-
 ### D138 — Motion in charts and on the board (2026-11-26)
 
 Requested by Vadem CRM, where these two components were the only still ones on animated pages. Both
@@ -1831,3 +1830,24 @@ a component effect, before the template updates, and plays the difference with t
 API after render. The measurement uses the early-read phase so the focus effect's scrolling does not
 enter the difference. Duration and easing are read from the tokens, so reduced motion (D15) switches
 it off without a separate query. No input was added: the motion is part of the component.
+
+### D139 — Donut chart, read through its list (2026-12-07)
+
+D106 left donuts out because angles compare worse than lengths. Kopiychyna, the owner's family
+budget, needs the familiar banking-app view of one month's spending or income: a ring with the
+total in the middle and every category listed below it with amount and share. The owner chose
+to add it to the library rather than to the app. To keep D106's reason intact, the ring never
+carries data alone: the list is always shown and holds every part's exact value and share, in
+order of size, while the ring is `aria-hidden` and only shows proportions. That also replaces
+the data-table toggle of the other charts, since the list is that table. Stacked bars stay the
+form for part-to-whole across several categories.
+
+Slices are sorted largest first and take palette slots in that order (identity here is rank,
+not a stable entity like a series). At most `maxSlices` (default 6, at most the 8 validated
+slots) are drawn; the smallest parts merge into a neutral "Other" (`data-series="rest"`) so the
+ring never cycles colors. Hover pairs slice and row: the slice moves out and grows, and a tooltip
+outside the ring (kept inside the chart by measuring it) names the part, so the centre keeps the
+total. Hover adds no information beyond the list, so there is no keyboard counterpart and no extra
+tab stop. Geometry is pure (`vdDonutSlices`, `vdDonutAngles`, `vdArcPath`); a single part is
+drawn as a seamless full ring. The ring turns into place on first appearance, like bars grow and
+lines draw (D138).
