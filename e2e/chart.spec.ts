@@ -83,6 +83,18 @@ test('donut pairs slices with list rows; the hovered slice pops out with a toolt
   await expect(donut.locator('.vd-donut__center')).toContainText('Витрачено');
 });
 
+test('donut keeps its ring size beside the list in a wide container', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openGallery(page, 'chart');
+  const wide = page
+    .locator('vd-donut-chart')
+    .filter({ has: page.getByText('Витрати за листопад', { exact: true }) });
+  const ring = (await wide.locator('.vd-donut__ring').boundingBox())!;
+  const list = (await wide.locator('.vd-donut__list').boundingBox())!;
+  expect(ring.width).toBeGreaterThan(180);
+  expect(list.x).toBeGreaterThan(ring.x + ring.width);
+});
+
 test('dashboard emphasises the peak day and keeps the chart keyboard reachable', async ({
   page,
 }) => {

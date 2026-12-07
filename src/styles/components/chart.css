@@ -378,9 +378,11 @@
     gap: var(--vd-space-4);
     align-items: center;
   }
+  /* The ring's column has a definite size: an `auto` column would let the ring's percentage
+     width collapse it. */
   @container (min-width: 30rem) {
     .vd-donut {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: min(var(--vd-donut-size), 40%) minmax(0, 1fr);
       gap: var(--vd-space-6);
     }
   }

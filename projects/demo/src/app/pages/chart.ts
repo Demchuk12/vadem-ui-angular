@@ -121,6 +121,16 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
             [format]="uah"
           />
         </article>
+        <article vdCard class="demo-chart-wide">
+          <vd-donut-chart
+            title="Витрати за листопад"
+            description="Широка картка: кільце й список поруч"
+            totalLabel="Витрачено"
+            [categories]="spendingCategories"
+            [values]="spending"
+            [format]="uah"
+          />
+        </article>
         <article vdCard>
           <vd-donut-chart
             title="Надходження"
@@ -183,6 +193,9 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
       gap: var(--vd-space-4);
+    }
+    .demo-chart-wide {
+      grid-column: 1 / -1;
     }
     .demo-chart-stats {
       display: grid;
