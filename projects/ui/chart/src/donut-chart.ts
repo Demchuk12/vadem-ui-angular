@@ -3,13 +3,16 @@ import {
   Component,
   ElementRef,
   ViewEncapsulation,
+  DestroyRef,
   afterRenderEffect,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   numberAttribute,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { vdUniqueId } from '@vadem/ui/field';
@@ -25,6 +28,11 @@ const INNER = 35;
 const POP = 3;
 /** Room between the ring and its tooltip, in ring units. */
 const TIP_GAP = 3;
+/** How long the ring takes to fill and the total to count up, in ms (matches the CSS). */
+const SWEEP = 1100;
+
+/** Ease in and out: the sweep and the count start soft, run, and settle together. */
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
  * Part-to-whole as a ring with the total in its centre and a list of every part with its value
@@ -58,7 +66,22 @@ const TIP_GAP = 3;
         <div class="vd-donut__ring" (pointerleave)="active.set(-1)">
           <svg class="vd-donut__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <path class="vd-donut__track" [attr.d]="track" />
-            <g class="vd-donut__marks">
+            <!-- A thick circle stroke from 12 o'clock is the mask that sweeps the ring in. It
+                 covers the popped-out slice too (radius 60 > 50 · 1.05 + 3). -->
+            <mask [id]="maskId" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+              <circle
+                class="vd-donut__sweep"
+                cx="50"
+                cy="50"
+                r="30"
+                fill="none"
+                stroke="#fff"
+                stroke-width="60"
+                pathLength="1"
+                transform="rotate(-90 50 50)"
+              />
+            </mask>
+            <g class="vd-donut__marks" [attr.mask]="'url(#' + maskId + ')'">
               @for (arc of arcs(); track $index) {
                 <path
                   class="vd-donut__slice"
@@ -76,7 +99,9 @@ const TIP_GAP = 3;
           </svg>
           <p class="vd-donut__center">
             <span class="vd-donut__center-label">{{ t().totalLabel }}</span>
-            <span class="vd-donut__center-value">{{ valueText(total()) }}</span>
+            <!-- The counting figure is for the eye; the exact total is read once. -->
+            <span class="vd-donut__center-value" aria-hidden="true">{{ valueText(shown()) }}</span>
+            <span class="vd-visually-hidden">{{ valueText(total()) }}</span>
           </p>
           @if (tip(); as tip) {
             <div
@@ -106,6 +131,7 @@ const TIP_GAP = 3;
             @for (s of slices(); track $index; let i = $index) {
               <li
                 class="vd-donut__item"
+                [style.--vd-donut-i]="i"
                 [attr.data-active]="active() === i ? '' : null"
                 (pointerenter)="active.set(i)"
                 (pointerleave)="active.set(-1)"
@@ -145,6 +171,7 @@ export class VdDonutChart {
   });
   private readonly locale = inject(VD_LOCALE);
   protected readonly titleId = vdUniqueId('vd-chart-title');
+  protected readonly maskId = vdUniqueId('vd-donut-sweep');
   protected readonly track = vdArcPath(C, C, OUTER, INNER, 0, 2 * Math.PI);
   /** Highlighted part (pointer over its slice or row), -1 when none. */
   protected readonly active = signal(-1);
@@ -158,6 +185,14 @@ export class VdDonutChart {
     ),
   );
   protected readonly total = computed(() => this.slices().reduce((sum, s) => sum + s.value, 0));
+  /** The set of parts by name; when it changes, the ring and the list are drawn again. */
+  protected readonly shape = computed(() =>
+    this.slices()
+      .map((s) => s.label)
+      .join('\u0000'),
+  );
+  /** The total as shown in the centre: it counts from the last figure to the new one. */
+  protected readonly shown = signal(0);
   protected readonly arcs = computed(() => {
     const slices = this.slices();
     return vdDonutAngles(slices.map((s) => s.share)).map(([start, end], i) => {
@@ -193,6 +228,7 @@ export class VdDonutChart {
   private readonly tooltip = viewChild<ElementRef<HTMLElement>>('tooltip');
 
   constructor() {
+    this.replayOnNewParts();
     // Keep the tooltip inside the chart: a slice at 3 or 9 o'clock would push it past the edge of
     // a narrow card. The shift is measured without itself, so it never accumulates.
     afterRenderEffect({
@@ -212,6 +248,62 @@ export class VdDonutChart {
         const value = measured();
         value?.tooltip.style.setProperty('--vd-donut-tip-shift', `${value.shift}px`);
       },
+    });
+  }
+
+  /**
+   * A new set of parts replays the entrance: the CSS animations of the sweep, the ring and the
+   * list restart, and the centre counts up from zero. New values for the same parts only count
+   * from the last figure. Without motion the figure is set at once.
+   */
+  private replayOnNewParts(): void {
+    let frame = 0;
+    let shape: string | null = null;
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
+    const still = () =>
+      typeof matchMedia !== 'function' ||
+      typeof requestAnimationFrame !== 'function' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    effect(() => {
+      const to = this.total();
+      const next = this.shape();
+      const fresh = next !== shape;
+      shape = next;
+      cancelAnimationFrame(frame);
+      const from = fresh ? 0 : untracked(this.shown);
+      if (still() || from === to) {
+        this.shown.set(to);
+        return;
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / SWEEP);
+        // Whole numbers on the way: a running figure with changing decimals only flickers.
+        this.shown.set(t < 1 ? Math.round(from + (to - from) * easeInOut(t)) : to);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      this.shown.set(from);
+      frame = requestAnimationFrame(step);
+    });
+
+    // The first appearance runs on its own; later sets restart the animations already in place.
+    let drawn: string | null = null;
+    afterRenderEffect(() => {
+      const next = this.shape();
+      const first = drawn === null;
+      if (next === drawn) return;
+      drawn = next;
+      if (first) return;
+      const root = this.host.nativeElement;
+      for (const el of root.querySelectorAll(
+        '.vd-donut__sweep, .vd-donut__marks, .vd-donut__item',
+      )) {
+        for (const animation of el.getAnimations?.() ?? []) {
+          animation.cancel();
+          animation.play();
+        }
+      }
     });
   }
 

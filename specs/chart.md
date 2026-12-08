@@ -170,7 +170,11 @@ values. The data table is the full equivalent and keeps its state across refetch
 values read as "—", never as zero. Plot geometry stays LTR in RTL pages (like numbers); text,
 legend and toolbar follow the page. Motion: when a chart first appears, bars grow
 from the zero line and lines draw themselves (`duration-slow`); later data, size and theme changes
-do not animate, and reduced motion turns it off. Forced colors: series
+do not animate, and reduced motion turns it off. A donut replays its entrance for every new set of
+parts: the ring sweeps in clockwise from 12 o'clock over the track (1100ms, ease in and out), the
+centre total counts up in step and the list rows follow 70ms apart; new values for the same parts
+only count the total from the last figure. `--vd-donut-delay` (default 0) holds the entrance back.
+The running figure is hidden from assistive technology, which reads the exact total. Forced colors: series
 hues are kept (`forced-color-adjust: none`) while legend and table carry identity as text.
 
 A donut is the exception to the table twin: its ring and tooltip are hidden from assistive
@@ -183,7 +187,7 @@ needs no keyboard equivalent. Shares are whole percents; a part that would round
 `--vd-chart-range-fill` → color-fill (`accent` tone: color-action-subtle);
 `--vd-chart-surface` (gaps, rings) → color-surface; `--vd-chart-grid` → color-border;
 `--vd-chart-axis` → color-text-muted; `--vd-donut-size` 12rem (ring diameter, shrinks to fit);
-`--vd-donut-track` (empty ring) → color-fill; `--vd-chart-band` → color-fill; `--vd-chart-crosshair` →
+`--vd-donut-track` (empty ring) → color-fill; `--vd-donut-delay` (entrance delay) → 0ms; `--vd-chart-band` → color-fill; `--vd-chart-crosshair` →
 color-border-strong; `--vd-chart-area-opacity` 0.12; `--vd-sparkline-ink` → color-text-subtle;
 `--vd-sparkline-block-size` → space-8.
 

@@ -510,19 +510,45 @@
     opacity: 0.5;
     transition: opacity var(--vd-duration-base) var(--vd-ease-out);
   }
-  /* First appearance: the ring turns into place as it fades in. */
+  /* A new set of parts (first appearance, another month or kind) sweeps in clockwise from
+     12 o'clock over the empty track while the centre counts up to the total (the component keeps
+     the count in step: 1100ms), and the list rows follow one after another. A change of values
+     within the same parts is not animated. `--vd-donut-delay` holds it all back, e.g. while the
+     page itself enters. */
+  .vd-donut__sweep {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .vd-donut__sweep {
+      animation: vd-donut-sweep 1100ms cubic-bezier(0.65, 0, 0.35, 1) var(--vd-donut-delay, 0ms)
+        both;
+    }
     .vd-donut__marks {
       transform-box: view-box;
       transform-origin: 50% 50%;
-      animation: vd-donut-in var(--vd-duration-slow) var(--vd-ease-out);
+      animation: vd-donut-settle 1100ms var(--vd-ease-out) var(--vd-donut-delay, 0ms) both;
+    }
+    .vd-donut__item {
+      animation: vd-donut-item var(--vd-duration-slow) var(--vd-ease-out) both;
+      animation-delay: calc(var(--vd-donut-delay, 0ms) + 200ms + var(--vd-donut-i, 0) * 70ms);
     }
   }
-  @keyframes vd-donut-in {
+  @keyframes vd-donut-sweep {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes vd-donut-settle {
+    from {
+      scale: 0.92;
+      opacity: 0.4;
+    }
+  }
+  @keyframes vd-donut-item {
     from {
       opacity: 0;
-      rotate: -60deg;
-      scale: 0.9;
+      translate: 0 0.5rem;
     }
   }
 

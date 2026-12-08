@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 - 2026-12-08
+
+### Changed
+
+- Donut chart: a new set of parts (first appearance, another month or kind) sweeps in clockwise
+  from 12 o'clock over the empty track while the centre counts up to the total, and the list rows
+  follow one after another. New values for the same parts count from the last figure; the ring
+  does not replay. `--vd-donut-delay` holds the entrance back. Reduced motion shows everything at
+  once, and screen readers get the exact total, never the running figure.
+
+### Fixed
+
+- Donut chart: the ring keeps its size beside the list.
+
 ## 0.8.0 - 2026-12-07
 
 ### Added
