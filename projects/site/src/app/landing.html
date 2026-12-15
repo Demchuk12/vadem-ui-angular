@@ -120,6 +120,23 @@
       </article>
 
       <figcaption class="site-hue">
+        <div class="site-presets" role="group" [attr.aria-label]="t().specimen.presetsLabel">
+          @for (preset of accentPresets; track preset.key) {
+            <button
+              type="button"
+              class="site-preset"
+              [attr.aria-pressed]="hue() === preset.hue"
+              (click)="selectPreset(preset.hue)"
+            >
+              <span
+                class="site-preset__dot"
+                [style.--preset-hue]="preset.hue"
+                aria-hidden="true"
+              ></span>
+              <span>{{ t().specimen.presets[preset.key] }}</span>
+            </button>
+          }
+        </div>
         <label class="site-hue__label" for="site-hue">
           {{ t().specimen.hue }}
           <output class="site-hue__value" for="site-hue">{{ hue() }}°</output>
@@ -137,6 +154,171 @@
         <p id="site-hue-hint" class="site-hue__hint">{{ t().specimen.hueHint }}</p>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="site-palette" [attr.aria-label]="t().palette.label">
+    <div class="site-palette__group">
+      <span class="vd-eyebrow">{{ t().palette.surfaces }}</span>
+      <ul class="site-swatches" role="list">
+        @for (swatch of surfaceSwatches; track swatch.label) {
+          <li class="site-swatch">
+            <span
+              class="site-swatch__chip"
+              [style.background]="'var(' + swatch.token + ')'"
+              aria-hidden="true"
+            ></span>
+            <span class="site-swatch__name" lang="en">{{ swatch.label }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="site-palette__group">
+      <span class="vd-eyebrow">{{ t().palette.semantic }}</span>
+      <ul class="site-swatches" role="list">
+        @for (swatch of semanticSwatches; track swatch.label) {
+          <li class="site-swatch">
+            <span
+              class="site-swatch__chip"
+              [style.background]="'var(' + swatch.token + ')'"
+              aria-hidden="true"
+            ></span>
+            <span class="site-swatch__name" lang="en">{{ swatch.label }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="showcase" class="site-section" aria-labelledby="showcase-title">
+    <div class="site-section__intro">
+      <h2 id="showcase-title" class="site-section__title">{{ t().showcase.title }}</h2>
+      <p>{{ t().showcase.lead }}</p>
+    </div>
+
+    <div class="site-showcase">
+      <vd-tabs [(value)]="showcaseTab">
+        <div vdTabList [attr.aria-label]="t().showcase.tabsLabel">
+          <button vdTab value="forms">{{ t().showcase.tabs.forms }}</button>
+          <button vdTab value="data">{{ t().showcase.tabs.data }}</button>
+          <button vdTab value="overlays">{{ t().showcase.tabs.overlays }}</button>
+        </div>
+
+        <div vdTabPanel value="forms" class="site-showcase__pane">
+          <div class="site-showcase__forms">
+            <vd-field
+              [label]="t().showcase.forms.envLabel"
+              [hint]="t().showcase.forms.envHint"
+            >
+              <vd-select [(value)]="showcaseEnv">
+                <vd-option value="prod">{{ t().showcase.forms.envOptions.prod }}</vd-option>
+                <vd-option value="staging">{{ t().showcase.forms.envOptions.staging }}</vd-option>
+                <vd-option value="preview">{{ t().showcase.forms.envOptions.preview }}</vd-option>
+              </vd-select>
+            </vd-field>
+
+            <vd-field [label]="t().showcase.forms.regionsLabel">
+              <vd-multi-select
+                [(value)]="showcaseCities"
+                [placeholder]="t().showcase.forms.regionsPlaceholder"
+                [emptyText]="t().showcase.forms.regionsEmpty"
+              >
+                <vd-option value="kyiv">{{ t().showcase.forms.regionsOptions.kyiv }}</vd-option>
+                <vd-option value="lviv">{{ t().showcase.forms.regionsOptions.lviv }}</vd-option>
+                <vd-option value="odesa">{{ t().showcase.forms.regionsOptions.odesa }}</vd-option>
+                <vd-option value="kharkiv">{{ t().showcase.forms.regionsOptions.kharkiv }}</vd-option>
+              </vd-multi-select>
+            </vd-field>
+
+            <vd-field
+              [label]="t().showcase.forms.tagLabel"
+              [hint]="t().showcase.forms.tagHint"
+            >
+              <input
+                vdInput
+                type="text"
+                [value]="showcaseTag()"
+                [placeholder]="t().showcase.forms.tagPlaceholder"
+                (input)="onTagInput($event)"
+              />
+            </vd-field>
+          </div>
+        </div>
+
+        <div vdTabPanel value="data" class="site-showcase__pane">
+          <div class="site-showcase__stats">
+            @for (stat of t().showcase.data.stats; track stat.label; let idx = $index) {
+              <vd-stat
+                size="sm"
+                [label]="stat.label"
+                [value]="stat.value"
+                [delta]="stat.delta"
+                [trend]="idx === 0 ? 'down' : 'up'"
+                sentiment="positive"
+                [caption]="stat.caption"
+              />
+            }
+          </div>
+          <div class="site-showcase__data-grid">
+            <div class="site-showcase__chart">
+              <vd-bar-chart
+                [title]="t().showcase.data.chartTitle"
+                [description]="t().showcase.data.chartDesc"
+                [categoryLabel]="t().showcase.data.chartCategory"
+                [categories]="t().showcase.data.chartDays"
+                [series]="chartSeries()"
+                [height]="240"
+                highlight="max"
+              />
+            </div>
+            <div class="site-showcase__timeline">
+              <ol vdTimeline [label]="t().showcase.data.timelineLabel">
+                @for (item of t().showcase.data.timeline; track item.title; let idx = $index) {
+                  <li
+                    vdTimelineItem
+                    [status]="idx === 0 ? 'success' : idx === 1 ? 'info' : 'neutral'"
+                    [statusLabel]="item.statusLabel"
+                  >
+                    <time vdTimelineTime>{{ item.time }}</time>
+                    <h3 vdTimelineTitle>{{ item.title }}</h3>
+                    <p vdTimelineDescription>{{ item.desc }}</p>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div vdTabPanel value="overlays" class="site-showcase__pane">
+          <div class="site-showcase__overlays">
+            <button vdButton type="button" variant="primary" (click)="releaseDialog.show()">
+              <vd-icon name="activity" slot="start" />
+              {{ t().showcase.overlays.dialogBtn }}
+            </button>
+            <button vdButton type="button" variant="secondary" (click)="triggerUndoToast()">
+              <vd-icon name="bell" slot="start" />
+              {{ t().showcase.overlays.toastBtn }}
+            </button>
+            <button
+              vdButton
+              type="button"
+              variant="secondary"
+              [vdPopoverTrigger]="tokenPopover"
+            >
+              <vd-icon name="settings" slot="start" />
+              {{ t().showcase.overlays.popoverBtn }}
+            </button>
+            <button
+              vdButton
+              type="button"
+              variant="ghost"
+              [vdTooltip]="t().showcase.overlays.tooltipText"
+            >
+              {{ t().showcase.overlays.tooltipBtn }}
+            </button>
+          </div>
+        </div>
+      </vd-tabs>
+    </div>
   </section>
 
   <section class="site-section" aria-labelledby="principles-title">
@@ -223,3 +405,44 @@
   <p>{{ t().footer.fonts }}</p>
   <a [href]="galleryUrl">{{ t().footer.gallery }}</a>
 </footer>
+
+<div vdPopover #tokenPopover="vdPopover" class="site-token-popover">
+  <h3>{{ t().showcase.overlays.popoverTitle }}</h3>
+  <p>{{ t().showcase.overlays.popoverText }}</p>
+  <dl class="site-token-popover__list">
+    <div>
+      <dt lang="en">--vd-hue-accent</dt>
+      <dd>{{ hue() }}°</dd>
+    </div>
+    <div>
+      <dt lang="en">data-theme</dt>
+      <dd>{{ theme() }}</dd>
+    </div>
+  </dl>
+</div>
+
+<dialog vdDialog #releaseDialog="vdDialog" size="sm">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().showcase.overlays.dialogTitle }}</h2>
+    <p vdDialogDescription>{{ t().showcase.overlays.dialogDesc }}</p>
+  </header>
+  <div vdDialogBody>
+    <p class="site-dialog-copy">{{ t().showcase.overlays.dialogBody }}</p>
+  </div>
+  <footer vdDialogFooter>
+    <button vdButton type="button" variant="ghost" vdDialogClose>
+      {{ t().showcase.overlays.dialogCancel }}
+    </button>
+    <button
+      vdButton
+      type="button"
+      variant="primary"
+      vdDialogClose
+      (click)="triggerUndoToast()"
+    >
+      {{ t().showcase.overlays.dialogConfirm }}
+    </button>
+  </footer>
+</dialog>
+
+<vd-toaster />

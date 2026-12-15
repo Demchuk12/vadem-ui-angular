@@ -15,15 +15,50 @@ import { RouterLink } from '@angular/router';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
 import { VdCard } from '@vadem/ui/card';
-import { VdChoice } from '@vadem/ui/field';
+import { VdBarChart } from '@vadem/ui/chart';
+import { VD_DIALOG } from '@vadem/ui/dialog';
+import { VdChoice, VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
+import { VdInput } from '@vadem/ui/input';
+import { VdPopover, VdPopoverTrigger } from '@vadem/ui/popover';
 import { VdSegment, VdSegmented } from '@vadem/ui/segmented';
+import { VdMultiSelect, VdOption, VdSelect } from '@vadem/ui/select';
 import { VdSlider } from '@vadem/ui/slider';
+import { VdStat } from '@vadem/ui/stat';
 import { VdSwitch } from '@vadem/ui/switch';
+import { VD_TABS } from '@vadem/ui/tabs';
+import { VD_TIMELINE } from '@vadem/ui/timeline';
+import { VdToaster, VdToasterOutlet } from '@vadem/ui/toast';
+import { VdTooltip } from '@vadem/ui/tooltip';
 import { CATALOG, COPY, type Lang } from './copy';
 import { highlight } from './highlight';
 
 const DEFAULT_HUE = 151;
+
+const ACCENT_PRESETS = [
+  { key: 'forest', hue: 151 },
+  { key: 'teal', hue: 182 },
+  { key: 'cobalt', hue: 252 },
+  { key: 'amber', hue: 68 },
+  { key: 'crimson', hue: 19 },
+] as const;
+
+const SURFACE_SWATCHES = [
+  { label: 'bg', token: '--vd-color-bg' },
+  { label: 'surface', token: '--vd-color-surface' },
+  { label: 'raised', token: '--vd-color-surface-raised' },
+  { label: 'overlay', token: '--vd-color-surface-overlay' },
+] as const;
+
+const SEMANTIC_SWATCHES = [
+  { label: 'accent', token: '--vd-color-action' },
+  { label: 'success', token: '--vd-color-success' },
+  { label: 'warning', token: '--vd-color-warning' },
+  { label: 'danger', token: '--vd-color-danger' },
+  { label: 'info', token: '--vd-color-info' },
+] as const;
+
+const CHART_VALUES = [42, 58, 51, 74, 68, 49, 63];
 
 const TEMPLATE_SAMPLE = `<button vdButton variant="primary"
         [loading]="saving()">
@@ -55,14 +90,28 @@ const DOM_SAMPLE = `<button class="vd-button" type="button"
   imports: [
     RouterLink,
     VdBadge,
+    VdBarChart,
     VdButton,
     VdCard,
     VdChoice,
+    VD_DIALOG,
+    VdField,
     VdIcon,
-    VdSegmented,
+    VdInput,
+    VdMultiSelect,
+    VdOption,
+    VdPopover,
+    VdPopoverTrigger,
     VdSegment,
+    VdSegmented,
+    VdSelect,
     VdSlider,
+    VdStat,
     VdSwitch,
+    VD_TABS,
+    VD_TIMELINE,
+    VdToasterOutlet,
+    VdTooltip,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing.html',
@@ -71,6 +120,14 @@ const DOM_SAMPLE = `<button class="vd-button" type="button"
 export default class Landing {
   /** From route data. */
   readonly lang = input<Lang>('en');
+
+  private readonly toaster = inject(VdToaster);
+  private readonly destroyRef = inject(DestroyRef);
+  private deployTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected readonly accentPresets = ACCENT_PRESETS;
+  protected readonly surfaceSwatches = SURFACE_SWATCHES;
+  protected readonly semanticSwatches = SEMANTIC_SWATCHES;
 
   protected readonly t = computed(() => COPY[this.lang()]);
   protected readonly otherLang = computed<Lang>(() => (this.lang() === 'en' ? 'uk' : 'en'));
@@ -94,8 +151,15 @@ export default class Landing {
   protected readonly region = signal<string | null>('eu');
   protected readonly previews = signal(true);
   protected readonly deployState = signal<'ready' | 'deploying' | 'deployed'>('ready');
-  private readonly destroyRef = inject(DestroyRef);
-  private deployTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected readonly showcaseTab = signal('forms');
+  protected readonly showcaseEnv = signal<string | null>('prod');
+  protected readonly showcaseCities = signal<string[]>(['kyiv', 'lviv']);
+  protected readonly showcaseTag = signal('v0.9.0');
+
+  protected readonly chartSeries = computed(() => [
+    { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
+  ]);
 
   constructor() {
     const doc = inject(DOCUMENT);
@@ -112,6 +176,10 @@ export default class Landing {
     });
   }
 
+  protected selectPreset(hue: number): void {
+    this.hue.set(hue);
+  }
+
   protected deploy(): void {
     if (this.deployState() === 'deploying') return;
     this.deployState.set('deploying');
@@ -119,7 +187,16 @@ export default class Landing {
     this.deployTimer = setTimeout(() => {
       this.deployState.set('deployed');
       this.deployTimer = null;
-    }, 650);
+      this.toaster.show({
+        title: this.t().specimen.deployedToast,
+        description: this.t().specimen.deployedToastDesc,
+        variant: 'success',
+        action: {
+          label: this.t().specimen.undo,
+          onClick: () => this.deployState.set('ready'),
+        },
+      });
+    }, 550);
   }
 
   protected resetSpecimen(): void {
@@ -131,6 +208,25 @@ export default class Landing {
     this.previews.set(true);
     this.hue.set(DEFAULT_HUE);
     this.deployState.set('ready');
+  }
+
+  protected triggerUndoToast(): void {
+    const copy = this.t().showcase.overlays;
+    this.toaster.show({
+      title: copy.toastTitle,
+      description: copy.toastDesc,
+      variant: 'info',
+      action: {
+        label: this.t().specimen.undo,
+        onClick: () => {
+          this.toaster.show({ title: copy.toastRestored, variant: 'success' });
+        },
+      },
+    });
+  }
+
+  protected onTagInput(event: Event): void {
+    this.showcaseTag.set((event.target as HTMLInputElement).value);
   }
 
   protected setHue(event: Event): void {
