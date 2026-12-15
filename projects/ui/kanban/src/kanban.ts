@@ -303,10 +303,11 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
         disabled = this.disabled();
       if (this.drag && (disabled || columns !== this.drag.columns)) this.finish(true);
     });
-    // Component effects run before the template updates, so this still sees the old places.
+    // Component effects run before the template updates, so this still sees the old places
+    // when the application mutates `columns` outside `request()`.
     effect(() => {
       this.columns();
-      this.places = this.takePlaces();
+      if (!this.places) this.places = this.takePlaces();
     });
     // Cards settle into their new places. Measured before the focus effect below can scroll the
     // board, started after it.
@@ -372,6 +373,9 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
 
   private request(move: VdKanbanMove | null): void {
     if (!move) return;
+    // Capture card coordinates before emitting `cardMove` so FLIP settling never races
+    // with synchronous host updates or popover dismissal.
+    this.places = this.takePlaces();
     const columns = this.columns();
     const target = columns.find((column) => column.id === move.toColumnId)!;
     const card = columns.find((c) => c.id === move.fromColumnId)!.cards[move.fromIndex];

@@ -214,8 +214,8 @@
        themes; worst adjacent CVD dE 12.1 light / 11.9 dark, normal-vision 23.2 / 19.7).
        Independent of --vd-hue-accent so retheming never breaks separation. Slot 4 is 2.3:1 on
        the light surface: charts always ship a legend and a table view (relief). See D106. */
-    --vd-color-chart-1: light-dark(oklch(0.55 0.17 290), oklch(0.65 0.15 290)); /* violet */
-    --vd-color-chart-2: light-dark(oklch(0.65 0.17 50), oklch(0.62 0.16 50)); /* orange */
+    --vd-color-chart-1: light-dark(oklch(0.54 0.135 276), oklch(0.66 0.125 276)); /* indigo-violet */
+    --vd-color-chart-2: light-dark(oklch(0.62 0.135 54), oklch(0.66 0.13 54)); /* warm terracotta */
     --vd-color-chart-3: light-dark(oklch(0.61 0.105 190), oklch(0.64 0.11 190)); /* teal */
     --vd-color-chart-4: light-dark(oklch(0.74 0.15 80), oklch(0.66 0.13 80)); /* amber */
     --vd-color-chart-5: light-dark(oklch(0.6 0.18 345), oklch(0.64 0.16 345)); /* magenta */

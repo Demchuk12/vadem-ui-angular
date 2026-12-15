@@ -12,7 +12,14 @@
     --vd-segment-fg: var(--vd-color-text-muted);
     --vd-segment-fg-hover: var(--vd-color-text);
     --vd-segment-fg-checked: var(--vd-color-text);
-    --vd-segment-bg-checked: var(--vd-color-surface-raised);
+    --vd-segment-bg-checked: light-dark(
+      var(--vd-color-surface-raised),
+      var(--vd-color-surface-overlay)
+    );
+    --vd-segment-border-checked: light-dark(
+      transparent,
+      color-mix(in oklch, var(--vd-color-text) 16%, transparent)
+    );
 
     display: inline-flex;
     flex-wrap: wrap;
@@ -105,7 +112,10 @@
 
   .vd-segment[data-checked] {
     background-color: var(--vd-segment-bg-checked);
-    box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+    box-shadow:
+      inset 0 0 0 var(--vd-border-width) var(--vd-segment-border-checked),
+      var(--vd-highlight-top),
+      var(--vd-shadow-sm);
     color: var(--vd-segment-fg-checked);
   }
 
@@ -153,7 +163,10 @@
         pointer-events: none;
         border-radius: calc(var(--vd-segmented-radius) - var(--vd-segmented-padding));
         background-color: var(--vd-segment-bg-checked);
-        box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+        box-shadow:
+          inset 0 0 0 var(--vd-border-width) var(--vd-segment-border-checked),
+          var(--vd-highlight-top),
+          var(--vd-shadow-sm);
         transition:
           inset-inline var(--vd-duration-base) var(--vd-ease-out),
           inset-block var(--vd-duration-base) var(--vd-ease-out);

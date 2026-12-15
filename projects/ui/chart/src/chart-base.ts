@@ -13,7 +13,7 @@ import { vdLinearScale, vdNiceTicks, vdNearestIndex, type VdChartSeries } from '
 import { VdChartFrame, type VdChartFormat, seriesSlot } from './chart-frame';
 
 /** Average glyph width of 12px UI text, used to reserve room for axis labels. */
-const CHAR_PX = 6.8;
+const CHAR_PX = 7.4;
 const AXIS_FONT_GAP = 8;
 
 /**
@@ -104,6 +104,14 @@ export abstract class VdChartBase {
       .join(', ');
     const note = this.noteAt(index);
     return `${this.categories()[index]}: ${values}${note ? `; ${note}` : ''}`;
+  }
+
+  /** Trim an axis label to fit `maxPx` so long categories never spill outside the SVG box. */
+  protected truncateLabel(text: string, maxPx: number): string {
+    const maxChars = Math.max(1, Math.floor(maxPx / CHAR_PX));
+    if (text.length <= maxChars) return text;
+    if (maxChars <= 1) return '…';
+    return `${text.slice(0, maxChars - 1).trimEnd()}…`;
   }
 
   /** Every `k`-th category label so labels never overlap. */

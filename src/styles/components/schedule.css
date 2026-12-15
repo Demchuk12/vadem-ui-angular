@@ -479,6 +479,7 @@
 
   .vd-schedule__block {
     position: absolute;
+    z-index: 2;
     inset-block-start: calc(var(--vd-schedule-top) * var(--vd-schedule-hour-height) / 60);
     inset-inline-start: calc(100% * var(--vd-schedule-col) / var(--vd-schedule-cols));
     inline-size: calc(100% / var(--vd-schedule-cols) - var(--vd-space-0-5));
@@ -486,8 +487,15 @@
       var(--vd-schedule-span) * var(--vd-schedule-hour-height) / 60 - var(--vd-space-0-5)
     );
     flex-direction: column;
+    gap: var(--vd-space-0-5);
     overflow: hidden;
     box-shadow: var(--vd-shadow-sm);
+    container: schedule-block / size;
+  }
+
+  .vd-schedule__block:is(:hover, :focus-visible),
+  .vd-schedule__preview {
+    z-index: 3;
   }
 
   .vd-schedule__block[data-short] {
@@ -514,8 +522,72 @@
   }
 
   .vd-schedule__block .vd-schedule__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--vd-schedule-block-lines, 1);
+    overflow: hidden;
     overflow-wrap: break-word;
-    hyphens: auto;
+    hyphens: none;
+  }
+
+  .vd-schedule__block .vd-schedule__time {
+    flex: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Match visible lines to the block's rendered size so text never clips mid-line. */
+  @container schedule-block (height < 2.25rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 1;
+    }
+
+    .vd-schedule__block .vd-schedule__time {
+      display: none;
+    }
+  }
+
+  @container schedule-block (height >= 2.25rem) and (height < 3.5rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 1;
+    }
+  }
+
+  @container schedule-block (height >= 3.5rem) and (height < 4.5rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 2;
+    }
+  }
+
+  @container schedule-block (height >= 4.5rem) and (height < 5.5rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 3;
+    }
+  }
+
+  @container schedule-block (height >= 5.5rem) and (height < 7.25rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 4;
+    }
+  }
+
+  @container schedule-block (height >= 7.25rem) {
+    .vd-schedule__block .vd-schedule__name {
+      --vd-schedule-block-lines: 6;
+    }
+  }
+
+  /* Overlapping narrow columns: drop the time range and avoid mid-word splits. */
+  @container schedule-block (width < 5rem) {
+    .vd-schedule__block .vd-schedule__name {
+      overflow-wrap: normal;
+      text-overflow: ellipsis;
+    }
+
+    .vd-schedule__block .vd-schedule__time {
+      display: none;
+    }
   }
 
   .vd-schedule__resize {
@@ -542,6 +614,7 @@
 
   .vd-schedule__now {
     position: absolute;
+    z-index: 1;
     inset-inline: 0;
     inset-block-start: calc(var(--vd-schedule-top) * var(--vd-schedule-hour-height) / 60);
     block-size: var(--vd-schedule-now-size);
@@ -667,12 +740,12 @@
 
     .vd-schedule__timegrid[data-view='day'] .vd-schedule__block {
       container: schedule-day-event / size;
-      z-index: 1;
+      z-index: 2;
     }
 
     .vd-schedule__timegrid[data-view='day'] .vd-schedule__block:focus-visible,
     .vd-schedule__timegrid[data-view='day'] .vd-schedule__preview {
-      z-index: 2;
+      z-index: 3;
     }
 
     .vd-schedule__timegrid[data-view='day']
@@ -701,7 +774,7 @@
     .vd-schedule__timegrid[data-view='week'] .vd-schedule__days-head {
       position: sticky;
       inset-block-start: 0;
-      z-index: 3;
+      z-index: 5;
       min-inline-size: var(--vd-schedule-week-width);
       background: var(--vd-schedule-bg);
     }
@@ -715,7 +788,7 @@
     .vd-schedule__timegrid[data-view='week'] :is(.vd-schedule__gutter, .vd-schedule__hours) {
       position: sticky;
       inset-inline-start: 0;
-      z-index: 2;
+      z-index: 4;
       background: var(--vd-schedule-bg);
       border-inline-end: var(--vd-border-width) solid var(--vd-schedule-border);
     }
@@ -729,17 +802,6 @@
       align-self: stretch;
       display: grid;
       align-items: center;
-    }
-
-    .vd-schedule__timegrid[data-view='week']
-      .vd-schedule__block:not([data-short])
-      .vd-schedule__name {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      overflow-wrap: normal;
-      hyphens: none;
     }
 
     .vd-schedule__timegrid[data-view='week']:focus-visible {

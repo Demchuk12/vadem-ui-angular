@@ -60,6 +60,38 @@ const ENTRY_OVERRIDES: Record<string, { entry: string; symbols: string; tag: str
   },
 };
 
+const CHOICE_LABELS: Readonly<Record<string, string>> = {
+  all: 'Усі',
+  paid: 'Оплачено',
+  due: 'Очікує',
+  overdue: 'Прострочено',
+  draft: 'Чернетка',
+  day: 'День',
+  week: 'Тиждень',
+  month: 'Місяць',
+  agenda: 'Список',
+  vertical: 'Вертикально',
+  horizontal: 'Горизонтально',
+  sm: 'Малий',
+  md: 'Середній',
+  lg: 'Великий',
+  top: 'Згори',
+  bottom: 'Знизу',
+  start: 'На початку',
+  end: 'У кінці',
+  auto: 'Авто',
+  apple: 'Apple',
+  other: 'Інші',
+  overview: 'Огляд',
+  deploys: 'Розгортання',
+  logs: 'Логи',
+  settings: 'Налаштування',
+  locked: 'Заблоковано',
+  ready: 'Готово',
+  won: 'Перемога',
+  spent: 'Використано',
+};
+
 function pascalCase(slug: string): string {
   return slug
     .split('-')
@@ -125,7 +157,7 @@ function pascalCase(slug: string): string {
                 (valueChange)="property.write($event ?? '')"
               >
                 @for (value of property.values; track value) {
-                  <vd-option [value]="value">{{ value }}</vd-option>
+                  <vd-option [value]="value">{{ choiceLabel(value) }}</vd-option>
                 }
               </vd-select>
             </vd-field>
@@ -263,6 +295,10 @@ export class WorkshopExamplePanel {
   readonly density = model('');
   readonly rightToLeft = model(false);
   readonly narrowCanvas = model(false);
+
+  protected choiceLabel(value: string): string {
+    return CHOICE_LABELS[value] ?? value;
+  }
 
   protected readonly snippet = computed(() => {
     const slug = this.example().trim();

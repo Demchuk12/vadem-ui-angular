@@ -9,6 +9,9 @@
     font-family: var(--vd-font-sans);
     font-size: 100%;
     line-height: var(--vd-leading-normal);
+    /* Manrope's space glyph is narrow (0.2em); open word spacing slightly so 12px text
+       (especially short prepositions in Ukrainian) stays readable. */
+    word-spacing: 0.09em;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -92,6 +95,7 @@
     font-family: var(--vd-font-mono);
     font-size: 0.9em;
     font-variant-ligatures: contextual;
+    word-spacing: normal;
   }
 
   :not(pre) > code {

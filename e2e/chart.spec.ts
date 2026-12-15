@@ -173,6 +173,19 @@ test('bars grow from the zero line', async ({ page }) => {
   expect(gap).toBeLessThan(0.01);
 });
 
+test('horizontal bar labels stay within the chart card', async ({ page }) => {
+  await openGallery(page, 'chart');
+  const horizontal = chart(page, 'Найповільніші сервіси');
+  const overflow = await horizontal.evaluate((el) => {
+    const card = el.closest('[vdCard]') ?? el;
+    const cardRect = card.getBoundingClientRect();
+    const labels = Array.from(el.querySelectorAll('.vd-chart__axis text'));
+    return labels.map((node) => Math.max(0, cardRect.left - node.getBoundingClientRect().left));
+  });
+  expect(overflow.length).toBeGreaterThan(0);
+  expect(Math.max(...overflow)).toBeLessThanOrEqual(0.5);
+});
+
 test('reduced motion: nothing is animated', async ({ page }) => {
   await recordMotion(page);
   await openGallery(page, 'chart');

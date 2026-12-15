@@ -154,7 +154,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
     <section class="demo-section" aria-labelledby="activities">
       <div class="demo-section__head">
         <p class="vd-eyebrow">vd-schedule · [(view)] · [(date)] · eventChange</p>
-        <h2 id="activities">CRM activities</h2>
+        <h2 id="activities">Активності CRM</h2>
         <p>
           Overlapping meetings, multi-day all-day events, an event across midnight, long Ukrainian
           titles and the current-time line.

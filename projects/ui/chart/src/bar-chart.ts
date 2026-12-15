@@ -117,7 +117,7 @@ interface Mark {
                 [attr.text-anchor]="c.anchor"
                 dominant-baseline="middle"
               >
-                {{ categories()[c.index] }}
+                {{ c.label }}
               </text>
             }
           </g>
@@ -289,6 +289,7 @@ export class VdBarChart extends VdChartBase {
   protected readonly categoryTicks = computed(() => {
     const b = this.box();
     const list = this.bandList();
+    const categories = this.categories();
     if (this.vertical()) {
       const every = this.labelEvery(b.x1 - b.x0);
       return list
@@ -297,10 +298,18 @@ export class VdBarChart extends VdChartBase {
           x: band.center,
           y: b.y1 + AXIS_BAND / 2 + 2,
           anchor: 'middle',
+          label: categories[index] ?? '',
         }))
         .filter((c) => c.index % every === 0);
     }
-    return list.map((band, index) => ({ index, x: b.x0 - 8, y: band.center, anchor: 'end' }));
+    const maxPx = Math.max(0, b.x0 - 8);
+    return list.map((band, index) => ({
+      index,
+      x: b.x0 - 8,
+      y: band.center,
+      anchor: 'end',
+      label: this.truncateLabel(categories[index] ?? '', maxPx),
+    }));
   });
 
   /** Hit targets cover the whole band, bigger than the marks. */

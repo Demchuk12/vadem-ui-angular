@@ -40,7 +40,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         <article vdCard>
           <vd-bar-chart
             title="Збірки за статусом"
-            description="Grouped: two series side by side"
+            description="Згруповані: два ряди поруч"
             [categories]="days"
             [series]="builds"
           />
@@ -48,7 +48,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         <article vdCard>
           <vd-bar-chart
             title="Витрати на хмару"
-            description="Stacked: part-to-whole per month, ₴ тис."
+            description="З накопиченням: частка від загального за місяць, ₴ тис."
             [categories]="['Лип', 'Сер', 'Вер', 'Жов']"
             [series]="costs"
             stacked
@@ -57,7 +57,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         <article vdCard>
           <vd-bar-chart
             title="Найповільніші сервіси"
-            description="Horizontal for long names; p95, мс"
+            description="Горизонтальні для довгих назв; p95, мс"
             orientation="horizontal"
             [height]="260"
             [categories]="services"

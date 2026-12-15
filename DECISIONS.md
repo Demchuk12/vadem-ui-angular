@@ -2189,3 +2189,27 @@ Three additions requested to close remaining real-product gaps before 1.0:
   schematic copied into `dist/ui/schematics/` that adds `@vadem/ui/styles.css`
   to `angular.json`, writes the chosen `--vd-hue-accent` preset into the app's
   global stylesheet, and prints the `provideVdLocale(VD_LOCALE_UK)` tip.
+
+### D170 — Defect fixes and visual polish (Kanban FLIP, Schedule blocks, Chart labels, 12px spacing, dark Segmented, Chart palette) (2026-12-16)
+
+Targeted fixes addressing functional defects and visual details before 0.10:
+- `Kanban` (`projects/ui/kanban/src/kanban.ts`): captures `this.places = this.takePlaces()`
+  synchronously inside `request()` before emitting `cardMove` (with the `effect()` kept as a
+  fallback when `columns` changes externally), eliminating the FLIP animation race on menu moves.
+- `Schedule` (`src/styles/components/schedule.css`): places `.vd-schedule__now` below event
+  blocks (`z-index: 1` vs `2`, `3` on hover/focus/preview; sticky mobile headers/gutter at `4`/`5`),
+  disables `hyphens: auto` on `.vd-schedule__block .vd-schedule__name`, and uses container size
+  queries (`schedule-block`) to clamp title lines cleanly and hide time labels in narrow
+  overlapping columns so text never clips mid-line or breaks words awkwardly.
+- `BarChart` (`projects/ui/chart/src/bar-chart.ts`, `chart-base.ts`): truncates horizontal
+  category axis labels with `…` to fit `b.x0 - 8` (retaining full labels in ARIA and tooltips)
+  so long Ukrainian service names stay strictly within the chart card.
+- Typography (`src/styles/base.css`): adds `word-spacing: 0.09em` on `html` (reset to `normal` on
+  monospace elements) to compensate for Manrope's narrow `0.2em` space glyph at `12px`.
+- `Segmented` (`src/styles/components/segmented.css`): elevates the checked segment in dark mode
+  to `--vd-color-surface-overlay` with a subtle `16%` inset border ring for clear active contrast.
+- Chart palette (`src/styles/tokens/semantic.css`): refines `--vd-color-chart-1` (indigo-violet,
+  `276°`, chroma `0.135/0.125`) and `--vd-color-chart-2` (warm terracotta, `54°`, chroma
+  `0.135/0.13`) to harmonize with the Forest/slate palette while keeping contrast and CVD separation.
+- Demo copy (`projects/demo/`): localizes mixed EN/UK descriptions in `chart.ts`, `schedule.ts`,
+  and Workshop property choice labels in `workshop-example-panel.ts`.
