@@ -425,6 +425,17 @@ body {
   ::view-transition-new(root) {
     animation: vd-route-in var(--vd-duration-base) var(--vd-ease-out) both;
   }
+
+  /* Theme switch: keep old frame steady underneath while the new theme cross-fades cleanly. */
+  :root[data-theme-transition]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :root[data-theme-transition]::view-transition-new(root) {
+    animation: vd-route-in var(--vd-duration-slow) var(--vd-ease-out) both;
+    mix-blend-mode: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

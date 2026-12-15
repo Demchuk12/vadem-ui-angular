@@ -124,6 +124,7 @@ export default class Landing {
   private readonly toaster = inject(VdToaster);
   private readonly destroyRef = inject(DestroyRef);
   private deployTimer: ReturnType<typeof setTimeout> | null = null;
+  private appliedTheme: 'dark' | 'light' | null = null;
 
   protected readonly accentPresets = ACCENT_PRESETS;
   protected readonly surfaceSwatches = SURFACE_SWATCHES;
@@ -166,13 +167,42 @@ export default class Landing {
     const title = inject(Title);
     effect(() => {
       const root = doc.documentElement;
+      const nextTheme = this.theme();
       root.lang = this.lang();
-      root.dataset['theme'] = this.theme();
+      this.applyTheme(doc, root, nextTheme);
       root.style.setProperty('--vd-hue-accent', String(this.hue()));
       title.setTitle(this.t().htmlTitle);
     });
     this.destroyRef.onDestroy(() => {
       if (this.deployTimer) clearTimeout(this.deployTimer);
+    });
+  }
+
+  private applyTheme(doc: Document, root: HTMLElement, nextTheme: 'dark' | 'light'): void {
+    const previous = this.appliedTheme;
+    this.appliedTheme = nextTheme;
+    if (previous === null || previous === nextTheme) {
+      root.dataset['theme'] = nextTheme;
+      return;
+    }
+    const reduced =
+      doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const startViewTransition = (
+      doc as Document & {
+        startViewTransition?: (update: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition?.bind(doc);
+
+    if (reduced || !startViewTransition) {
+      root.dataset['theme'] = nextTheme;
+      return;
+    }
+    root.dataset['themeTransition'] = '';
+    const transition = startViewTransition(() => {
+      root.dataset['theme'] = nextTheme;
+    });
+    transition.finished.finally(() => {
+      delete root.dataset['themeTransition'];
     });
   }
 

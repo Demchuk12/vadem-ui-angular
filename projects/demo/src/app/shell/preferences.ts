@@ -25,17 +25,47 @@ export class DemoPreferences {
   readonly hue = signal(DEFAULT_HUE);
   readonly density = signal<DemoDensity>('default');
   readonly dir = signal<DemoDir>('ltr');
+  private appliedTheme: DemoTheme | null = null;
 
   constructor() {
     this.restore();
     effect(() => {
       const root = this.doc.documentElement;
-      root.dataset['theme'] = this.theme();
+      const nextTheme = this.theme();
+      this.applyTheme(root, nextTheme);
       root.style.setProperty('--vd-hue-accent', String(this.hue()));
       if (this.density() === 'default') delete root.dataset['density'];
       else root.dataset['density'] = this.density();
       root.dir = this.dir();
       this.save();
+    });
+  }
+
+  private applyTheme(root: HTMLElement, nextTheme: DemoTheme): void {
+    const previous = this.appliedTheme;
+    this.appliedTheme = nextTheme;
+    if (previous === null || previous === nextTheme) {
+      root.dataset['theme'] = nextTheme;
+      return;
+    }
+    const win = this.doc.defaultView;
+    const reduced = win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const startViewTransition = (
+      this.doc as Document & {
+        startViewTransition?: (update: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition?.bind(this.doc);
+
+    if (reduced || !startViewTransition) {
+      root.dataset['theme'] = nextTheme;
+      return;
+    }
+    root.dataset['themeTransition'] = '';
+    const transition = startViewTransition(() => {
+      root.dataset['theme'] = nextTheme;
+    });
+    transition.finished.finally(() => {
+      delete root.dataset['themeTransition'];
     });
   }
 
