@@ -482,6 +482,13 @@ body {
   min-inline-size: 0;
 }
 
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2) var(--vd-space-3);
+}
+
 .demo-control-row {
   display: flex;
   flex-wrap: wrap;
