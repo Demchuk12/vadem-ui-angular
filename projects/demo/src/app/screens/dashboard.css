@@ -15,22 +15,43 @@
 
 /* ---------------------------------------------------------------- head */
 
+.dash-metrics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-3);
+}
+
+.dash-metrics-head h2 {
+  font-size: var(--vd-text-lg);
+  font-weight: var(--vd-weight-semibold);
+}
+
 .dash-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--vd-space-6);
+  gap: var(--vd-space-4);
 }
 
-.dash-head__text {
-  min-inline-size: 0;
-  display: grid;
-  gap: var(--vd-space-2);
+.dash-incident {
+  inline-size: min(100%, 32rem);
+  align-items: center;
+  background: var(--vd-color-surface);
+  border-inline-start: var(--vd-space-1) solid var(--vd-color-danger-border);
+}
+
+@container (width < 28rem) {
+  .dash-incident > button {
+    flex-basis: 100%;
+  }
 }
 
 .dash-head h1 {
-  font-size: var(--vd-text-3xl);
+  font-weight: var(--vd-weight-extrabold);
+  font-size: var(--vd-text-2xl);
 }
 
 .dash-head__actions {
@@ -42,15 +63,28 @@
 
 /* ---------------------------------------------------------------- KPIs */
 
-.dash-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--vd-space-4);
+.dash-kpi vd-stat {
+  --vd-stat-caption: var(--vd-color-text-muted);
 }
 
-.dash-kpi {
-  gap: var(--vd-space-2);
-  min-block-size: 8.5rem;
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--vd-space-5);
+  padding-block: var(--vd-space-5);
+  border-block: var(--vd-border-width) solid var(--vd-color-border);
+}
+
+@container (width < 52rem) {
+  .dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width < 20rem) {
+  .dash-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* --------------------------------------------------- chart + activity */
@@ -58,29 +92,68 @@
 .dash-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--vd-space-4);
+  gap: var(--vd-space-8);
+}
+
+/* The chart and the feed sit on the page itself: one hairline separates them, not two boxes. */
+.dash-chart-card,
+.dash-activity {
+  --vd-card-bg: transparent;
+  --vd-card-border: transparent;
+  --vd-card-shadow: none;
+  --vd-card-padding: 0;
+  --vd-chart-surface: var(--vd-color-bg);
+}
+
+.dash-activity {
+  padding-inline-start: var(--vd-space-8);
+  border-inline-start-color: var(--vd-color-border);
 }
 
 @container (width < 52rem) {
   .dash-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .dash-activity {
+    padding-inline-start: 0;
+    padding-block-start: var(--vd-space-6);
+    border-inline-start-color: transparent;
+    border-block-start-color: var(--vd-color-border);
+  }
 }
 
 .dash-feed {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--vd-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A block marker per event on a hairline thread, not an icon in a circle. */
 .dash-feed li {
-  display: flex;
-  gap: var(--vd-space-3);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--vd-marker-size) minmax(0, 1fr);
+  column-gap: var(--vd-space-3);
+  padding-block-end: var(--vd-space-5);
   font-size: var(--vd-text-sm);
   line-height: var(--vd-leading-snug);
+}
+
+.dash-feed li:last-child {
+  padding-block-end: 0;
+}
+
+.dash-feed li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc((var(--vd-marker-size) - var(--vd-border-width)) / 2);
+  inset-block-start: calc((1lh + var(--vd-marker-size)) / 2 + var(--vd-space-1));
+  inset-block-end: var(--vd-space-1);
+  inline-size: var(--vd-border-width);
+  background: var(--vd-color-border-strong);
 }
 
 .dash-feed p {
@@ -100,30 +173,32 @@
   font-size: var(--vd-text-xs);
 }
 
-.dash-feed__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: var(--vd-space-8);
-  block-size: var(--vd-space-8);
-  border-radius: var(--vd-radius-full);
-  background: var(--vd-color-fill);
-  color: var(--vd-color-text-muted);
+.dash-feed__marker {
+  align-self: start;
+  inline-size: var(--vd-marker-size);
+  block-size: var(--vd-marker-size);
+  margin-block-start: calc((1lh - var(--vd-marker-size)) / 2);
+  border-radius: var(--vd-marker-radius);
+  background: var(--vd-color-text-subtle);
 }
 
-.dash-feed__icon[data-tone='accent'] {
-  background: var(--vd-color-action-subtle);
-  color: var(--vd-color-text-accent);
+.dash-feed__marker[data-tone='accent'] {
+  background: var(--vd-color-action);
 }
 
-.dash-feed__icon[data-tone='success'] {
-  background: var(--vd-color-success-subtle);
-  color: var(--vd-color-success-text);
+.dash-feed__marker[data-tone='success'] {
+  background: var(--vd-color-success);
 }
 
-.dash-feed__icon[data-tone='danger'] {
-  background: var(--vd-color-danger-subtle);
-  color: var(--vd-color-danger-text);
+.dash-feed__marker[data-tone='danger'] {
+  background: var(--vd-color-danger);
+}
+
+@media (forced-colors: active) {
+  .dash-feed__marker {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 /* ------------------------------------------------------------ sections */
@@ -148,11 +223,31 @@
 }
 
 .dash-section__head h2 {
-  font-size: var(--vd-text-xl);
+  font-size: var(--vd-text-lg);
+  font-weight: var(--vd-weight-semibold);
 }
 
 /* --------------------------------------------------------------- table */
-/* vdTable does the table; only cell content is styled here. */
+.dash-deployments {
+  --vd-card-radius: var(--vd-radius-lg);
+  --vd-card-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+}
+
+.dash-failed {
+  background-color: var(--vd-color-danger-subtle);
+  --vd-table-row-hover: var(--vd-color-danger-subtle);
+}
+
+@container (width >= 64rem) {
+  .dash-branch {
+    margin-inline-end: var(--vd-space-3);
+  }
+
+  .dash-deployments .dash-commit {
+    display: inline;
+    white-space: normal;
+  }
+}
 
 .dash-nowrap {
   white-space: nowrap;
@@ -183,6 +278,7 @@
 
 .dash-commit {
   display: block;
+  font-size: var(--vd-text-sm);
   max-inline-size: 22rem;
   overflow: hidden;
   color: var(--vd-color-text-muted);
@@ -207,8 +303,13 @@
   padding: 0;
 }
 
+/* Status leads the footer, the code-like metadata trails it: every card lines up the same way
+   whatever the title length. */
 .dash-project-meta {
-  gap: var(--vd-space-1-5);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--vd-space-1);
+  margin-block-start: auto;
 }
 
 /* -------------------------------------------------------------- phones */
@@ -241,4 +342,24 @@
 
 .dash-dl dd {
   margin: 0;
+}
+
+@container (width < 38rem) {
+  .dash-deploy-extra {
+    display: none;
+  }
+
+  .dash-nowrap {
+    white-space: normal;
+  }
+}
+
+@container (width < 22rem) {
+  .dash-deployments {
+    --vd-card-padding: var(--vd-space-2);
+  }
+
+  .dash-deployments .vd-table {
+    --vd-table-cell-padding-inline: var(--vd-space-1);
+  }
 }

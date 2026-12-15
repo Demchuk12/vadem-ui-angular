@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_DIALOG } from '@vadem/ui/dialog';
@@ -54,7 +55,13 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
       </div>
     </section>
 
-    <dialog vdDialog #details="vdDialog" placement="end" (closed)="report('Деталі', $event)">
+    <dialog
+      vdDialog
+      #details="vdDialog"
+      [size]="exampleSize()"
+      placement="end"
+      (closed)="report('Деталі', $event)"
+    >
       <header vdDialogHeader>
         <h2 vdDialogTitle>dpl_8f2a · Платформа оплат</h2>
         <p vdDialogDescription>main · feat: інвойси в гривні · 2 хв тому</p>
@@ -73,7 +80,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
           <dt>Автор</dt>
           <dd>Олена Коваленко</dd>
         </dl>
-        <pre><code>[12:04:31] build  ✓ compiled in 2.4s
+        <pre dir="ltr"><code>[12:04:31] build  ✓ compiled in 2.4s
 [12:04:33] test   ✓ 214 passed
 [12:04:41] deploy ✓ eu-central-1
 [12:04:42] health ✓ 200 OK</code></pre>
@@ -211,6 +218,10 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
     .demo-muted {
       color: var(--vd-color-text-muted);
     }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
     .demo-dl {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -234,4 +245,10 @@ export default class DialogPage {
   protected report(name: string, value: string): void {
     this.result.set(`${name}: ${value || 'закрито без дії'}`);
   }
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
+
+  readonly workshopProperties = [
+    workshopChoice('Розмір діалогу', this.exampleSize, ['sm', 'md', 'lg']),
+  ];
 }

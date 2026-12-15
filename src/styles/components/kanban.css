@@ -66,11 +66,8 @@
     align-items: baseline;
     gap: var(--vd-space-2);
     margin: 0;
-    font-family: var(--vd-font-mono);
-    font-size: var(--vd-text-xs);
+    font-size: var(--vd-text-sm);
     font-weight: var(--vd-weight-semibold);
-    letter-spacing: var(--vd-tracking-caps);
-    text-transform: uppercase;
   }
 
   .vd-kanban__title bdi {

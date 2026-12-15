@@ -23,10 +23,10 @@ Concept: five rounded blocks form the letter V. Components stacking into a shape
 | Role | Dark bg | Light bg |
 |---|---|---|
 | Blocks | `#ECECF1` | `#14151A` |
-| Accent | `#8472FE` | `#6855D6` |
+| Accent | `#539F68` | `#38804D` |
 
-The accent matches `--vd-hue-accent: 285`: `--vd-accent-500` on dark, `--vd-accent-600` (the action
-color) on light, read as sRGB from the browser. If the hue changes, update all files and re-export.
+Forest uses hue 151 and peak chroma 0.113. Use `--vd-accent-500` on dark and
+`--vd-accent-600` on light, read as sRGB from the browser. If the hue changes, update all files and re-export.
 
 ## Rules
 

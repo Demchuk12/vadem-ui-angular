@@ -111,6 +111,8 @@ completion. The demo exercises heading focus after advancing with Next.
 `--vd-stepper-fg`, `--vd-stepper-fg-muted`, `--vd-stepper-current-bg`,
 `--vd-stepper-current-fg`, `--vd-stepper-complete-bg`, `--vd-stepper-complete-fg`,
 `--vd-stepper-error-bg`, `--vd-stepper-error-fg`, `--vd-stepper-hover`.
+Completed connectors fill toward the next step, following direction and stacked layout.
+
 Existing semantic colors, spacing, control heights, radii, focus and motion tokens supply defaults.
 Below a 12rem container width, indicators sit above text and connectors are hidden to preserve
 label width, including when text is enlarged.

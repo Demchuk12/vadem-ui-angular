@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required, minLength } from '@angular/forms/signals';
@@ -222,4 +223,6 @@ export default class PasswordInputPage {
     required(path.password);
     minLength(path.password, 8);
   });
+
+  readonly workshopProperties = [workshopFormDisabled(this.password)];
 }

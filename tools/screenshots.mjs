@@ -1,6 +1,6 @@
 // Gallery screenshots for design review: every route in dark and light, plus grayscale and
 // squint (blurred) variants.
-// Usage: npm run screenshots -- [route...] [--rtl] [--hue=285] [--width=1440] [--no-variants]
+// Usage: npm run screenshots -- [route...] [--rtl] [--hue=151] [--width=1440] [--no-variants]
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +16,7 @@ const flags = new Set(args.filter((a) => a.startsWith('--')));
 const width = Number(args.find((a) => a.startsWith('--width='))?.split('=')[1] ?? 1440);
 const routes = args.filter((a) => !a.startsWith('--'));
 const dir = flags.has('--rtl') ? 'rtl' : 'ltr';
-const hue = Number(args.find((a) => a.startsWith('--hue='))?.split('=')[1] ?? 285);
+const hue = Number(args.find((a) => a.startsWith('--hue='))?.split('=')[1] ?? 151);
 const variants = flags.has('--no-variants') ? [] : ['gray', 'squint'];
 
 mkdirSync(OUT, { recursive: true });
@@ -32,7 +32,7 @@ for (const theme of ['dark', 'light']) {
     ([t, d, h]) =>
       localStorage.setItem(
         'vadem-demo-prefs',
-        JSON.stringify({ theme: t, hue: h, density: 'default', dir: d }),
+        JSON.stringify({ theme: t, hue: h, defaultHue: 151, density: 'default', dir: d }),
       ),
     [theme, dir, hue],
   );
@@ -41,7 +41,7 @@ for (const theme of ['dark', 'light']) {
   for (const route of routes.length ? routes : ALL_ROUTES) {
     await page.goto(`${BASE}/${route}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    const name = `${route.replaceAll('/', '-')}-${theme}${dir === 'rtl' ? '-rtl' : ''}${hue !== 285 ? '-h' + hue : ''}`;
+    const name = `${route.replaceAll('/', '-')}-${theme}${dir === 'rtl' ? '-rtl' : ''}${hue !== 151 ? '-h' + hue : ''}`;
     await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
 
     for (const v of variants) {

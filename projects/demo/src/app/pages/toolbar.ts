@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_TOOLBAR } from '@vadem/ui/toolbar';
 import { VdButton } from '@vadem/ui/button';
@@ -75,7 +76,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p role="status" class="demo-token demo-toolbar-status">
           Остання дія: {{ lastAction() }} · Захист: {{ protected() ? 'увімкнено' : 'вимкнено' }}
         </p>
-        <div class="demo-row">
+        <div class="demo-row workshop-demo-actions">
           <button vdButton variant="secondary" (click)="copyDisabled.set(!copyDisabled())">
             Перемкнути доступність копіювання
           </button>
@@ -230,4 +231,11 @@ export default class ToolbarPage {
   protected readonly quickAction = signal('—');
   protected readonly viewAction = signal('—');
   protected readonly arabicAction = signal('—');
+
+  readonly workshopProperties = [
+    workshopToggle('Вимкнути копіювання', this.copyDisabled),
+    workshopToggle('Показати копіювання', this.showCopy),
+    workshopToggle('Приховати експорт', this.exportHidden),
+    workshopToggle('Завантаження', this.busy),
+  ];
 }

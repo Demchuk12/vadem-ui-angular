@@ -30,6 +30,18 @@
     padding-block: var(--vd-upload-list-padding);
     border-block-end: var(--vd-border-width) solid var(--vd-upload-list-border);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .vd-upload-list__item {
+      transition:
+        opacity var(--vd-duration-base) var(--vd-ease-out),
+        translate var(--vd-duration-base) var(--vd-ease-out);
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--vd-space-1) * -1);
+      }
+    }
+  }
   .vd-upload-list__item:last-child {
     border-block-end: 0;
   }

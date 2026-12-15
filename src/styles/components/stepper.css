@@ -44,12 +44,23 @@
     );
     inset-inline-end: 0;
     block-size: var(--vd-border-width);
-    background: var(--vd-stepper-connector);
+    background-color: var(--vd-stepper-connector);
+    background-image: linear-gradient(
+      var(--vd-stepper-connector-complete),
+      var(--vd-stepper-connector-complete)
+    );
+    background-repeat: no-repeat;
+    background-size: var(--vd-stepper-empty-size, 0% 100%);
+    transition: background-size var(--vd-duration-base) var(--vd-ease-out);
     pointer-events: none;
   }
 
   .vd-stepper > ol > li:has(> .vd-step[data-completed]:not([data-invalid]))::after {
-    background: var(--vd-stepper-connector-complete);
+    background-size: 100% 100%;
+  }
+
+  .vd-stepper:dir(rtl) > ol > li::after {
+    background-position: top right;
   }
 
   .vd-step {
@@ -83,7 +94,9 @@
     font-size: var(--vd-text-sm);
     font-weight: var(--vd-weight-semibold);
     font-variant-numeric: tabular-nums;
-    transition: var(--vd-transition-colors);
+    transition:
+      var(--vd-transition-colors),
+      scale var(--vd-duration-fast) var(--vd-ease-out);
   }
 
   .vd-step__indicator vd-icon {
@@ -178,6 +191,7 @@
     inset-inline-end: auto;
     inline-size: var(--vd-border-width);
     block-size: auto;
+    --vd-stepper-empty-size: 100% 0%;
   }
 
   /* Container breakpoint is structural (media/container queries cannot read tokens). */
@@ -200,6 +214,7 @@
       inset-inline-end: auto;
       inline-size: var(--vd-border-width);
       block-size: auto;
+      --vd-stepper-empty-size: 100% 0%;
     }
   }
 

@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdActiveFilters, type VdActiveFilter } from '@vadem/ui/active-filters';
 import { VdButton } from '@vadem/ui/button';
@@ -117,4 +118,6 @@ export default class ActiveFiltersPage {
     this.filters.set(INITIAL);
     this.disabled.set(false);
   }
+
+  readonly workshopProperties = [workshopToggle('Недоступні фільтри', this.disabled)];
 }

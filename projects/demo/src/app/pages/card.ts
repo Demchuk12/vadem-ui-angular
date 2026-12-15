@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdBadge, VdBadgeVariant } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
@@ -22,15 +23,16 @@ interface Project {
       <p class="vd-eyebrow">Components / Badge · Card · Skeleton</p>
       <h1>Badge & Card</h1>
       <p>
-        Badges use the mono eyebrow style. Cards carry the top highlight and concentric radii;
-        interactive cards add the cursor glow. Move the pointer over the project cards.
+        Use a badge for a short label or count. Use a card to group related content and actions.
       </p>
     </header>
 
     <section class="demo-section" aria-labelledby="badges">
       <div class="demo-section__head">
-        <p class="vd-eyebrow">[vdBadge]</p>
         <h2 id="badges">Badges</h2>
+        <p>
+          Use accent for emphasis and success for a confirmed result. Include the status in words.
+        </p>
       </div>
       <div class="demo-panel demo-stack">
         <div class="demo-row">
@@ -46,7 +48,7 @@ interface Project {
           <span vdBadge dot>Архів</span>
         </div>
         <div class="demo-row">
-          <span vdBadge variant="accent"><vd-icon name="check" />Перевірено</span>
+          <span vdBadge variant="success"><vd-icon name="check" />Перевірено</span>
           <span vdBadge>v0.0.1</span>
           <span vdBadge>12 / 128</span>
           <span vdBadge variant="accent">Beta</span>
@@ -276,9 +278,11 @@ interface Project {
       place-items: center;
       inline-size: var(--vd-space-12);
       block-size: var(--vd-space-12);
-      border-radius: var(--vd-radius-full);
-      background: var(--vd-color-action-subtle);
-      color: var(--vd-color-text-accent);
+      border: var(--vd-border-width) solid var(--vd-color-border-strong);
+      border-radius: var(--vd-radius-surface);
+      background: var(--vd-color-surface-raised);
+      box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+      color: var(--vd-color-text-muted);
     }
   `,
 })
@@ -315,4 +319,6 @@ export default class CardPage {
       updated: 'вчора',
     },
   ];
+
+  readonly workshopProperties = [workshopToggle('Завантаження картки', this.loading)];
 }

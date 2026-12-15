@@ -91,8 +91,9 @@ baseline (e.g. `corner-shape`) are progressive enhancement behind `@supports`.
   colors, sizes, durations, easings in component CSS. Token reference: `src/styles/tokens/`.
 - Colors in `oklch()`. One hue drives the theme: `--vd-hue-accent`. Light/dark via `light-dark()`
   and `color-scheme`; `data-theme="dark|light|auto"` on any element (dark by default).
-- Re-scoping (`data-theme`, `data-density`, or overriding `--vd-hue-accent`) works on `:root` or
-  on an element that carries `data-theme` or `data-density` (derived tokens are re-declared there).
+- Re-scoping (`data-theme`, `data-density`, `data-primary="accent|ink"`, or overriding
+  `--vd-hue-accent`) works on `:root` or on an element that carries `data-theme` or `data-density`
+  (derived tokens are re-declared there). Primary buttons are ink unless `data-primary="accent"`.
 - Modern CSS is welcome: `color-mix()`, `:has()`, container queries, logical properties only
   (no `left`/`right`/`margin-left`; sole exception: compensating the physical scrollbar gutter,
   D59), `@starting-style`.
@@ -106,13 +107,14 @@ Full checklist: skill `vd-design-principles`. The essentials:
 2. Fewer variants, better polished. Every component defines all relevant states (default, hover,
    focus-visible, active, disabled, loading, invalid, empty).
 3. Hierarchy must survive the squint and grayscale tests; accent used sparingly (60-30-10).
-4. Motion is short (100/200/300 ms), uses token easings, never shifts layout, and is off under
-   `prefers-reduced-motion`.
+4. Use smooth, purposeful transitions (100/200/300 ms, token easings). Check exits and rapid
+   reversals. Keep layout stable, input immediate and motion off under `prefers-reduced-motion`.
 5. Components survive real content: long/short labels, Ukrainian, RTL.
 
 **Signature moves** (apply identically everywhere, never all on one element):
-tinted neutrals · concentric radii · 1px inner top highlight on raised dark surfaces ·
-cursor-following glow on interactive cards only · mono eyebrow labels (JetBrains Mono, uppercase).
+Forest accent on neutral surfaces · concentric radii · 1px inner top highlight on raised dark surfaces ·
+the block marker (one logo block, radius 2/7: status, current item, legend keys) · ink primary
+actions, accent only for state (D141) · mono only for code-like metadata, source casing (D140).
 
 Fonts: Manrope (UI, headings), JetBrains Mono (code, eyebrows, kbd). Focus ring: 2px accent
 `outline` with 2px offset (survives `forced-colors`).

@@ -11,6 +11,7 @@ export interface DemoNavGroup {
 }
 
 export const NAV: DemoNavGroup[] = [
+  { label: 'Gallery', items: [{ path: 'workshop', label: 'Workshop' }] },
   {
     label: 'Foundations',
     items: [
@@ -24,76 +25,96 @@ export const NAV: DemoNavGroup[] = [
     ],
   },
   {
-    label: 'Components',
+    label: 'Forms',
     items: [
-      { path: 'button', label: 'Button' },
       { path: 'input', label: 'Input' },
       { path: 'password-input', label: 'Password input' },
       { path: 'search-input', label: 'Search input' },
       { path: 'otp-input', label: 'OTP input' },
-      { path: 'time-input', label: 'Time input' },
-      { path: 'rating', label: 'Rating' },
-      { path: 'color-picker', label: 'Color picker' },
-      { path: 'date-range-picker', label: 'Date range picker' },
       { path: 'number-input', label: 'Number input' },
       { path: 'tag-input', label: 'Tag input' },
-      { path: 'choice', label: 'Checkbox & Switch' },
-      { path: 'card', label: 'Badge & Card' },
-      { path: 'tabs', label: 'Tabs' },
-      { path: 'dialog', label: 'Dialog' },
-      { path: 'tooltip', label: 'Tooltip' },
-      { path: 'toast', label: 'Toast' },
+      { path: 'time-input', label: 'Time input' },
+      { path: 'calendar', label: 'Date picker' },
+      { path: 'date-range-picker', label: 'Date range picker' },
       { path: 'select', label: 'Select' },
       { path: 'autocomplete', label: 'Autocomplete' },
       { path: 'multi-select', label: 'Multi-select' },
-      { path: 'stepper', label: 'Stepper' },
-      { path: 'command', label: 'Command palette' },
-      { path: 'timeline', label: 'Timeline' },
-      { path: 'tree', label: 'Tree view' },
-      { path: 'toolbar', label: 'Toolbar' },
-      { path: 'splitter', label: 'Splitter' },
-      { path: 'scroll-area', label: 'Scroll area' },
-      { path: 'menu', label: 'Menu' },
-      { path: 'navigation-list', label: 'Navigation list' },
-      { path: 'sidebar', label: 'Sidebar' },
-      { path: 'kbd', label: 'Kbd' },
-      { path: 'segmented', label: 'Segmented' },
-      { path: 'alert', label: 'Alert' },
-      { path: 'avatar', label: 'Avatar' },
-      { path: 'table', label: 'Table' },
-      { path: 'description-list', label: 'Description list' },
-      { path: 'stat', label: 'Stat' },
-      { path: 'buzzer', label: 'Buzzer' },
-      { path: 'board', label: 'Board' },
-      { path: 'leaderboard', label: 'Leaderboard' },
-      { path: 'chart', label: 'Charts' },
-      { path: 'progress', label: 'Progress & Meter' },
-      { path: 'skeleton', label: 'Skeleton' },
-      { path: 'copy-button', label: 'Copy button' },
-      { path: 'pagination', label: 'Pagination' },
-      { path: 'empty-state', label: 'Empty state' },
+      { path: 'choice', label: 'Checkbox & Switch' },
       { path: 'radio', label: 'Radio & Fieldset' },
+      { path: 'rating', label: 'Rating' },
+      { path: 'color-picker', label: 'Color picker' },
       { path: 'slider', label: 'Slider' },
       { path: 'range-slider', label: 'Range slider' },
-      { path: 'dropzone', label: 'File upload' },
-      { path: 'upload-list', label: 'File upload list' },
-      { path: 'breadcrumbs', label: 'Breadcrumbs' },
-      { path: 'accordion', label: 'Accordion' },
-      { path: 'popover', label: 'Popover' },
-      { path: 'calendar', label: 'Date picker' },
       { path: 'editable-text', label: 'Editable text' },
       { path: 'form-error-summary', label: 'Form error summary' },
       { path: 'character-count', label: 'Character count' },
-      { path: 'text-highlight', label: 'Text highlight' },
-      { path: 'file-preview', label: 'File preview' },
+      { path: 'dropzone', label: 'File upload' },
+      { path: 'upload-list', label: 'File upload list' },
+    ],
+  },
+  {
+    label: 'Actions & overlays',
+    items: [
+      { path: 'button', label: 'Button' },
+      { path: 'copy-button', label: 'Copy button' },
+      { path: 'toolbar', label: 'Toolbar' },
+      { path: 'menu', label: 'Menu' },
+      { path: 'command', label: 'Command palette' },
+      { path: 'dialog', label: 'Dialog' },
       { path: 'alert-dialog', label: 'Alert dialog' },
+      { path: 'popover', label: 'Popover' },
+      { path: 'tooltip', label: 'Tooltip' },
+      { path: 'toast', label: 'Toast' },
+      { path: 'alert', label: 'Alert' },
+    ],
+  },
+  {
+    label: 'Navigation & layout',
+    items: [
+      { path: 'tabs', label: 'Tabs' },
+      { path: 'segmented', label: 'Segmented' },
+      { path: 'stepper', label: 'Stepper' },
+      { path: 'breadcrumbs', label: 'Breadcrumbs' },
+      { path: 'navigation-list', label: 'Navigation list' },
+      { path: 'sidebar', label: 'Sidebar' },
+      { path: 'pagination', label: 'Pagination' },
+      { path: 'tree', label: 'Tree view' },
+      { path: 'accordion', label: 'Accordion' },
+      { path: 'splitter', label: 'Splitter' },
+      { path: 'scroll-area', label: 'Scroll area' },
       { path: 'expandable-text', label: 'Expandable text' },
-      { path: 'reorder-list', label: 'Reorder list' },
-      { path: 'kanban', label: 'Kanban' },
-      { path: 'schedule', label: 'Schedule' },
+    ],
+  },
+  {
+    label: 'Data & status',
+    items: [
+      { path: 'card', label: 'Badge & Card' },
+      { path: 'table', label: 'Table' },
+      { path: 'description-list', label: 'Description list' },
+      { path: 'chart', label: 'Charts' },
+      { path: 'stat', label: 'Stat' },
+      { path: 'avatar', label: 'Avatar' },
+      { path: 'progress', label: 'Progress & Meter' },
+      { path: 'skeleton', label: 'Skeleton' },
+      { path: 'empty-state', label: 'Empty state' },
+      { path: 'timeline', label: 'Timeline' },
+      { path: 'file-preview', label: 'File preview' },
       { path: 'file-size', label: 'File size' },
       { path: 'relative-time', label: 'Relative time' },
+      { path: 'text-highlight', label: 'Text highlight' },
+      { path: 'kbd', label: 'Kbd' },
       { path: 'active-filters', label: 'Active filters' },
+    ],
+  },
+  {
+    label: 'Task interfaces',
+    items: [
+      { path: 'board', label: 'Board' },
+      { path: 'kanban', label: 'Kanban' },
+      { path: 'schedule', label: 'Schedule' },
+      { path: 'reorder-list', label: 'Reorder list' },
+      { path: 'buzzer', label: 'Buzzer' },
+      { path: 'leaderboard', label: 'Leaderboard' },
     ],
   },
   {
@@ -107,7 +128,7 @@ export const NAV: DemoNavGroup[] = [
   },
 ];
 
-export const routes: Routes = [
+const galleryRoutes: Routes = [
   {
     path: 'text-highlight',
     title: 'Text highlight · Vadem',
@@ -205,7 +226,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/color-picker'),
   },
   { path: 'rating', title: 'Rating · Vadem', loadComponent: () => import('./pages/rating') },
-  { path: '', pathMatch: 'full', redirectTo: 'colors' },
+  { path: '', pathMatch: 'full', redirectTo: 'workshop' },
+  { path: 'workshop', title: 'Workshop · Vadem', loadComponent: () => import('./pages/workshop') },
   { path: 'colors', title: 'Color · Vadem', loadComponent: () => import('./pages/colors') },
   {
     path: 'typography',
@@ -410,3 +432,19 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: 'colors' },
 ];
+
+// The catalog and the standalone pages share the same lazy loaders.
+const workshopExamplePaths = new Set(
+  NAV.flatMap(({ items }) => items.map(({ path }) => path)).filter(
+    (path) => path !== 'workshop' && !path.startsWith('screens/'),
+  ),
+);
+
+export const routes: Routes = galleryRoutes.map((route) =>
+  route.path === 'workshop'
+    ? {
+        ...route,
+        children: galleryRoutes.filter(({ path }) => path && workshopExamplePaths.has(path)),
+      }
+    : route,
+);

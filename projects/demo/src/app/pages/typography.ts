@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 @Component({
   selector: 'demo-typography',
@@ -21,13 +22,15 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <div class="demo-panel demo-scale">
         @for (s of scale; track s.token) {
           <div class="demo-scale__row">
-            <span class="demo-token">{{ s.token }}</span>
+            <span class="demo-token" [style.visibility]="showTokenNames() ? null : 'hidden'">{{
+              s.token
+            }}</span>
             <span
               class="demo-scale__sample"
               [style.font-size]="'var(' + s.token + ')'"
               [style.font-weight]="s.weight"
               [style.letter-spacing]="s.tracking"
-              [style.line-height]="'var(--vd-leading-tight)'"
+              [style.line-height]="s.leading"
               >{{ s.sample }}</span
             >
           </div>
@@ -41,19 +44,23 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         <h2 id="hierarchy">Hierarchy</h2>
       </div>
       <article class="demo-panel demo-article" lang="uk">
-        <p class="vd-eyebrow">Реліз · 2 жовтня 2026</p>
+        <p class="vd-eyebrow" [hidden]="!showReleaseDate()">Реліз · 2 жовтня 2026</p>
         <h3>Швидкі інтерфейси без зайвих залежностей</h3>
-        <p>
+        <p class="workshop-product-only">
+          У цьому випуску оновили поля форм, повідомлення про помилки та кнопки дій. Однакові
+          відступи й розміри елементів допомагають швидше переглядати форми на телефоні.
+        </p>
+        <p class="workshop-lab-details">
           Vadem — це бібліотека компонентів, у якій кожен стан продуманий: наведення, фокус,
           завантаження й помилка. Ґрунтовна типографіка, їжакові голки акуратних меж і єдина система
           токенів — щоб інтерфейс читався навіть у відтінках сірого.
         </p>
-        <p class="demo-muted">
+        <p class="demo-muted workshop-lab-details">
           Довгі слова на кшталт «найвисокопродуктивніший» або «електрокардіографічний» не мають
           ламати верстку.
         </p>
       </article>
-      <article class="demo-panel demo-article" lang="en">
+      <article class="demo-panel demo-article workshop-lab-details" lang="en">
         <p class="vd-eyebrow">Changelog · v0.1</p>
         <h3>Designed states, not decorated defaults</h3>
         <p>
@@ -183,48 +190,56 @@ export default class TypographyPage {
   protected readonly scale = [
     {
       token: '--vd-text-4xl',
+      leading: 'var(--vd-leading-tight)',
       sample: 'Інтерфейс, що дихає',
       weight: 800,
       tracking: 'var(--vd-tracking-tighter)',
     },
     {
       token: '--vd-text-3xl',
+      leading: 'var(--vd-leading-tight)',
       sample: 'Bold hierarchy, quiet surfaces',
       weight: 700,
       tracking: 'var(--vd-tracking-tight)',
     },
     {
       token: '--vd-text-2xl',
+      leading: 'var(--vd-leading-snug)',
       sample: 'Налаштування профілю',
       weight: 700,
       tracking: 'var(--vd-tracking-tight)',
     },
     {
       token: '--vd-text-xl',
+      leading: 'var(--vd-leading-snug)',
       sample: 'Section heading',
       weight: 700,
       tracking: 'var(--vd-tracking-tight)',
     },
     {
       token: '--vd-text-lg',
+      leading: 'var(--vd-leading-snug)',
       sample: 'Лід-абзац і заголовок картки',
       weight: 600,
       tracking: 'var(--vd-tracking-normal)',
     },
     {
       token: '--vd-text-md',
+      leading: 'var(--vd-leading-normal)',
       sample: 'Body text — основний текст інтерфейсу',
       weight: 400,
       tracking: 'var(--vd-tracking-normal)',
     },
     {
       token: '--vd-text-sm',
+      leading: 'var(--vd-leading-normal)',
       sample: 'Controls, labels, secondary text — підписи',
       weight: 500,
       tracking: 'var(--vd-tracking-normal)',
     },
     {
       token: '--vd-text-xs',
+      leading: 'var(--vd-leading-normal)',
       sample: 'Captions and metadata — дрібні примітки',
       weight: 500,
       tracking: 'var(--vd-tracking-normal)',
@@ -243,8 +258,16 @@ export default class TypographyPage {
 
   protected readonly code = `:root {
   /* Re-theme the whole library with one value */
-  --vd-hue-accent: 285;
+  --vd-hue-accent: 151;
 }
 
 const greeting = 'Привіт, світе'; // => 0O 1lI {}[] != === ->`;
+
+  protected readonly showTokenNames = signal(true);
+  protected readonly showReleaseDate = signal(true);
+
+  readonly workshopProperties = [
+    workshopToggle('Назви токенів у шкалі', this.showTokenNames),
+    workshopToggle('Дата релізу в публікації', this.showReleaseDate),
+  ];
 }

@@ -143,14 +143,16 @@
     }
   }
 
-  /* An unanchored browser still gets a usable, viewport-bounded panel. */
-  @supports not (position-area: block-end) {
-    .vd-multi-select__list {
-      inset: var(--vd-space-4);
-      min-inline-size: 0;
-      block-size: fit-content;
-      margin: auto;
-      translate: none;
+  /* An unanchored desktop browser still gets a usable, viewport-bounded panel. */
+  @media (width >= 40rem) {
+    @supports not (position-area: block-end) {
+      .vd-multi-select__list {
+        inset: var(--vd-space-4);
+        min-inline-size: 0;
+        block-size: fit-content;
+        margin: auto;
+        translate: none;
+      }
     }
   }
 }

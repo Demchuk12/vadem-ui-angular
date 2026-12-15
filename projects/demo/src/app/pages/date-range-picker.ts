@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
@@ -19,6 +20,11 @@ import { VdButton } from '@vadem/ui/button';
       display: flex;
       flex-wrap: wrap;
       gap: var(--vd-space-3);
+    }
+    .demo-range-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--vd-space-1);
     }
     .demo-range-value {
       font-family: var(--vd-font-mono);
@@ -61,6 +67,21 @@ import { VdButton } from '@vadem/ui/button';
             (valueChange)="saved.set(false)"
           />
         </vd-field>
+        <div class="demo-range-presets" role="group" aria-label="Швидкий вибір періоду">
+          @for (preset of presets; track preset.label) {
+            <button
+              vdButton
+              type="button"
+              size="sm"
+              [variant]="isPresetActive(preset.range) ? 'secondary' : 'ghost'"
+              [attr.aria-pressed]="isPresetActive(preset.range)"
+              [disabled]="period.disabled"
+              (click)="applyPreset(preset.range)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
         <p class="demo-range-value" data-testid="range-value">{{ display(period.value) }}</p>
         <div class="demo-row demo-range-actions">
           <button vdButton type="submit">Зберегти період</button
@@ -207,8 +228,22 @@ export default class DateRangePickerPage {
     validators: [Validators.required],
   });
   readonly saved = signal(false);
+  readonly presets: readonly { readonly label: string; readonly range: VdDateRange }[] = [
+    { label: '7 днів', range: { start: '2026-10-01', end: '2026-10-07' } },
+    { label: 'Жовтень', range: { start: '2026-10-01', end: '2026-10-31' } },
+    { label: 'IV квартал', range: { start: '2026-10-01', end: '2026-12-31' } },
+  ];
   readonly leave = signal<{ period: VdDateRange | null }>({ period: null });
   readonly leaveForm = form(this.leave, (p) => required(p.period));
+  isPresetActive(range: VdDateRange): boolean {
+    const current = this.period.value;
+    return !!current && current.start === range.start && current.end === range.end;
+  }
+  applyPreset(range: VdDateRange): void {
+    this.period.setValue(range);
+    this.period.markAsDirty();
+    this.saved.set(false);
+  }
   display(range: VdDateRange | null): string {
     return range ? `${range.start} → ${range.end}` : 'Період ще не обрано';
   }
@@ -217,4 +252,6 @@ export default class DateRangePickerPage {
     this.period.markAsTouched();
     this.saved.set(this.period.enabled && this.period.valid);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.period)];
 }

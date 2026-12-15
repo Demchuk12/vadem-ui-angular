@@ -88,7 +88,7 @@ test('data table column visibility updates headers, rows and empty colspan', asy
   );
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await page.getByRole('searchbox').fill('zzz');
+  await page.locator('main').getByRole('searchbox').fill('zzz');
   await expect(table.locator('[vdTableEmpty]')).toHaveAttribute('colspan', '6');
   await trigger.click();
   await chooser.getByRole('button', { name: 'Показати всі' }).click();
@@ -154,18 +154,61 @@ test('status filter combines search, resets paging and preserves selection and c
   await expect(page.getByText('Знайдено: 2 з 6')).toBeVisible();
   await expect(page.locator('table').first().locator('tbody tr')).toHaveCount(2);
   await expect(page.getByText('Вибрано: 1')).toBeVisible();
-  await page.getByRole('searchbox').fill('Бджілка');
+  await page.locator('main').getByRole('searchbox').fill('Бджілка');
   await expect(page.getByText('Знайдено: 1 з 6')).toBeVisible();
-  await page.getByRole('searchbox').fill('Іскра');
+  await page.locator('main').getByRole('searchbox').fill('Іскра');
   await expect(page.getByText('Нічого не знайдено')).toBeVisible();
   await page.getByRole('button', { name: 'Скинути фільтри', exact: true }).click();
   await expect(status).toContainText('Усі статуси');
   await expect(
     page.locator('table').first().getByRole('columnheader', { name: 'Відповідальний' }),
   ).toHaveCount(0);
-  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('main').getByRole('searchbox')).toHaveValue('');
   await expect(page.getByText('Знайдено: 6 з 6')).toBeVisible();
   await expect(page.getByText('1–4 з 6')).toBeVisible();
   await expect(page.locator('tr[data-selected]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Скинути фільтри', exact: true })).toBeDisabled();
+});
+
+for (const dir of ['ltr', 'rtl']) {
+  test(`narrow invoices keep the empty-state action reachable after scrolling (${dir})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await openGallery(page, 'table', 'light', dir);
+    const region = page.getByRole('region', { name: 'Таблиця рахунків' });
+    const search = page.getByRole('searchbox');
+    await search.fill('Невідомий клієнт');
+    const reset = region.getByRole('button', { name: 'Показати всі рахунки' });
+    await expect(reset).toBeVisible();
+    for (const end of [false, true]) {
+      const offset = await region.evaluate((el, end) => {
+        el.scrollLeft = end
+          ? (getComputedStyle(el).direction === 'rtl' ? -1 : 1) * el.scrollWidth
+          : 0;
+        return el.scrollLeft;
+      }, end);
+      if (end) expect(Math.abs(offset)).toBeGreaterThan(0);
+      const bounds = (await region.boundingBox())!;
+      const action = (await reset.boundingBox())!;
+      expect(action.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(action.x + action.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    }
+    await reset.click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    await expect(region.locator('tbody tr')).toHaveCount(4);
+  });
+}
+
+test('phone filters have a single clear action that restores keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGallery(page, 'table');
+  const search = page.getByRole('searchbox');
+  await search.fill('Іскра');
+  await expect(page.getByRole('button', { name: 'Скинути фільтри' })).toBeHidden();
+  await page.getByRole('button', { name: 'Очистити всі' }).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(page.getByText('Вибрано: 1')).toBeVisible();
 });

@@ -10,9 +10,10 @@
     --vd-navigation-list-hover-text: var(--vd-color-text);
     --vd-navigation-list-hover-bg: var(--vd-color-fill-hover);
     --vd-navigation-list-active-bg: var(--vd-color-fill-active);
-    --vd-navigation-list-current-bg: var(--vd-color-action-subtle);
+    --vd-navigation-list-current-bg: transparent;
     --vd-navigation-list-current-text: var(--vd-color-text);
-    --vd-navigation-list-current-indicator: var(--vd-color-text-accent);
+    /* The block marker in the gutter marks the current page (D141). */
+    --vd-navigation-list-current-indicator: var(--vd-color-action);
     --vd-navigation-list-icon-size: var(--vd-space-5);
     --vd-navigation-list-focus: var(--vd-color-focus);
 
@@ -48,6 +49,7 @@
     overflow-wrap: anywhere;
   }
   .vd-navigation-link {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     align-items: center;
@@ -98,10 +100,23 @@
     }
   }
   .vd-navigation-link:is([aria-current='page'], [aria-current='location'], [aria-current='true']) {
-    border-inline-start-color: var(--vd-navigation-list-current-indicator);
     background: var(--vd-navigation-list-current-bg);
     color: var(--vd-navigation-list-current-text);
     font-weight: var(--vd-weight-semibold);
+  }
+  .vd-navigation-link:is(
+      [aria-current='page'],
+      [aria-current='location'],
+      [aria-current='true']
+    )::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - var(--vd-marker-size) / 2);
+    inset-inline-start: calc(var(--vd-marker-size) * -1);
+    inline-size: var(--vd-marker-size);
+    block-size: var(--vd-marker-size);
+    border-radius: var(--vd-marker-radius);
+    background: var(--vd-navigation-list-current-indicator);
   }
   .vd-navigation-link:active {
     background: var(--vd-navigation-list-active-bg);
@@ -142,6 +157,14 @@
       [aria-current='true']
     ) {
       border-inline-start-color: Highlight;
+    }
+    .vd-navigation-link:is(
+        [aria-current='page'],
+        [aria-current='location'],
+        [aria-current='true']
+      )::after {
+      forced-color-adjust: none;
+      background: Highlight;
     }
   }
 }

@@ -1,6 +1,6 @@
 @layer vd.components {
   .vd-number-input {
-    --vd-number-input-button-size: calc(var(--vd-input-height) - var(--vd-space-2));
+    --vd-number-input-button-size: var(--vd-input-action-size);
     --vd-number-input-gap: var(--vd-space-1);
     --vd-number-input-padding: var(--vd-space-1);
     gap: var(--vd-number-input-gap);

@@ -1,4 +1,20 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { VdButton } from '@vadem/ui/button';
+import { VdDatePicker, type VdIsoDate } from '@vadem/ui/calendar';
+import { VD_DIALOG } from '@vadem/ui/dialog';
+import { VdChoice, VdField } from '@vadem/ui/field';
+import { VdInput } from '@vadem/ui/input';
+import { vdLocaleUk } from '@vadem/ui/locale';
 import {
   VdSchedule,
   VdScheduleEvent,
@@ -7,6 +23,10 @@ import {
   VdScheduleView,
   vdScheduleApplyChange,
 } from '@vadem/ui/schedule';
+import { VdSwitch } from '@vadem/ui/switch';
+import { VdTimeInput } from '@vadem/ui/time-input';
+import { VdToaster } from '@vadem/ui/toast';
+import { workshopChoice } from './workshop-properties';
 
 const EVENTS: VdScheduleEvent[] = [
   {
@@ -107,7 +127,18 @@ const RTL_EVENTS: VdScheduleEvent[] = [
 
 @Component({
   selector: 'demo-schedule',
-  imports: [VdSchedule],
+  imports: [
+    FormsModule,
+    VdSchedule,
+    VdButton,
+    VdChoice,
+    VdDatePicker,
+    VdField,
+    VdInput,
+    VdSwitch,
+    VdTimeInput,
+    VD_DIALOG,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -132,15 +163,189 @@ const RTL_EVENTS: VdScheduleEvent[] = [
       <vd-schedule
         locale="uk"
         label="Активності"
+        [attr.lang]="productPresentation() ? 'uk' : null"
+        [todayText]="productPresentation() ? 'Сьогодні' : undefined"
+        [previousLabel]="productPresentation() ? 'Попередній період' : undefined"
+        [nextLabel]="productPresentation() ? 'Наступний період' : undefined"
+        [monthText]="productPresentation() ? 'Місяць' : undefined"
+        [weekText]="productPresentation() ? 'Тиждень' : undefined"
+        [dayText]="productPresentation() ? 'День' : undefined"
+        [agendaText]="productPresentation() ? 'Список' : undefined"
+        [allDayText]="productPresentation() ? 'Весь день' : undefined"
+        [eventsText]="productPresentation() ? eventsTextUk : undefined"
         now="2026-10-21T13:20"
         [events]="events()"
         [(view)]="view"
         [(date)]="date"
-        (eventActivate)="last.set('Відкрито: ' + $event.title)"
+        (eventActivate)="openEvent($event)"
         (slotActivate)="create($event)"
         (eventChange)="change($event)"
       />
-      <p class="demo-token" data-testid="schedule-last">{{ last() }}</p>
+      @if (productPresentation()) {
+        <dialog
+          vdDialog
+          size="sm"
+          [(open)]="eventDetailsOpen"
+          (closed)="onDialogClosed()"
+        >
+          @if (dialogMode() === 'view') {
+            @if (selectedEvent(); as event) {
+              <header vdDialogHeader>
+                <h2 vdDialogTitle>{{ event.title }}</h2>
+              </header>
+              <div vdDialogBody>
+                @if (event.allDay) {
+                  <p>Подія на весь день</p>
+                }
+                <dl class="event-details">
+                  <div>
+                    <dt>Початок</dt>
+                    <dd>
+                      <bdi>{{ formatEventDate(event.start) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Кінець</dt>
+                    <dd>
+                      <bdi>{{ formatEventDate(event.end) }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <footer vdDialogFooter>
+                <button
+                  vdButton
+                  variant="secondary"
+                  type="button"
+                  #editAction
+                  (click)="startEdit()"
+                >
+                  Редагувати
+                </button>
+                <button vdButton variant="primary" vdDialogClose type="button">Закрити</button>
+              </footer>
+            }
+          } @else {
+            <form (ngSubmit)="saveEvent()" novalidate>
+              <header vdDialogHeader>
+                <h2 vdDialogTitle>
+                  {{ dialogMode() === 'create' ? 'Нова подія' : 'Редагувати подію' }}
+                </h2>
+              </header>
+              <div vdDialogBody class="event-form">
+                <vd-field label="Назва" [error]="titleError() || undefined">
+                  <input
+                    vdInput
+                    #titleInput
+                    type="text"
+                    name="eventTitle"
+                    required
+                    autocomplete="off"
+                    placeholder="Наприклад, зустріч із командою"
+                    [invalid]="!!titleError()"
+                    [(ngModel)]="draftTitle"
+                    (ngModelChange)="clearErrors()"
+                  />
+                </vd-field>
+                <label vdChoice>
+                  <input
+                    vdSwitch
+                    type="checkbox"
+                    name="eventAllDay"
+                    [(ngModel)]="draftAllDay"
+                    (ngModelChange)="onAllDayToggle($event)"
+                  />Подія на весь день
+                </label>
+                <div class="event-form__row">
+                  <vd-field label="Дата початку" [error]="startDateError() || undefined">
+                    <vd-date-picker
+                      locale="uk"
+                      openLabel="Відкрити календар початку"
+                      dialogLabel="Оберіть дату початку"
+                      previousLabel="Попередній місяць"
+                      nextLabel="Наступний місяць"
+                      [invalid]="!!startDateError()"
+                      [(value)]="draftStartDate"
+                      (valueChange)="onStartDateChange($event)"
+                    />
+                  </vd-field>
+                  @if (!draftAllDay()) {
+                    <vd-field label="Час початку" [error]="startTimeError() || undefined">
+                      <input
+                        vdTimeInput
+                        type="time"
+                        name="eventStartTime"
+                        hoursLabel="Год"
+                        minutesLabel="Хв"
+                        pickerLabel="Оберіть час початку"
+                        emptyLabel="Немає доступного часу"
+                        [invalid]="!!startTimeError()"
+                        [(ngModel)]="draftStartTime"
+                        (ngModelChange)="clearErrors()"
+                      />
+                    </vd-field>
+                  }
+                </div>
+                <div class="event-form__row">
+                  <vd-field label="Дата кінця" [error]="endError() || undefined">
+                    <vd-date-picker
+                      locale="uk"
+                      openLabel="Відкрити календар кінця"
+                      dialogLabel="Оберіть дату кінця"
+                      previousLabel="Попередній місяць"
+                      nextLabel="Наступний місяць"
+                      [invalid]="!!endError()"
+                      [(value)]="draftEndDate"
+                      (valueChange)="clearErrors()"
+                    />
+                  </vd-field>
+                  @if (!draftAllDay()) {
+                    <vd-field label="Час кінця" [error]="endTimeError() || undefined">
+                      <input
+                        vdTimeInput
+                        type="time"
+                        name="eventEndTime"
+                        hoursLabel="Год"
+                        minutesLabel="Хв"
+                        pickerLabel="Оберіть час кінця"
+                        emptyLabel="Немає доступного часу"
+                        [invalid]="!!endTimeError()"
+                        [(ngModel)]="draftEndTime"
+                        (ngModelChange)="clearErrors()"
+                      />
+                    </vd-field>
+                  }
+                </div>
+              </div>
+              <footer vdDialogFooter>
+                @if (dialogMode() === 'edit') {
+                  <button
+                    vdButton
+                    variant="danger"
+                    type="button"
+                    class="event-form__delete"
+                    (click)="deleteEvent()"
+                  >
+                    Видалити
+                  </button>
+                }
+                <button vdButton variant="ghost" type="button" (click)="cancelEdit()">
+                  Скасувати
+                </button>
+                <button vdButton variant="primary" type="submit">Зберегти</button>
+              </footer>
+            </form>
+          }
+        </dialog>
+      }
+      <p class="demo-token" data-testid="schedule-last">
+        {{
+          last() ||
+            (productPresentation()
+              ? 'Оберіть подію, щоб переглянути деталі.'
+              : 'Ще нічого не сталося')
+        }}
+      </p>
     </section>
 
     <section class="demo-section" aria-labelledby="readonly">
@@ -168,14 +373,250 @@ const RTL_EVENTS: VdScheduleEvent[] = [
       </div>
     </section>
   `,
+  styles: `
+    .event-details {
+      display: grid;
+      gap: var(--vd-space-3);
+      margin-block-start: var(--vd-space-2);
+    }
+    .event-details dt {
+      color: var(--vd-color-text-muted);
+      font-size: var(--vd-text-sm);
+    }
+    .event-details dd {
+      margin: 0;
+    }
+    .event-form__row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+      align-items: start;
+      gap: var(--vd-space-3);
+    }
+    @media (min-width: 40rem) {
+      .event-form__delete {
+        margin-inline-end: auto;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .event-details,
+      .event-form {
+        animation: event-panel-reveal var(--vd-duration-base) var(--vd-ease-out);
+      }
+    }
+    @keyframes event-panel-reveal {
+      from {
+        opacity: 0;
+        translate: 0 var(--vd-space-1);
+      }
+    }
+  `,
 })
 export default class SchedulePage {
   protected readonly events = signal<readonly VdScheduleEvent[]>(EVENTS);
+  protected readonly eventsTextUk = vdLocaleUk.schedule.eventsText;
   protected readonly rtlEvents = RTL_EVENTS;
   protected readonly view = signal<VdScheduleView>('week');
   protected readonly date = signal('2026-10-21');
-  protected readonly last = signal('Ще нічого не сталося');
+  protected readonly last = signal('');
   private serial = 0;
+
+  protected readonly selectedEvent = signal<VdScheduleEvent | null>(null);
+  protected readonly eventDetailsOpen = signal(false);
+  protected readonly dialogMode = signal<'view' | 'edit' | 'create'>('view');
+
+  protected readonly draftTitle = signal('');
+  protected readonly draftAllDay = signal(false);
+  protected readonly draftStartDate = signal<VdIsoDate | null>(null);
+  protected readonly draftStartTime = signal('09:00');
+  protected readonly draftEndDate = signal<VdIsoDate | null>(null);
+  protected readonly draftEndTime = signal('10:00');
+
+  protected readonly titleError = signal('');
+  protected readonly startDateError = signal('');
+  protected readonly startTimeError = signal('');
+  protected readonly endError = signal('');
+  protected readonly endTimeError = signal('');
+
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private readonly toaster = inject(VdToaster);
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+  private readonly editAction = viewChild<ElementRef<HTMLButtonElement>>('editAction');
+  private focusTitleOnClose = false;
+
+  protected openEvent(event: VdScheduleEvent): void {
+    this.last.set('Відкрито: ' + event.title);
+    if (this.productPresentation()) {
+      this.selectedEvent.set(event);
+      this.dialogMode.set('view');
+      this.clearErrors();
+      this.eventDetailsOpen.set(true);
+    }
+  }
+
+  protected startEdit(): void {
+    const event = this.selectedEvent();
+    if (!event) return;
+    this.draftTitle.set(event.title);
+    this.draftAllDay.set(!!event.allDay);
+    this.draftStartDate.set(event.start.slice(0, 10));
+    this.draftEndDate.set(event.end.slice(0, 10));
+    this.draftStartTime.set(event.allDay ? '09:00' : event.start.slice(11, 16));
+    this.draftEndTime.set(event.allDay ? '10:00' : event.end.slice(11, 16));
+    this.clearErrors();
+    this.dialogMode.set('edit');
+    afterNextRender(() => this.titleInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected cancelEdit(): void {
+    this.clearErrors();
+    if (this.dialogMode() === 'edit' && this.selectedEvent()) {
+      this.dialogMode.set('view');
+      afterNextRender(() => this.editAction()?.nativeElement.focus(), { injector: this.injector });
+      return;
+    }
+    this.eventDetailsOpen.set(false);
+  }
+
+  protected onDialogClosed(): void {
+    this.dialogMode.set('view');
+    this.clearErrors();
+    if (this.focusTitleOnClose) {
+      this.focusTitleOnClose = false;
+      this.host.querySelector<HTMLElement>('.vd-schedule__title')?.focus();
+    }
+  }
+
+  protected clearErrors(): void {
+    this.titleError.set('');
+    this.startDateError.set('');
+    this.startTimeError.set('');
+    this.endError.set('');
+    this.endTimeError.set('');
+  }
+
+  protected onAllDayToggle(allDay: boolean): void {
+    this.clearErrors();
+    if (!allDay) {
+      if (!this.draftStartTime()) this.draftStartTime.set('09:00');
+      if (!this.draftEndTime()) this.draftEndTime.set('10:00');
+    }
+  }
+
+  protected onStartDateChange(next: VdIsoDate | null): void {
+    this.clearErrors();
+    const end = this.draftEndDate();
+    if (next && (!end || end < next)) this.draftEndDate.set(next);
+  }
+
+  protected saveEvent(): void {
+    this.clearErrors();
+    const title = this.draftTitle().trim();
+    const allDay = this.draftAllDay();
+    const startDate = this.draftStartDate();
+    const endDate = this.draftEndDate();
+    const startTime = this.draftStartTime();
+    const endTime = this.draftEndTime();
+
+    let invalid = false;
+    if (!title) {
+      this.titleError.set('Введіть назву події.');
+      invalid = true;
+    }
+    if (!startDate) {
+      this.startDateError.set('Оберіть дату початку.');
+      invalid = true;
+    }
+    if (!endDate) {
+      this.endError.set('Оберіть дату кінця.');
+      invalid = true;
+    }
+    if (!allDay) {
+      if (!/^\d{2}:\d{2}$/.test(startTime)) {
+        this.startTimeError.set('Оберіть час початку.');
+        invalid = true;
+      }
+      if (!/^\d{2}:\d{2}$/.test(endTime)) {
+        this.endTimeError.set('Оберіть час кінця.');
+        invalid = true;
+      }
+    }
+    if (invalid || !startDate || !endDate) return;
+
+    const start = allDay ? startDate : `${startDate}T${startTime}`;
+    const end = allDay ? endDate : `${endDate}T${endTime}`;
+    if (allDay ? end < start : end <= start) {
+      const message = allDay
+        ? 'Дата кінця не може бути раніше за початок.'
+        : 'Кінець має бути пізніше за початок.';
+      if (!allDay && startDate === endDate) this.endTimeError.set(message);
+      else this.endError.set(message);
+      return;
+    }
+
+    if (this.dialogMode() === 'edit') {
+      const current = this.selectedEvent();
+      if (!current) return;
+      const updated: VdScheduleEvent = {
+        ...current,
+        title,
+        start,
+        end,
+        allDay: allDay || undefined,
+      };
+      this.events.set(this.events().map((item) => (item.id === current.id ? updated : item)));
+      this.selectedEvent.set(updated);
+      this.last.set('Збережено: ' + updated.title);
+    } else {
+      const created: VdScheduleEvent = {
+        id: `new-${++this.serial}`,
+        title,
+        start,
+        end,
+        allDay: allDay || undefined,
+        color: 'accent',
+      };
+      this.events.set([...this.events(), created]);
+      this.selectedEvent.set(created);
+      this.last.set('Створено: ' + created.title);
+    }
+    this.eventDetailsOpen.set(false);
+  }
+
+  protected deleteEvent(): void {
+    const current = this.selectedEvent();
+    if (!current) return;
+    const list = this.events();
+    const index = list.findIndex((item) => item.id === current.id);
+    this.events.set(list.filter((item) => item.id !== current.id));
+    this.selectedEvent.set(null);
+    this.last.set('Видалено: ' + current.title);
+    this.focusTitleOnClose = true;
+    this.eventDetailsOpen.set(false);
+    this.toaster.show({
+      title: 'Подію видалено',
+      description: current.title,
+      action: {
+        label: 'Повернути',
+        onClick: () => {
+          const items = this.events();
+          if (items.some((item) => item.id === current.id)) return;
+          const next = [...items];
+          next.splice(Math.min(index >= 0 ? index : next.length, next.length), 0, current);
+          this.events.set(next);
+          this.last.set('Повернуто: ' + current.title);
+        },
+      },
+    });
+  }
+
+  protected formatEventDate(value: string): string {
+    return new Intl.DateTimeFormat('uk-UA', {
+      dateStyle: 'medium',
+      ...(value.includes('T') ? { timeStyle: 'short' } : {}),
+      timeZone: 'UTC',
+    }).format(new Date(value.length === 10 ? value + 'T00:00Z' : value + 'Z'));
+  }
 
   protected change(change: VdScheduleEventChange): void {
     this.events.set(vdScheduleApplyChange(this.events(), change));
@@ -183,6 +624,19 @@ export default class SchedulePage {
   }
 
   protected create(slot: VdScheduleSlot): void {
+    if (this.productPresentation()) {
+      this.selectedEvent.set(null);
+      this.draftTitle.set('');
+      this.draftAllDay.set(!slot.time);
+      this.draftStartDate.set(slot.date);
+      this.draftEndDate.set(slot.date);
+      this.draftStartTime.set(slot.time ?? '09:00');
+      this.draftEndTime.set(slot.time ? this.plus30(slot.time) : '10:00');
+      this.clearErrors();
+      this.dialogMode.set('create');
+      this.eventDetailsOpen.set(true);
+      return;
+    }
     const id = `new-${++this.serial}`;
     const event: VdScheduleEvent = slot.time
       ? {
@@ -201,4 +655,18 @@ export default class SchedulePage {
     const total = Math.min(h * 60 + m + 30, 23 * 60 + 59);
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
+
+  protected readonly productPresentation = signal(false);
+  private compactPrepared = false;
+
+  prepareWorkshopProduct(compact: boolean, product: boolean): void {
+    this.productPresentation.set(product);
+    if (!product || !compact || this.compactPrepared) return;
+    this.compactPrepared = true;
+    if (this.view() === 'week') this.view.set('agenda');
+  }
+
+  readonly workshopProperties = [
+    workshopChoice('Режим календаря', this.view, ['day', 'week', 'month', 'agenda']),
+  ];
 }

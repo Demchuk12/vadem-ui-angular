@@ -34,14 +34,14 @@ RTL); Space selects the focused one.
 
 ## States
 
-| State         | Reflected as                                                 |
-| ------------- | ------------------------------------------------------------ |
-| checked       | accent fill, white dot (spring scale-in), top highlight      |
-| hover         | stronger border (whole label is the hit area)                |
-| focus-visible | 2px ring                                                     |
-| active        | press scale                                                  |
-| invalid       | `data-invalid` - danger border (group error on the fieldset) |
-| disabled      | reduced opacity                                              |
+| State         | Reflected as                                                             |
+| ------------- | ------------------------------------------------------------------------ |
+| checked       | accent fill, white dot fades and scales in, clears faster, top highlight |
+| hover         | stronger border (whole label is the hit area)                            |
+| focus-visible | 2px ring                                                                 |
+| active        | press scale                                                              |
+| invalid       | `data-invalid` - danger border (group error on the fieldset)             |
+| disabled      | reduced opacity                                                          |
 
 ## ARIA contract
 

@@ -70,7 +70,7 @@ test('donut pairs slices with list rows; the hovered slice pops out with a toolt
     .locator('vd-donut-chart')
     .filter({ has: page.getByText('Витрати за грудень', { exact: true }) });
   await expect(donut.getByRole('listitem')).toHaveCount(6);
-  await expect(donut.getByRole('listitem').last()).toContainText('Other');
+  await expect(donut.getByRole('listitem').last()).toContainText('Інше');
   await expect(donut.locator('.vd-donut__center')).toContainText('26 409');
   await donut.locator('.vd-donut__slice').nth(1).hover();
   await expect(donut.locator('.vd-donut__tooltip')).toContainText('Комуналка');

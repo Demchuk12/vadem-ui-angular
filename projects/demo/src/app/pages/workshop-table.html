@@ -1,0 +1,56 @@
+@if (product()) {
+  <div class="toolbar">
+    <vd-search-input>
+      <input
+        vdSearchInput
+        #search
+        type="search"
+        size="sm"
+        aria-label="Знайти рахунок"
+        placeholder="Клієнт або номер рахунку"
+        autocomplete="off"
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+    </vd-search-input>
+    <p role="status">Показано {{ rows().length }} із {{ total }}</p>
+  </div>
+}
+<div class="table-frame" vdTableScroll aria-label="Таблиця рахунків">
+  <table vdTable [size]="size()" [(sort)]="sort">
+    <caption class="vd-visually-hidden">
+      Рахунки клієнтів
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" vdSortHeader="client">Клієнт</th>
+        <th scope="col" vdSortHeader="amount" data-numeric>Сума</th>
+        <th scope="col">Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <th scope="row">
+            {{ row.client }}
+            @if (product()) {
+              <span class="invoice-id"
+                ><bdi>{{ row.id }}</bdi></span
+              >
+            }
+          </th>
+          <td data-numeric>
+            <bdi>{{ row.formattedAmount }}</bdi>
+          </td>
+          <td>
+            <span vdBadge [variant]="row.tone" dot>{{ row.status }}</span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td vdTableEmpty colspan="3">Рахунків не знайдено. Спробуйте інший запит.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

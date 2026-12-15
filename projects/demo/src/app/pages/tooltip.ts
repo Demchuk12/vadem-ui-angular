@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_DIALOG } from '@vadem/ui/dialog';
 import { VdIcon } from '@vadem/ui/icon';
@@ -29,7 +30,13 @@ import { VdTooltip } from '@vadem/ui/tooltip';
       </div>
       <div class="demo-panel">
         <div class="demo-toolbar" role="toolbar" aria-label="Форматування">
-          <button vdButton variant="ghost" iconOnly vdTooltip="Копіювати посилання">
+          <button
+            vdButton
+            variant="ghost"
+            iconOnly
+            vdTooltip="Копіювати посилання"
+            [vdTooltipPlacement]="examplePlacement()"
+          >
             <vd-icon name="copy" />
           </button>
           <button vdButton variant="ghost" iconOnly vdTooltip="Пошук (Ctrl + K)">
@@ -93,6 +100,7 @@ import { VdTooltip } from '@vadem/ui/tooltip';
   styles: `
     .demo-toolbar {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--vd-space-1);
     }
     .demo-placements {
@@ -104,4 +112,10 @@ import { VdTooltip } from '@vadem/ui/tooltip';
     }
   `,
 })
-export default class TooltipPage {}
+export default class TooltipPage {
+  protected readonly examplePlacement = signal<'top' | 'bottom' | 'start' | 'end'>('top');
+
+  readonly workshopProperties = [
+    workshopChoice('Позиція підказки', this.examplePlacement, ['top', 'bottom', 'start', 'end']),
+  ];
+}

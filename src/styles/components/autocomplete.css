@@ -70,6 +70,16 @@
   .vd-autocomplete__description {
     color: var(--vd-autocomplete-muted);
   }
+  .vd-autocomplete__option[data-active] .vd-autocomplete__description {
+    color: color-mix(in oklch, var(--vd-autocomplete-muted), var(--vd-autocomplete-text) 24%);
+  }
+  .vd-autocomplete__option[data-active] .vd-text-highlight {
+    --vd-text-highlight-fg: color-mix(
+      in oklch,
+      var(--vd-color-action-text),
+      var(--vd-autocomplete-text) 24%
+    );
+  }
   .vd-autocomplete__option[aria-disabled='true'] .vd-text-highlight {
     --vd-text-highlight-fg: currentColor;
   }

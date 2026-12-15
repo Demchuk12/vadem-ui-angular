@@ -4,7 +4,10 @@
     --vd-avatar-size: var(--vd-space-8);
     --vd-avatar-font-size: var(--vd-text-xs);
     --vd-avatar-bg: var(--vd-color-action-subtle);
-    --vd-avatar-fg: var(--vd-color-action-text);
+    --vd-avatar-fg: light-dark(
+      color-mix(in oklch, var(--vd-color-action-text) 90%, var(--vd-color-text)),
+      var(--vd-color-action-text)
+    );
     --vd-avatar-radius: var(--vd-radius-full);
 
     position: relative;

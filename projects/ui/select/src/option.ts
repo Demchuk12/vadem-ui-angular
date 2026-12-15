@@ -54,7 +54,10 @@ export class VdOption implements OnInit {
   protected readonly visible = computed(() => this.host.isVisible(this));
 
   textLabel(): string {
-    return this.label() ?? this.el.querySelector('.vd-option__label')?.textContent?.trim() ?? '';
+    const label = this.label();
+    if (label !== undefined) return label;
+    this.host.optionContentRevision();
+    return this.el.querySelector('.vd-option__label')?.textContent?.trim() ?? '';
   }
 
   ngOnInit(): void {

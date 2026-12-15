@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 @Component({
   selector: 'demo-elevation',
@@ -22,7 +23,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         @for (s of shadows; track s.token) {
           <div
             class="demo-elev"
-            [style.box-shadow]="'var(--vd-highlight-top), var(' + s.token + ')'"
+            [style.box-shadow]="
+              (!s.inset && showHighlight() ? 'var(--vd-highlight-top), ' : '') +
+              'var(' +
+              s.token +
+              ')'
+            "
             [style.background]="'var(' + s.surface + ')'"
           >
             <strong>{{ s.label }}</strong>
@@ -136,8 +142,17 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export default class ElevationPage {
   protected readonly shadows = [
-    { label: 'Small', token: '--vd-shadow-sm', surface: '--vd-color-surface' },
-    { label: 'Medium', token: '--vd-shadow-md', surface: '--vd-color-surface-raised' },
-    { label: 'Large', token: '--vd-shadow-lg', surface: '--vd-color-surface-overlay' },
+    { label: 'Well (inset)', token: '--vd-shadow-well', surface: '--vd-color-field', inset: true },
+    { label: 'Small', token: '--vd-shadow-sm', surface: '--vd-color-surface', inset: false },
+    {
+      label: 'Medium',
+      token: '--vd-shadow-md',
+      surface: '--vd-color-surface-raised',
+      inset: false,
+    },
+    { label: 'Large', token: '--vd-shadow-lg', surface: '--vd-color-surface-overlay', inset: false },
   ];
+  protected readonly showHighlight = signal(true);
+
+  readonly workshopProperties = [workshopToggle('Внутрішнє підсвічування', this.showHighlight)];
 }

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdBreadcrumbs } from '@vadem/ui/breadcrumbs';
 import { VdIcon } from '@vadem/ui/icon';
 
@@ -25,7 +26,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <nav vdBreadcrumbs label="Ланцюжок: налаштування проєкту">
           <ol>
             <li><a href="#basic">Проєкти</a></li>
-            <li><a href="#basic">Платформа оплат</a></li>
+            <li [hidden]="!exampleParent()"><a href="#basic">Платформа оплат</a></li>
             <li><span aria-current="page">Налаштування</span></li>
           </ol>
         </nav>
@@ -89,4 +90,10 @@ import { VdIcon } from '@vadem/ui/icon';
     }
   `,
 })
-export default class BreadcrumbsPage {}
+export default class BreadcrumbsPage {
+  protected readonly exampleParent = signal(true);
+
+  readonly workshopProperties = [
+    workshopToggle('Показати батьківський рівень', this.exampleParent),
+  ];
+}

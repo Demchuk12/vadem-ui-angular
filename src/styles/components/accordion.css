@@ -60,11 +60,14 @@
     background-color: var(--vd-color-text-subtle);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
       center / contain no-repeat;
-    transition: rotate var(--vd-duration-base) var(--vd-ease-out);
+    transition:
+      rotate var(--vd-duration-base) var(--vd-ease-out),
+      background-color var(--vd-duration-fast) var(--vd-ease-out);
   }
 
-  .vd-accordion__item[open] > summary::after {
+  .vd-accordion__item:where([open]) > summary::after {
     rotate: 180deg;
+    background-color: var(--vd-color-text-accent);
   }
 
   @media (hover: hover) {
@@ -105,13 +108,16 @@
       .vd-accordion__item::details-content {
         block-size: 0;
         overflow: clip;
+        opacity: 0;
         transition:
+          opacity var(--vd-duration-base) var(--vd-ease-out),
           block-size var(--vd-duration-slow) var(--vd-ease-out),
           content-visibility var(--vd-duration-slow) allow-discrete;
       }
 
       .vd-accordion__item[open]::details-content {
         block-size: auto;
+        opacity: 1;
       }
     }
   }

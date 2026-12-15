@@ -70,3 +70,34 @@ test.describe('breadcrumbs', () => {
     await expect(nav.locator('[aria-current="page"]')).toHaveText('Налаштування');
   });
 });
+
+test('share confirms the displayed URL only after a successful clipboard write', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let denied = true;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(value: string) {
+          if (denied) {
+            denied = false;
+            throw new Error('Denied');
+          }
+          document.documentElement.dataset.copied = value;
+        },
+      },
+    });
+  });
+  await openGallery(page, 'popover');
+  await page.getByRole('button', { name: 'Поділитися' }).click();
+  const panel = page.getByRole('dialog', { name: 'Поділитися проєктом' });
+  const url = await panel.locator('code').innerText();
+  const button = panel.getByRole('button', { name: /Копіювати/ });
+  await button.click();
+  await expect(panel.locator('vd-copy-button')).toHaveAttribute('data-state', 'error');
+  await expect(page.getByText('Посилання скопійовано')).toHaveCount(0);
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied', url);
+  await expect(panel).toBeHidden();
+  await expect(page.getByText('Посилання скопійовано').first()).toBeVisible();
+});

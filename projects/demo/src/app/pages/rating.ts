@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, min, max, required } from '@angular/forms/signals';
@@ -176,4 +177,6 @@ export default class RatingPage {
     this.review.markAsTouched();
     this.saved.set(this.review.enabled && this.review.valid);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.review)];
 }

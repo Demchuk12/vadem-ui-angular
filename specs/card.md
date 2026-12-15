@@ -38,8 +38,7 @@ Parts (structure only, no props): header, title, description, footer, link.
 | State         | Reflected as |
 | ------------- | ------------ |
 | interactive   | `data-interactive` |
-| hover         | stronger border, larger shadow, 2px lift (no lift under reduced motion), glow fades in |
-| glow          | `--vd-x` / `--vd-y` set from `pointermove` (mouse only) on the host |
+| hover         | stronger border, larger shadow, 2px lift (no lift under reduced motion) |
 | focus-visible | outline on the card (host focus, or `:has(.vd-card__link:focus-visible)`) |
 | active        | press scale |
 | loading       | consumer: `aria-busy="true"` on the card + `vdSkeleton` placeholders |
@@ -58,12 +57,8 @@ Native for the host/link. Stretched link: `Tab` reaches the link; `Enter` follow
 
 `--vd-card-padding` (space-6; space-4 in containers < 24rem), `--vd-card-gap`,
 `--vd-card-radius` (`--vd-radius-surface`), `--vd-card-inner-radius` (concentric, for nested
-media), `--vd-card-bg`, `--vd-card-border`, `--vd-card-shadow`. Glow: `--vd-glow-size`,
-`--vd-glow-color`, `--vd-glow-border`.
+media), `--vd-card-bg`, `--vd-card-border`, `--vd-card-shadow`. The cursor glow was removed in D141.
 
 ## Adapter notes
 
-- Pointer tracking writes two custom properties directly on the element, outside the framework's
-  render cycle (Angular: plain listener, no change detection; React: ref + listener, no state).
-- The glow is two pseudo-elements: a soft radial fill and a border rim (masked). Hidden in
-  `forced-colors`.
+- No pointer tracking: hover is pure CSS.

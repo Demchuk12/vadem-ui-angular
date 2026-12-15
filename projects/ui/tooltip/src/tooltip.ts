@@ -45,8 +45,9 @@ export class VdTooltip {
       const anchor = `--${this.id}`;
       this.el.style.setProperty('anchor-name', anchor);
       tip.style.setProperty('position-anchor', anchor);
-      // Inside a modal dialog everything outside it is inert; keep the tooltip in the dialog.
-      (this.el.closest('dialog') ?? doc.body).appendChild(tip);
+      // Keep the hint in its landmark. A modal takes precedence because its siblings are inert.
+      const container = this.el.closest('dialog') ?? this.el.closest('main, [role="main"]');
+      (container ?? doc.body).appendChild(tip);
 
       // A trigger without its own name (icon button) is *labelled* by the tooltip;
       // otherwise the tooltip is a description.

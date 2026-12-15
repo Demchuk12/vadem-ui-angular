@@ -1,3 +1,4 @@
+import { workshopAction } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdToaster } from '@vadem/ui/toast';
@@ -96,4 +97,9 @@ export default class ToastPage {
       setTimeout(() => this.toaster.show({ title: `${n} тост` }), i * 150),
     );
   }
+
+  readonly workshopProperties = [
+    workshopAction('Показати сповіщення про успіх', () => this.success()),
+    workshopAction('Закрити всі сповіщення', () => this.toaster.store.dismissAll()),
+  ];
 }

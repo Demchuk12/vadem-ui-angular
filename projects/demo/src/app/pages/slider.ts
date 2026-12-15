@@ -1,3 +1,4 @@
+import { workshopFormDisabled, workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
@@ -122,4 +123,9 @@ export default class SliderPage {
   constructor() {
     this.budget.valueChanges.subscribe((v) => this.budgetValue.set(v));
   }
+
+  readonly workshopProperties = [
+    workshopFormDisabled(this.budget),
+    workshopNumber('Прозорість, %', this.opacity, 0, 100),
+  ];
 }

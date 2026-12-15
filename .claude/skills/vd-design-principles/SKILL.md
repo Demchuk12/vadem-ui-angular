@@ -15,11 +15,12 @@ Beauty comes from restraint and consistency. Never stack every effect on one com
 
 | Move | Implementation | Where |
 | --- | --- | --- |
-| Tinted neutrals | neutral ramp uses `--vd-hue-neutral` + `--vd-chroma-neutral` | all greys, borders, text |
+| Neutral surfaces | zero chroma by default, optional tint via `--vd-hue-neutral` + `--vd-chroma-neutral` | all greys, borders, text |
 | Concentric radii | inner = `calc(var(--vd-<c>-radius) - var(--vd-<c>-padding))`, clamp at `--vd-radius-xs` | anything nested in a rounded container |
-| Top highlight | `box-shadow: var(--vd-highlight-top), <elevation shadow>`; token is transparent in light theme | raised surfaces (card, popover, dialog), primary button |
-| Cursor glow | `radial-gradient(var(--vd-glow-size) circle at var(--vd-x) var(--vd-y), var(--vd-glow-color), transparent)` on a `::before`, opacity on hover; `--vd-x/y` set from `pointermove` | interactive cards only |
-| Mono eyebrow | `.vd-eyebrow`: `--vd-font-mono`, `--vd-text-xs`, uppercase, `--vd-tracking-caps` | section labels, kbd, badges, metadata |
+| Top highlight | `box-shadow: var(--vd-highlight-top), <elevation shadow>`; token is transparent in light theme | raised surfaces (card, popover, dialog), danger button |
+| Block marker | `inline-size/block-size: var(--vd-marker-size); border-radius: var(--vd-marker-radius)` (radius 2/7, the logo block) | status badges (`dot`), current navigation item, chart legend keys. No cursor glow (removed in D141) |
+| Ink action | primary buttons use `--vd-color-ink*` / `--vd-color-on-ink`; the accent marks state (focus, selection, current, links, data) | primary actions |
+| Mono metadata | `.vd-eyebrow`: `--vd-font-mono`, `--vd-text-xs`, source casing, normal tracking | code-like metadata only: branches, regions, versions, kbd. Badges, table headers and group labels are sans (D140) |
 
 ## Typography
 
@@ -28,7 +29,7 @@ Beauty comes from restraint and consistency. Never stack every effect on one com
 - [ ] Paragraphs: `text-wrap: pretty`, max ~70ch
 - [ ] Numbers in tables, prices, counters: `font-variant-numeric: tabular-nums`
 - [ ] Sizes only from the type scale; fluid sizes come from tokens
-- [ ] Small uppercase labels: positive tracking (`--vd-tracking-caps`)
+- [ ] No uppercase labels in components; small labels are sans semibold in source casing (D140)
 
 ## Color
 
@@ -51,6 +52,10 @@ Beauty comes from restraint and consistency. Never stack every effect on one com
 - [ ] `corner-shape: squircle` only inside `@supports (corner-shape: squircle)`
 
 ## Motion
+
+- [ ] Motion clarifies a state change, spatial relationship or action. Verify smooth entry,
+      exit and rapid reversal at normal speed. Focus and input respond immediately.
+- [ ] Finish visible movement before display or top-layer removal. Check reduced motion separately.
 
 - [ ] Durations/easings only from tokens; no `ease`, no `linear` for UI
 - [ ] Only `opacity`, `transform`, `filter`, colors animate; never layout properties

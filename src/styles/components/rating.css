@@ -60,6 +60,19 @@
     --vd-icon-size: var(--vd-rating-icon-size);
     max-inline-size: 100%;
   }
+  .vd-rating__star .vd-icon__svg {
+    fill: transparent;
+    transition: fill var(--vd-duration-fast) var(--vd-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .vd-rating__star .vd-icon {
+      transition: scale var(--vd-duration-base) var(--vd-ease-out);
+    }
+    .vd-rating:not([data-disabled], [data-readonly]) .vd-rating__star:active .vd-icon {
+      scale: var(--vd-press-scale);
+      transition-duration: var(--vd-duration-fast);
+    }
+  }
   .vd-rating__star[data-filled] {
     color: var(--vd-rating-selected);
   }

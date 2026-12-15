@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_ACCORDION } from '@vadem/ui/accordion';
 import { VdIcon } from '@vadem/ui/icon';
@@ -109,4 +110,6 @@ export default class AccordionPage {
       a: 'Так, 50% на план Team. Напишіть нам з корпоративної пошти організації.',
     },
   ];
+
+  readonly workshopProperties = [workshopToggle('Відкрити оплату', this.billing)];
 }

@@ -1,3 +1,4 @@
+import { workshopChoice, workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, min, max } from '@angular/forms/signals';
@@ -36,6 +37,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
           <vd-number-input decreaseLabel="Зменшити кількість" increaseLabel="Збільшити кількість">
             <input
               vdNumberInput
+              [size]="exampleSize()"
               type="number"
               min="0"
               max="10"
@@ -208,4 +210,11 @@ export default class NumberInputPage {
     min(p.days, 0);
     max(p.days, 30);
   });
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
+
+  readonly workshopProperties = [
+    workshopFormDisabled(this.quantity),
+    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+  ];
 }

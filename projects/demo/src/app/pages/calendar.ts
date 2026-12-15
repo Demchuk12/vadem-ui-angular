@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
@@ -121,4 +122,6 @@ export default class CalendarPage {
     this.delivery.markAsTouched();
     this.result.set(this.delivery.valid ? '· підтверджено' : '· помилка');
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.delivery)];
 }

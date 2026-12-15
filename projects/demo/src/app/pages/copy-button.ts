@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton, type VdButtonSize, type VdButtonVariant } from '@vadem/ui/button';
 import { VdCopyButton } from '@vadem/ui/copy-button';
@@ -26,6 +27,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <div class="demo-copy-code__head">
           <span class="demo-token">Terminal</span
           ><vd-copy-button
+            [size]="exampleSize()"
             data-testid="command-copy"
             [value]="command"
             copyingLabel="Копіюємо…"
@@ -281,5 +283,11 @@ export default class CopyButtonPage {
     { name: 'Бібліотека компонентів', id: 'VDM-UI-2026' },
     { name: 'Кабінет користувача', id: 'VDM-ACCOUNT-2026' },
     { name: 'Звіти та аналітика', id: 'VDM-REPORTS-2026' },
+  ];
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
+
+  readonly workshopProperties = [
+    workshopChoice('Розмір кнопки', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

@@ -38,7 +38,7 @@ Native: arrows by `step`, PageUp/PageDown by larger steps, Home/End to min/max. 
 | ------------- | --------------------------------------------------------- |
 | filled range  | accent from the start to the thumb                        |
 | focus-visible | 2px ring around the thumb (with a background-colored gap) |
-| active        | thumb scales 1.1 (off under reduced motion)               |
+| active        | thumb scales to 1.1, settles on release (off under reduced motion)               |
 | invalid       | `data-invalid` - danger range and thumb border            |
 | disabled      | reduced opacity                                           |
 | forced colors | native rendering                                          |

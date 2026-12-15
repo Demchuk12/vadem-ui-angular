@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdKbd } from '@vadem/ui/kbd';
 
 @Component({
@@ -20,7 +21,7 @@ import { VdKbd } from '@vadem/ui/kbd';
         <h2 id="kbd-platforms">Platforms</h2>
         <p>
           The same keys render as symbols on Apple devices and as names elsewhere. On this device:
-          <vd-kbd keys="Mod+K" />
+          <vd-kbd keys="Mod+K" [platform]="examplePlatform()" />
         </p>
       </div>
       <div class="demo-kbd-table" role="table" aria-label="Shortcuts by platform">
@@ -108,5 +109,11 @@ export default class KbdPage {
     'Mod+Backspace',
     'G D',
     'Mod+Plus',
+  ];
+
+  protected readonly examplePlatform = signal<'auto' | 'apple' | 'other'>('auto');
+
+  readonly workshopProperties = [
+    workshopChoice('Платформа клавіатури', this.examplePlatform, ['auto', 'apple', 'other']),
   ];
 }

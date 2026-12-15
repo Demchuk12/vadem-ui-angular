@@ -1,3 +1,4 @@
+import { workshopAction } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { VdAlertDialog } from '@vadem/ui/alert-dialog';
 import { VdButton } from '@vadem/ui/button';
@@ -117,4 +118,8 @@ export default class AlertDialogPage {
       this.timers.add(timer);
     });
   };
+
+  readonly workshopProperties = [
+    workshopAction('Відкрити підтвердження', () => this.show('success')),
+  ];
 }

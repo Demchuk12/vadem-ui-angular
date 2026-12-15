@@ -11,7 +11,7 @@ export async function openGallery(page: Page, route: string, theme: Theme = 'dar
     ([t, d]) =>
       localStorage.setItem(
         'vadem-demo-prefs',
-        JSON.stringify({ theme: t, hue: 285, density: 'default', dir: d }),
+        JSON.stringify({ theme: t, hue: 151, density: 'default', dir: d }),
       ),
     [theme, dir],
   );

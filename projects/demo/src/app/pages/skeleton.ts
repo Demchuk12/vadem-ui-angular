@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdCard } from '@vadem/ui/card';
@@ -311,4 +312,6 @@ export default class SkeletonPage {
       members: 4,
     },
   ];
+
+  readonly workshopProperties = [workshopToggle('Завантаження даних', this.loading)];
 }

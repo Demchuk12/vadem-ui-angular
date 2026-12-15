@@ -46,14 +46,17 @@ end, allDay, kind: 'move' | 'resize' })` after a drag. The schedule never edits 
 - Month: a 6-week table with weekday headers (`abbr` long names). Each cell has a day button
   (number; label = long date + event count; `aria-current=date` for today) and chips for its
   events (time + title, ellipsis). Overflow shows "+N more", which opens the day. Multi-day events
-  show a chip on each day. In containers narrower than 36rem chips are hidden and a dot marks
-  days with events; the day button opens the day view.
+  show a chip on each day. In containers narrower than 36rem, day buttons grow into touch targets
+  and show the total number of events under each populated date in place of chips.
 - Week/Day: column header buttons (open the day), an all-day row, and a scrollable time grid
   (`role=region`, focusable) with hour lines. Overlapping events share the column width (each
   cluster gets the fewest columns). Events beyond the visible hours are clipped with square
   corners. The now line marks `now` on its day.
-- Agenda: days with events as sections (long date heading) listing buttons with time range
-  ("…" when an event continues from or into another day) and title; `emptyText` otherwise.
+- In a narrow week view, the time grid scrolls in both directions with the dates pinned
+  above the events and the hour labels pinned at the inline start. The selected day starts in view.
+- Agenda: days with events are grouped under a date and a today cue. Each button shows the
+  title and a separate time range, with “…” for events continuing across days. Titles wrap
+  and numeric time ranges keep their reading order in RTL. Empty periods use `emptyText`.
 
 ## Keyboard
 
@@ -61,7 +64,7 @@ end, allDay, kind: 'move' | 'resize' })` after a drag. The schedule never edits 
   header buttons, all-day chips, the scroll region and event blocks in time order.
 - Month day button: arrows move by day/week (mirrored in RTL), Home/End to week start/end,
   PageUp/PageDown by month, Shift+PageUp/PageDown by year; moving outside the period changes it.
-  Enter/Space opens the day view.
+  Enter/Space opens the day view when available and moves focus to its period title.
 - Events: Enter/Space activate (`eventActivate`). Moving or resizing with the keyboard is the
   application's edit form, opened from activation (the single-pointer alternative to dragging).
 

@@ -1,3 +1,4 @@
+import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_BOARD, type VdBoardCellState } from '@vadem/ui/board';
 
@@ -28,13 +29,14 @@ const VALUES = [200, 400, 600, 800, 1000];
         <h2 id="board-live">Choosing</h2>
         <p>Buttons: pick a tile to make it active, pick another to finish the previous one.</p>
       </div>
-      <vd-board label="Раунд 1">
+      <vd-board label="Раунд 1" [rows]="exampleRows()">
         @for (category of categories; track category) {
           <vd-board-column [heading]="category">
-            @for (value of values; track value) {
+            @for (value of values.slice(0, exampleRows()); track value) {
               <button
                 vdBoardCell
                 [state]="stateOf(category, value)"
+                [attr.aria-label]="category + ', ' + value + ' балів'"
                 (click)="pick(category, value)"
               >
                 {{ value }}
@@ -100,4 +102,8 @@ export default class BoardPage {
     if (previous) this.played.update((set) => new Set(set).add(previous));
     this.active.set(`${category}:${value}`);
   }
+
+  protected readonly exampleRows = signal(5);
+
+  readonly workshopProperties = [workshopNumber('Рядки на табло', this.exampleRows, 3, 5)];
 }

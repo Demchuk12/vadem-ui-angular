@@ -74,7 +74,7 @@ Wrap the page's main search in `<form role="search">` or `<search>`.
 
 ## Component tokens
 
-`--vd-search-input-gap` → space-2; `--vd-search-input-button-size` → input height − space-2.
+`--vd-search-input-gap` → space-2; `--vd-search-input-button-size` → shared input action size.
 Other tokens come from Input group. Forced colors keep the border.
 
 ## Adapter notes

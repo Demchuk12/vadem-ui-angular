@@ -1,3 +1,4 @@
+import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdFileSizePipe } from '@vadem/ui/file-size';
 import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
@@ -103,4 +104,6 @@ export default class FileSizePage {
     { id: 'b', name: 'Порожній_файл.txt', size: 0, status: 'queued' as const },
     { id: 'c', name: 'Архів_без_даних.zip', size: null, status: 'queued' as const },
   ];
+
+  readonly workshopProperties = [workshopNumber('Розмір файлу в байтах', this.bytes, 0, 10000000)];
 }

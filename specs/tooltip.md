@@ -8,7 +8,7 @@ Short, plain-text hint for a control. Not for rich or interactive content (use a
 
 ```html
 <button aria-describedby="vd-tooltip-3" style="anchor-name: --vd-tooltip-3">Експорт</button>
-<!-- appended to <body>, or to the nearest <dialog> so it isn't inert -->
+<!-- appended to the enclosing dialog, otherwise the nearest main landmark or body -->
 <div class="vd-tooltip" id="vd-tooltip-3" role="tooltip" popover="manual"
      data-placement="top" style="position-anchor: --vd-tooltip-3">Завантажити CSV</div>
 ```
@@ -34,7 +34,8 @@ Short, plain-text hint for a control. Not for rich or interactive content (use a
 
 ## States
 
-`:popover-open` - fade + 4px slide from the anchor side; geometry lives on the base rule.
+`:popover-open` - fade and 2px slide from the anchor side. Enter over 200ms, exit over
+100ms, switch immediately under reduced motion. Geometry lives on the base rule.
 
 ## ARIA contract
 

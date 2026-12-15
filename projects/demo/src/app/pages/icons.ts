@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_ICON_NAMES, VdIcon } from '@vadem/ui/icon';
 
 @Component({
@@ -24,7 +25,7 @@ import { VD_ICON_NAMES, VdIcon } from '@vadem/ui/icon';
         @for (name of names; track name) {
           <li class="demo-icon-cell">
             <vd-icon [name]="name" />
-            <span class="demo-token">{{ name }}</span>
+            <span class="demo-token" [hidden]="!showIconNames()">{{ name }}</span>
           </li>
         }
       </ul>
@@ -106,4 +107,7 @@ import { VD_ICON_NAMES, VdIcon } from '@vadem/ui/icon';
 export default class IconsPage {
   protected readonly names = VD_ICON_NAMES;
   protected readonly sizes = ['--vd-text-sm', '--vd-text-md', '--vd-text-lg', '--vd-text-2xl'];
+  protected readonly showIconNames = signal(true);
+
+  readonly workshopProperties = [workshopToggle('Показати назви іконок', this.showIconNames)];
 }

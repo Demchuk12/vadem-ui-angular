@@ -1,3 +1,4 @@
+import { workshopText } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -89,6 +90,7 @@ interface DemoAction {
       </div>
       <vd-command
         class="demo-command-inline"
+        [(query)]="inlineQuery"
         label="Пошук дій у списку"
         placeholder="Пошук дій…"
         emptyText="Немає збігів. Спробуйте інше слово."
@@ -149,6 +151,7 @@ interface DemoAction {
       </div>
       <vd-command
         class="demo-command-inline"
+        [(query)]="inlineQuery"
         label="Пошук проєкту"
         placeholder="Знайти проєкт…"
         emptyText="Проєкт не знайдено. Змініть запит."
@@ -353,4 +356,7 @@ export default class CommandPage {
     // Navigation examples show the selected intent; only the theme action changes app state.
     feedback.set(value === 'theme' ? 'Тему змінено.' : 'Обрано: ' + action.label + '.');
   }
+  protected readonly inlineQuery = signal('');
+
+  readonly workshopProperties = [workshopText('Запит палітри', this.inlineQuery)];
 }

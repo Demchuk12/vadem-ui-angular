@@ -3,7 +3,7 @@
   .vd-switch {
     --vd-switch-width: 2.25rem;
     --vd-switch-height: 1.25rem;
-    --vd-switch-padding: var(--vd-space-0-5);
+    --vd-switch-padding: max(0px, var(--vd-space-0-5) - var(--vd-border-width));
     --vd-switch-thumb: calc(
       var(--vd-switch-height) - var(--vd-switch-padding) * 2 - var(--vd-border-width) * 2
     );
@@ -45,7 +45,7 @@
     border-radius: var(--vd-radius-full);
     background-color: var(--vd-switch-thumb-color);
     box-shadow: var(--vd-shadow-sm);
-    transition: translate var(--vd-duration-base) var(--vd-ease-spring);
+    transition: translate var(--vd-duration-base) var(--vd-ease-out);
   }
 
   .vd-switch:checked {

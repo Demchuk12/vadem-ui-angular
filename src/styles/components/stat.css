@@ -36,6 +36,15 @@
   .vd-stat__delta-value {
     font-variant-numeric: tabular-nums;
   }
+  /* The delta is colored text with its trend icon, not a boxed badge: the figure above is the
+     hero, the trend only qualifies it (D141). */
+  .vd-stat__delta.vd-badge {
+    --vd-badge-bg: transparent;
+    --vd-badge-border: transparent;
+
+    padding-inline: 0;
+    font-size: var(--vd-text-sm);
+  }
   .vd-stat__value {
     font-size: var(--vd-stat-value-size);
     font-weight: var(--vd-weight-extrabold);

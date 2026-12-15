@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
@@ -25,7 +26,7 @@ import { VdIcon } from '@vadem/ui/icon';
       </div>
       <div class="demo-grid" style="--demo-min: 18rem">
         <article vdCard>
-          <div vdEmptyState icon="folder">
+          <div vdEmptyState icon="folder" [size]="exampleSize()">
             <h3 vdEmptyStateTitle>Ще немає проєктів</h3>
             <p vdEmptyStateDescription>
               Створіть перший проєкт або імпортуйте наявний репозиторій.
@@ -105,4 +106,10 @@ import { VdIcon } from '@vadem/ui/icon';
     </section>
   `,
 })
-export default class EmptyStatePage {}
+export default class EmptyStatePage {
+  protected readonly exampleSize = signal<'sm' | 'md'>('md');
+
+  readonly workshopProperties = [
+    workshopChoice('Розмір повідомлення', this.exampleSize, ['sm', 'md']),
+  ];
+}

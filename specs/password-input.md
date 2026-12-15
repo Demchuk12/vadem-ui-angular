@@ -62,7 +62,7 @@ No redundant textbox role is required on a password input.
 
 ## Component tokens
 
---vd-password-input-button-size: input height minus space-2;
+--vd-password-input-button-size: shared input action size;
 --vd-password-input-gap: space-2. Input/Button provide existing surface, border, font, radius,
 focus, invalid, hover and disabled tokens. The reveal target caps at 25% of available width
 for narrow/enlarged-text layouts; logical layout supports RTL.

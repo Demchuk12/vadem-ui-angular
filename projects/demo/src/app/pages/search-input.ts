@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -205,4 +206,6 @@ export default class SearchInputPage {
     event.preventDefault();
     this.city().nativeElement.focus();
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.query)];
 }

@@ -112,6 +112,18 @@ Override accent hue in global CSS, after the library import:
 }
 ```
 
+Primary buttons are ink (the strongest neutral) by default, so the accent marks state: focus,
+selection, the current item, links and data. If your brand color should carry the main action,
+opt in once on the root:
+
+```html
+<html lang="uk" data-theme="dark" data-primary="accent"></html>
+```
+
+Forest defaults to `--vd-hue-accent: 151` and `--vd-chroma-accent: 0.113`. Surfaces are neutral
+by default. To tint them with the accent, set both `--vd-hue-neutral: var(--vd-hue-accent)`
+and `--vd-chroma-neutral: 0.006`. For the previous accent use hue 285 and chroma 0.2.
+
 ### Product colors on the Vadem curve
 
 Every Vadem ramp uses one lightness curve (`--vd-l-50` … `--vd-l-950`) and one relative chroma
@@ -123,14 +135,18 @@ same way, so they match Vadem's contrast at every step and follow future curve c
 :root {
   --app-hue-effort: 65;
   --app-chroma-effort: 0.16;
-  --app-effort-400: oklch(var(--vd-l-400) calc(var(--app-chroma-effort) * var(--vd-c-400)) var(--app-hue-effort));
-  --app-effort-700: oklch(var(--vd-l-700) calc(var(--app-chroma-effort) * var(--vd-c-700)) var(--app-hue-effort));
+  --app-effort-400: oklch(
+    var(--vd-l-400) calc(var(--app-chroma-effort) * var(--vd-c-400)) var(--app-hue-effort)
+  );
+  --app-effort-700: oklch(
+    var(--vd-l-700) calc(var(--app-chroma-effort) * var(--vd-c-700)) var(--app-hue-effort)
+  );
   /* Text-safe pair: step 700 on light surfaces, step 400 on dark ones. */
   --app-effort: light-dark(var(--app-effort-700), var(--app-effort-400));
 }
 ```
 
-Keep product hues away from Vadem's status hues (danger 25, warning 75, success 150, info 240)
+Keep product hues away from Vadem's status hues (danger 25, warning 75, success 178, info 240)
 when both appear side by side, and check both themes for contrast.
 
 Vadem styles use the `vd` CSS cascade layer; unlayered application rules take precedence.
@@ -140,19 +156,19 @@ are recalculated there. Check contrast in both themes after changing colors.
 
 ## Find a component
 
-| Task                                 | Entry point                                   | Contract                                                                 |
-| ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------ |
-| Buttons and loading actions          | `@vadem/ui/button`                            | [Button](../specs/button.md)                                             |
-| Labels, hints, and errors            | `@vadem/ui/field`                             | [Field](../specs/field.md)                                               |
-| Native text inputs                   | `@vadem/ui/input`                             | [Input](../specs/input.md)                                               |
-| Choose from existing options         | `@vadem/ui/select`                            | [Select](../specs/select.md)                                             |
-| Enter free text with suggestions     | `@vadem/ui/autocomplete`                      | [Autocomplete](../specs/autocomplete.md)                                 |
-| Modal content and sheets             | `@vadem/ui/dialog`                            | [Dialog](../specs/dialog.md)                                             |
-| Confirm an important action          | `@vadem/ui/alert-dialog`                      | [Alert dialog](../specs/alert-dialog.md)                                 |
-| Table markup and row/column controls | `@vadem/ui/table`                             | [Table](../specs/table.md), [Data table](../specs/data-table.md)         |
-| File selection and upload state      | `@vadem/ui/dropzone`, `@vadem/ui/upload-list` | [Dropzone](../specs/dropzone.md), [Upload list](../specs/upload-list.md) |
+| Task                                 | Entry point                                                    | Contract                                                                                         |
+| ------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Buttons and loading actions          | `@vadem/ui/button`                                             | [Button](../specs/button.md)                                                                     |
+| Labels, hints, and errors            | `@vadem/ui/field`                                              | [Field](../specs/field.md)                                                                       |
+| Native text inputs                   | `@vadem/ui/input`                                              | [Input](../specs/input.md)                                                                       |
+| Choose from existing options         | `@vadem/ui/select`                                             | [Select](../specs/select.md)                                                                     |
+| Enter free text with suggestions     | `@vadem/ui/autocomplete`                                       | [Autocomplete](../specs/autocomplete.md)                                                         |
+| Modal content and sheets             | `@vadem/ui/dialog`                                             | [Dialog](../specs/dialog.md)                                                                     |
+| Confirm an important action          | `@vadem/ui/alert-dialog`                                       | [Alert dialog](../specs/alert-dialog.md)                                                         |
+| Table markup and row/column controls | `@vadem/ui/table`                                              | [Table](../specs/table.md), [Data table](../specs/data-table.md)                                 |
+| File selection and upload state      | `@vadem/ui/dropzone`, `@vadem/ui/upload-list`                  | [Dropzone](../specs/dropzone.md), [Upload list](../specs/upload-list.md)                         |
 | Live quiz and game screens           | `@vadem/ui/buzzer`, `@vadem/ui/board`, `@vadem/ui/leaderboard` | [Buzzer](../specs/buzzer.md), [Board](../specs/board.md), [Leaderboard](../specs/leaderboard.md) |
-| Component strings                    | `@vadem/ui/locale`                            | [Locale](../specs/locale.md)                                             |
+| Component strings                    | `@vadem/ui/locale`                                             | [Locale](../specs/locale.md)                                                                     |
 
 Upload state components do not send files to a server. Applications own network requests,
 authentication, persistence, and business decisions. Likewise, a dialog's presence does not

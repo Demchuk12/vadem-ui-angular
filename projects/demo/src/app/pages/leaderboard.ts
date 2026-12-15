@@ -1,3 +1,4 @@
+import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
@@ -100,4 +101,6 @@ export default class LeaderboardPage {
       tone: points > 0 ? 'gain' : 'loss',
     });
   }
+
+  readonly workshopProperties = [workshopNumber('Бали гравця', this.score, 0, 10000)];
 }

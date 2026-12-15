@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
@@ -221,4 +222,6 @@ export default class TimelinePage {
       description: 'Повторна перевірка успішна. Випуск VA-24 завершено.',
     },
   ];
+
+  readonly workshopProperties = [workshopToggle('Показати докладні події', this.details)];
 }

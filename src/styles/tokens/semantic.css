@@ -22,44 +22,44 @@
   :where(:root, [data-theme], [data-density]) {
     /* ---------------------------------------------------------- surfaces */
     /* Dark elevation is expressed by lightness: sunken < bg < surface < raised < overlay. */
-    --vd-color-bg: light-dark(var(--vd-neutral-50), var(--vd-neutral-975));
-    --vd-color-surface-sunken: light-dark(var(--vd-neutral-100), var(--vd-neutral-1000));
-    --vd-color-surface: light-dark(var(--vd-neutral-0), var(--vd-neutral-950));
-    --vd-color-surface-raised: light-dark(var(--vd-neutral-0), var(--vd-neutral-925));
-    --vd-color-surface-overlay: light-dark(var(--vd-neutral-0), var(--vd-neutral-900));
+    --vd-color-bg: light-dark(var(--vd-neutral-100), var(--vd-neutral-975));
+    --vd-color-surface-sunken: light-dark(var(--vd-neutral-150), var(--vd-neutral-1000));
+    --vd-color-surface: light-dark(var(--vd-neutral-0), var(--vd-neutral-925));
+    --vd-color-surface-raised: light-dark(var(--vd-neutral-0), var(--vd-neutral-900));
+    --vd-color-surface-overlay: light-dark(var(--vd-neutral-0), var(--vd-neutral-850));
     /* Neutral fill for secondary controls, hovered rows, tracks. */
     --vd-color-fill: light-dark(
-      oklch(0.3 0.03 var(--vd-hue-neutral) / 0.06),
-      oklch(0.92 0.03 var(--vd-hue-neutral) / 0.07)
+      oklch(0.3 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.06),
+      oklch(0.92 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.07)
     );
     --vd-color-fill-hover: light-dark(
-      oklch(0.3 0.03 var(--vd-hue-neutral) / 0.1),
-      oklch(0.92 0.03 var(--vd-hue-neutral) / 0.11)
+      oklch(0.3 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.1),
+      oklch(0.92 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.11)
     );
     --vd-color-fill-active: light-dark(
-      oklch(0.3 0.03 var(--vd-hue-neutral) / 0.14),
-      oklch(0.92 0.03 var(--vd-hue-neutral) / 0.15)
+      oklch(0.3 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.14),
+      oklch(0.92 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.15)
     );
 
     /* -------------------------------------------------------------- text */
     --vd-color-text: light-dark(var(--vd-neutral-900), var(--vd-neutral-50));
     --vd-color-text-muted: light-dark(var(--vd-neutral-600), var(--vd-neutral-400));
     /* Placeholders, hints. Still AA on bg and surface. */
-    --vd-color-text-subtle: light-dark(var(--vd-neutral-550), var(--vd-neutral-500));
+    --vd-color-text-subtle: light-dark(
+      var(--vd-neutral-600),
+      color-mix(in oklch, var(--vd-neutral-500) 60%, var(--vd-neutral-400))
+    );
     --vd-color-text-disabled: light-dark(var(--vd-neutral-400), var(--vd-neutral-700));
-    --vd-color-text-accent: light-dark(var(--vd-accent-600), var(--vd-accent-300));
+    --vd-color-text-accent: light-dark(var(--vd-accent-700), var(--vd-accent-300));
 
     /* ----------------------------------------------------------- borders */
-    --vd-color-border: light-dark(
-      oklch(0.3 0.03 var(--vd-hue-neutral) / 0.12),
-      oklch(0.92 0.03 var(--vd-hue-neutral) / 0.1)
-    );
-    --vd-color-border-strong: light-dark(
-      oklch(0.3 0.03 var(--vd-hue-neutral) / 0.22),
-      oklch(0.92 0.03 var(--vd-hue-neutral) / 0.18)
-    );
+    --vd-color-border: color-mix(in oklch, var(--vd-color-text) 8%, transparent);
+    --vd-color-border-strong: color-mix(in oklch, var(--vd-color-text) 14%, transparent);
     /* Form control boundaries need 3:1 against the surface (WCAG 1.4.11). */
-    --vd-color-border-control: light-dark(var(--vd-neutral-500), var(--vd-neutral-600));
+    --vd-color-border-control: light-dark(
+      var(--vd-neutral-500),
+      color-mix(in oklch, var(--vd-neutral-600) 70%, var(--vd-neutral-500))
+    );
     --vd-color-border-control-hover: light-dark(var(--vd-neutral-600), var(--vd-neutral-500));
 
     /* Text-entry wells: a touch lighter than bg in light, recessed in dark. */
@@ -70,10 +70,23 @@
     --vd-color-field-readonly: var(--vd-color-fill);
 
     /* ------------------------------------------------------------ action */
-    --vd-color-action: var(--vd-accent-600);
-    --vd-color-action-hover: light-dark(var(--vd-accent-700), var(--vd-accent-500));
-    --vd-color-action-active: light-dark(var(--vd-accent-800), var(--vd-accent-600));
+    /* Leave contrast headroom for white labels at brighter hues, especially green. */
+    --vd-color-action: color-mix(in oklch, var(--vd-accent-600), var(--vd-accent-700));
+    --vd-color-action-hover: var(--vd-accent-700);
+    --vd-color-action-active: var(--vd-accent-800);
     --vd-color-on-action: var(--vd-neutral-0);
+    /* Ink: the strongest neutral, inverted per theme. Primary buttons use it so the accent
+       stays reserved for focus, selection, current state, links and data (D141). */
+    --vd-color-ink: light-dark(var(--vd-neutral-900), var(--vd-neutral-50));
+    --vd-color-ink-hover: light-dark(var(--vd-neutral-800), var(--vd-neutral-100));
+    --vd-color-ink-active: light-dark(var(--vd-neutral-700), var(--vd-neutral-200));
+    --vd-color-on-ink: light-dark(var(--vd-neutral-0), var(--vd-neutral-975));
+    /* Primary action fill. Ink by default; `data-primary="accent"` maps it to the accent for
+       apps whose brand color should carry the main action (D142). */
+    --vd-color-primary: var(--vd-color-ink);
+    --vd-color-primary-hover: var(--vd-color-ink-hover);
+    --vd-color-primary-active: var(--vd-color-ink-active);
+    --vd-color-on-primary: var(--vd-color-on-ink);
     /* Strong (always dark) surface for tooltips and toasts: reads the same in both themes. */
     --vd-color-surface-strong: light-dark(var(--vd-neutral-900), var(--vd-neutral-800));
     --vd-color-text-on-strong: var(--vd-neutral-50);
@@ -86,8 +99,8 @@
     );
 
     /* ---------------------------------------------------------- statuses */
-    --vd-color-success: var(--vd-success-600);
-    --vd-color-success-text: light-dark(var(--vd-success-700), var(--vd-success-300));
+    --vd-color-success: color-mix(in oklch, var(--vd-success-600), var(--vd-success-700));
+    --vd-color-success-text: light-dark(var(--vd-success-800), var(--vd-success-300));
     --vd-color-success-subtle: light-dark(
       color-mix(in oklch, var(--vd-success-500) 12%, transparent),
       color-mix(in oklch, var(--vd-success-400) 15%, transparent)
@@ -105,7 +118,8 @@
     --vd-color-warning-border: color-mix(in oklch, var(--vd-warning-500) 45%, transparent);
 
     --vd-color-danger: var(--vd-danger-600);
-    --vd-color-danger-hover: light-dark(var(--vd-danger-700), var(--vd-danger-500));
+    --vd-color-danger-hover: var(--vd-danger-700);
+    --vd-color-danger-active: var(--vd-danger-800);
     --vd-color-danger-text: light-dark(var(--vd-danger-700), var(--vd-danger-300));
     --vd-color-danger-subtle: light-dark(
       color-mix(in oklch, var(--vd-danger-500) 11%, transparent),
@@ -135,21 +149,19 @@
     /* ------------------------------------------------------------- depth */
     /* Shadow ink: alpha is baked in because light-dark() only accepts colors. */
     --vd-shadow-ink-1: light-dark(
-      oklch(0.25 0.03 var(--vd-hue-neutral) / 0.05),
+      oklch(0.25 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.05),
       oklch(0.05 0.01 var(--vd-hue-neutral) / 0.3)
     );
     --vd-shadow-ink-2: light-dark(
-      oklch(0.25 0.03 var(--vd-hue-neutral) / 0.08),
+      oklch(0.25 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.08),
       oklch(0.05 0.01 var(--vd-hue-neutral) / 0.4)
     );
     --vd-shadow-ink-3: light-dark(
-      oklch(0.25 0.03 var(--vd-hue-neutral) / 0.12),
+      oklch(0.25 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.12),
       oklch(0.05 0.01 var(--vd-hue-neutral) / 0.55)
     );
-    --vd-shadow-sm: 0 1px 1px var(--vd-shadow-ink-1), 0 1px 3px var(--vd-shadow-ink-1);
-    --vd-shadow-md:
-      0 1px 2px var(--vd-shadow-ink-1), 0 4px 8px -2px var(--vd-shadow-ink-2),
-      0 12px 24px -8px var(--vd-shadow-ink-2);
+    --vd-shadow-sm: 0 1px 2px var(--vd-shadow-ink-1);
+    --vd-shadow-md: 0 2px 4px var(--vd-shadow-ink-1), 0 10px 22px -6px var(--vd-shadow-ink-2);
     --vd-shadow-lg:
       0 2px 4px var(--vd-shadow-ink-1), 0 12px 24px -6px var(--vd-shadow-ink-2),
       0 32px 64px -16px var(--vd-shadow-ink-3);
@@ -158,17 +170,25 @@
     --vd-color-highlight: light-dark(transparent, oklch(1 0 0 / 0.07));
     --vd-highlight-top: inset 0 1px 0 var(--vd-color-highlight);
 
-    /* Signature: cursor-following glow on interactive cards. */
-    --vd-glow-color: light-dark(
-      color-mix(in oklch, var(--vd-accent-400) 14%, transparent),
-      color-mix(in oklch, var(--vd-accent-500) 18%, transparent)
+    /* Tactile wells and primary key bevels: recessed text fields vs raised controls. */
+    --vd-shadow-well-ink: light-dark(
+      oklch(0.22 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.06),
+      oklch(0.03 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.38)
     );
-    --vd-glow-size: 22rem;
-    /* Brighter variant that lights up the card border near the cursor. */
-    --vd-glow-border: light-dark(
-      color-mix(in oklch, var(--vd-accent-500) 45%, transparent),
-      color-mix(in oklch, var(--vd-accent-400) 55%, transparent)
+    --vd-shadow-well: inset 0 1px 2px var(--vd-shadow-well-ink);
+    --vd-color-primary-top: light-dark(oklch(1 0 0 / 0.14), oklch(1 0 0 / 0.45));
+    --vd-color-primary-bottom: light-dark(
+      oklch(0.05 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.24),
+      oklch(0.25 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.18)
     );
+    --vd-bevel-primary:
+      inset 0 1px 0 var(--vd-color-primary-top),
+      inset 0 -1px 0 var(--vd-color-primary-bottom);
+
+    /* Signature: the block marker, one block of the logo (radius is 2/7 of its side). Marks
+       status, the current item and legend keys (D141). */
+    --vd-marker-size: 0.5rem;
+    --vd-marker-radius: calc(var(--vd-marker-size) * 2 / 7);
     --vd-color-shimmer: light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.06));
 
     /* Soft accent glow under solid actions on hover. */
@@ -184,7 +204,7 @@
     );
     --vd-backdrop-glass: blur(16px) saturate(1.4);
     --vd-color-backdrop: light-dark(
-      oklch(0.25 0.03 var(--vd-hue-neutral) / 0.35),
+      oklch(0.25 var(--vd-chroma-neutral) var(--vd-hue-neutral) / 0.35),
       oklch(0.08 0.01 var(--vd-hue-neutral) / 0.6)
     );
 
@@ -204,9 +224,9 @@
     --vd-color-chart-8: light-dark(oklch(0.56 0.19 20), oklch(0.62 0.17 20)); /* red */
 
     /* ------------------------------------------------------------- shape */
-    --vd-radius-control: var(--vd-radius-md);
-    --vd-radius-surface: var(--vd-radius-lg);
-    --vd-radius-overlay: var(--vd-radius-xl);
+    --vd-radius-control: var(--vd-radius-sm);
+    --vd-radius-surface: var(--vd-radius-md);
+    --vd-radius-overlay: var(--vd-radius-lg);
     --vd-radius-pill: var(--vd-radius-full);
 
     /* ------------------------------------------------------------ motion */
@@ -215,6 +235,24 @@
       background-color var(--vd-duration-fast) var(--vd-ease-out),
       border-color var(--vd-duration-fast) var(--vd-ease-out),
       box-shadow var(--vd-duration-fast) var(--vd-ease-out);
+  }
+
+  /* Primary switch (D142). Re-declared on themed or dense descendants, which reset the derived
+     tokens to their defaults; `ink` restores the default inside an accent subtree. */
+  [data-primary='accent'],
+  [data-primary='accent'] :where([data-theme], [data-density]) {
+    --vd-color-primary: var(--vd-color-action);
+    --vd-color-primary-hover: var(--vd-color-action-hover);
+    --vd-color-primary-active: var(--vd-color-action-active);
+    --vd-color-on-primary: var(--vd-color-on-action);
+  }
+
+  [data-primary='ink'],
+  [data-primary='ink'] :where([data-theme], [data-density]) {
+    --vd-color-primary: var(--vd-color-ink);
+    --vd-color-primary-hover: var(--vd-color-ink-hover);
+    --vd-color-primary-active: var(--vd-color-ink-active);
+    --vd-color-on-primary: var(--vd-color-on-ink);
   }
 
   :root {

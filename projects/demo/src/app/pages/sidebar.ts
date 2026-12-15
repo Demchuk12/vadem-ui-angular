@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
@@ -213,4 +214,6 @@ export default class SidebarPage {
     if (id === 'settings') return 'Налаштування';
     return this.sections.find((s) => s.id === id)?.label ?? 'Огляд';
   });
+
+  readonly workshopProperties = [workshopToggle('Згорнути панель', this.collapsed)];
 }

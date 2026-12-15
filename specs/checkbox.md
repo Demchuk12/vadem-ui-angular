@@ -5,7 +5,8 @@ Status: stable · Pattern: native `<input type="checkbox">` ([APG Checkbox](http
 ## Anatomy
 
 ```html
-<label class="vd-choice">                             <!-- label[vdChoice] -->
+<label class="vd-choice">
+  <!-- label[vdChoice] -->
   <input type="checkbox" class="vd-checkbox" id="vd-control-4" />
   Надсилати щотижневий звіт
 </label>
@@ -15,12 +16,12 @@ The mark is drawn with `::before` + `mask` (Lucide check / minus geometry).
 
 ## Props
 
-| Name            | Type      | Default | Notes |
-| --------------- | --------- | ------- | ----- |
-| `indeterminate` | `boolean` | `false` | Mixed state; two-way (`[(indeterminate)]`), cleared when the user clicks. |
-| `invalid`       | `boolean` | `false` | Forced invalid; form validity (e.g. `requiredTrue`) detected after touch. |
-| `touched`       | `boolean \| undefined` | - | Gate for `invalid` (Signal Forms binds it). |
-| `required`      | `boolean` | `false` | Reflected natively. |
+| Name            | Type                   | Default | Notes                                                                     |
+| --------------- | ---------------------- | ------- | ------------------------------------------------------------------------- |
+| `indeterminate` | `boolean`              | `false` | Mixed state; two-way (`[(indeterminate)]`), cleared when the user clicks. |
+| `invalid`       | `boolean`              | `false` | Forced invalid; form validity (e.g. `requiredTrue`) detected after touch. |
+| `touched`       | `boolean \| undefined` | -       | Gate for `invalid` (Signal Forms binds it).                               |
+| `required`      | `boolean`              | `false` | Reflected natively.                                                       |
 
 Native: `checked`, `disabled`, `name`, `value`. No `size` prop: one size, tune with tokens.
 
@@ -30,15 +31,15 @@ Native `change` / `input`. `indeterminateChange` when the mixed state clears.
 
 ## States
 
-| State         | Reflected as |
-| ------------- | ------------ |
-| checked       | `:checked` - action fill, check mark scales in (spring) |
-| mixed         | `:indeterminate` - action fill, minus mark |
-| hover         | `:hover` on the box or its `vd-choice` label |
-| focus-visible | `:focus-visible` - accent outline, offset |
-| active        | `:active` - press scale |
-| invalid       | `data-invalid` + `aria-invalid` - danger border |
-| disabled      | `:disabled` - reduced opacity; label muted |
+| State         | Reflected as                                                            |
+| ------------- | ----------------------------------------------------------------------- |
+| checked       | `:checked` - action fill, check mark fades and scales in, clears faster |
+| mixed         | `:indeterminate` - action fill, minus mark                              |
+| hover         | `:hover` on the box or its `vd-choice` label                            |
+| focus-visible | `:focus-visible` - accent outline, offset                               |
+| active        | `:active` - press scale                                                 |
+| invalid       | `data-invalid` + `aria-invalid` - danger border                         |
+| disabled      | `:disabled` - reduced opacity; label muted                              |
 
 ## Keyboard
 

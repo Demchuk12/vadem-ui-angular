@@ -3,8 +3,10 @@
   .vd-empty-state {
     --vd-empty-state-padding: var(--vd-space-12) var(--vd-space-6);
     --vd-empty-state-icon-size: var(--vd-space-12);
-    --vd-empty-state-icon-bg: var(--vd-color-action-subtle);
-    --vd-empty-state-icon-fg: var(--vd-color-text-accent);
+    --vd-empty-state-icon-radius: var(--vd-radius-surface);
+    --vd-empty-state-icon-bg: var(--vd-color-surface-raised);
+    --vd-empty-state-icon-fg: var(--vd-color-text-muted);
+    --vd-empty-state-icon-border: var(--vd-color-border-strong);
     --vd-empty-state-title-size: var(--vd-text-lg);
 
     display: flex;
@@ -27,8 +29,10 @@
     inline-size: var(--vd-empty-state-icon-size);
     block-size: var(--vd-empty-state-icon-size);
     margin-block-end: var(--vd-space-2);
-    border-radius: var(--vd-radius-full);
+    border: var(--vd-border-width) solid var(--vd-empty-state-icon-border);
+    border-radius: var(--vd-empty-state-icon-radius);
     background-color: var(--vd-empty-state-icon-bg);
+    box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
     color: var(--vd-empty-state-icon-fg);
   }
 

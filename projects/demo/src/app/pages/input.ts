@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, minLength, required } from '@angular/forms/signals';
@@ -23,17 +24,17 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
 
     <section class="demo-section" aria-labelledby="sizes">
       <div class="demo-section__head">
-        <p class="vd-eyebrow">size</p>
         <h2 id="sizes">Sizes</h2>
         <p>Same heights as buttons, so they line up in toolbars.</p>
       </div>
       <div class="demo-panel demo-stack">
         @for (size of sizes; track size) {
-          <div class="demo-inline">
+          <div class="demo-control-row">
             <input
               vdInput
               [size]="size"
               placeholder="Пошук проєктів"
+              [disabled]="exampleDisabled()"
               [attr.aria-label]="'Пошук ' + size"
             />
             <button vdButton [size]="size">Знайти</button>
@@ -82,6 +83,8 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
             <vd-icon name="search" slot="start" />
             <input
               vdInput
+              #projectSearch
+              class="project-search"
               type="search"
               placeholder="Назва, тег або ID"
               [value]="query()"
@@ -95,7 +98,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
                 size="sm"
                 slot="end"
                 aria-label="Очистити"
-                (click)="query.set('')"
+                (click)="query.set(''); projectSearch.focus()"
               >
                 <vd-icon name="x" />
               </button>
@@ -246,15 +249,13 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
     </section>
   `,
   styles: `
+    .project-search::-webkit-search-cancel-button {
+      appearance: none;
+    }
+
     .demo-stack {
       display: grid;
       gap: var(--vd-space-4);
-    }
-    .demo-inline {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--vd-space-2);
-      max-inline-size: 28rem;
     }
     .demo-form-grid {
       display: grid;
@@ -310,4 +311,7 @@ export default class InputPage {
       this.result.set('Вхід виконано');
     }, 1200);
   }
+  protected readonly exampleDisabled = signal(false);
+
+  readonly workshopProperties = [workshopToggle('Вимкнути поле пошуку', this.exampleDisabled)];
 }

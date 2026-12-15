@@ -129,7 +129,7 @@
     scale: 0.4 1;
     transition:
       opacity var(--vd-duration-fast) var(--vd-ease-out),
-      scale var(--vd-duration-base) var(--vd-ease-spring);
+      scale var(--vd-duration-base) var(--vd-ease-out);
   }
 
   .vd-tabs[data-variant='line'] .vd-tabs__tab[aria-selected='true']::after {
@@ -184,6 +184,66 @@
   .vd-tabs[data-variant='pill'] .vd-tabs__tab[aria-selected='true'] {
     background-color: var(--vd-color-surface-raised);
     box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+  }
+
+  /* A single marker follows the selected tab, including in manual activation mode.
+     Keep the per-tab styles above for static and unsupported environments. */
+  @supports (anchor-scope: --vd-tab) and (inset-inline-start: anchor(start)) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .vd-tabs__list {
+        position: relative;
+        isolation: isolate;
+        anchor-scope: --vd-tab;
+      }
+
+      .vd-tabs__tab[aria-selected='true'] {
+        anchor-name: --vd-tab;
+      }
+
+      .vd-tabs__list:has(> .vd-tabs__tab[aria-selected='true'])::after {
+        content: '';
+        position: absolute;
+        position-anchor: --vd-tab;
+        pointer-events: none;
+        transition:
+          inset-inline var(--vd-duration-base) var(--vd-ease-out),
+          inset-block var(--vd-duration-base) var(--vd-ease-out);
+      }
+
+      .vd-tabs[data-variant='line'] > .vd-tabs__list > .vd-tabs__tab::after {
+        content: none;
+      }
+
+      .vd-tabs[data-variant='line'] > .vd-tabs__list::after {
+        inset-inline: calc(anchor(start) + var(--vd-tabs-tab-padding))
+          calc(anchor(end) + var(--vd-tabs-tab-padding));
+        inset-block-end: 0;
+        block-size: var(--vd-tabs-indicator-size);
+        border-radius: var(--vd-radius-full);
+        background: var(--vd-tabs-indicator);
+      }
+
+      .vd-tabs[data-variant='line'][data-orientation='vertical'] > .vd-tabs__list::after {
+        inset-inline: auto 0;
+        inset-block: calc(anchor(start) + var(--vd-space-2)) calc(anchor(end) + var(--vd-space-2));
+        inline-size: var(--vd-tabs-indicator-size);
+        block-size: auto;
+      }
+
+      .vd-tabs[data-variant='pill'] > .vd-tabs__list > .vd-tabs__tab[aria-selected='true'] {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .vd-tabs[data-variant='pill'] > .vd-tabs__list::after {
+        inset-inline: anchor(start) anchor(end);
+        inset-block: anchor(start) anchor(end);
+        z-index: -1;
+        border-radius: calc(var(--vd-radius-lg) - var(--vd-tabs-list-padding));
+        background: var(--vd-color-surface-raised);
+        box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+      }
+    }
   }
 
   @media (forced-colors: active) {

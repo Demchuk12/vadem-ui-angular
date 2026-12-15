@@ -1,0 +1,433 @@
+<header>
+  <h1>Майстерня</h1>
+  <div class="modes">
+    <button type="button" [attr.aria-pressed]="!product()" (click)="selectMode(false)">
+      Компонент
+    </button>
+    <button type="button" [attr.aria-pressed]="product()" (click)="selectMode(true)">
+      У продукті
+    </button>
+  </div>
+</header>
+@if (!product()) {
+  <div class="picker">
+    @for (item of kinds; track item) {
+      <button
+        type="button"
+        [attr.aria-pressed]="item === kind() && !exampleOpen() && !(product() && scheduleOpen())"
+        (click)="selectControl(item)"
+      >
+        {{ item }}
+      </button>
+    }
+    <details class="workshop-catalog" #catalogDetails>
+      <summary>Усі приклади</summary>
+      <div class="demo-panel workshop-catalog__panel">
+        <vd-search-input>
+          <input
+            vdSearchInput
+            #catalogSearch
+            type="search"
+            size="sm"
+            autocomplete="off"
+            aria-label="Пошук прикладів"
+            placeholder="Назва компонента"
+            [value]="catalogQuery()"
+            (input)="catalogQuery.set(catalogSearch.value)"
+          />
+        </vd-search-input>
+        <div class="workshop-catalog__groups">
+          @for (group of catalogGroups(); track group.label) {
+            <section>
+              <h2>{{ group.label }}</h2>
+              <ul>
+                @for (item of group.items; track item.path) {
+                  <li>
+                    <a
+                      [routerLink]="['/workshop', item.path]"
+                      routerLinkActive="catalog-active"
+                      ariaCurrentWhenActive="page"
+                      (click)="closeCatalogOnPick($event, catalogDetails)"
+                      >{{ item.label }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            </section>
+          } @empty {
+            <p role="status">Прикладів не знайдено.</p>
+          }
+        </div>
+      </div>
+    </details>
+  </div>
+}
+
+@if (product()) {
+  <div class="workshop-context">
+    <vd-field label="Сценарій">
+      <vd-select
+        size="sm"
+        placeholder="Оберіть сценарій"
+        [value]="exampleOpen() ? activeScenario().label : null"
+        (valueChange)="selectScenario($event)"
+      >
+        @for (scenario of scenarios; track scenario.label) {
+          <vd-option [value]="scenario.label">{{ scenario.label }}</vd-option>
+        }
+      </vd-select>
+    </vd-field>
+    @if (exampleOpen()) {
+      <vd-field label="Компонент">
+        <vd-select
+          size="sm"
+          [value]="activeExample() ?? null"
+          (valueChange)="$event && navigateToExample($event)"
+        >
+          @for (item of activeScenario().items; track item.path) {
+            <vd-option [value]="item.path">{{ item.label }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    }
+    <details class="workshop-catalog workshop-ready" #readyScreens>
+      <summary>Готові екрани</summary>
+      <div class="demo-panel workshop-scenes__screens" aria-label="Готові екрани">
+        <button
+          type="button"
+          (click)="closeCatalogOnPick($event, readyScreens); selectControl('Input')"
+        >
+          Налаштування
+        </button>
+        <button
+          type="button"
+          (click)="closeCatalogOnPick($event, readyScreens); selectControl('Table')"
+        >
+          Рахунки
+        </button>
+        <button type="button" (click)="closeCatalogOnPick($event, readyScreens); selectSchedule()">
+          Планування
+        </button>
+        @for (screen of productScreens; track screen.path) {
+          <a [routerLink]="['/', screen.path]">{{ screen.label }}</a>
+        }
+      </div>
+    </details>
+  </div>
+}
+
+<div
+  class="workshop-example-layout"
+  [class.workshop-example-mounted]="exampleOpen()"
+  [class.workshop-product-layout]="product()"
+>
+  @if (exampleOpen() && product()) {
+    <button
+      vdButton
+      size="sm"
+      variant="ghost"
+      type="button"
+      class="workshop-properties-toggle"
+      [attr.aria-expanded]="mobilePropertiesOpen()"
+      aria-controls="workshop-example-properties"
+      (click)="mobilePropertiesOpen.update((open) => !open)"
+    >
+      Властивості
+    </button>
+  }
+  @if (exampleOpen()) {
+    <demo-workshop-example-panel
+      id="workshop-example-properties"
+      [class.workshop-properties-open]="mobilePropertiesOpen()"
+      [product]="product()"
+      [properties]="exampleProperties()"
+      [sections]="exampleSections()"
+      [section]="effectiveSection()"
+      (sectionChange)="activeSection.set($event)"
+      [(density)]="canvasDensity"
+      [(rightToLeft)]="canvasRtl"
+      [(narrowCanvas)]="canvasNarrow"
+    />
+  }
+  <div
+    #exampleCanvas
+    class="workshop-example-canvas"
+    [class.workshop-example-product]="product()"
+    [class.workshop-example-curated]="product() && !!productStory()"
+    [attr.data-demo]="activeExample()"
+    [class.workshop-example-narrow]="canvasNarrow()"
+    [attr.data-density]="canvasDensity() || null"
+    [attr.dir]="canvasRtl() ? 'rtl' : null"
+  >
+    @if (product() && productStory(); as story) {
+      <header class="workshop-story">
+        <h2>{{ story.title }}</h2>
+        <p>{{ story.task }}</p>
+      </header>
+    }
+    <router-outlet (activate)="onExampleOpened($event)" (deactivate)="onExampleClosed()" />
+  </div>
+</div>
+
+@if (product() && scheduleOpen()) {
+  <demo-workshop-schedule
+    [(period)]="schedulePeriod"
+    [(date)]="scheduleDate"
+    [(time)]="scheduleTime"
+  />
+} @else if (!exampleOpen()) {
+  <div class="workspace" [class.workspace--table]="kind() === 'Table'">
+    <section class="demo-panel canvas">
+      <header>
+        <h2>
+          {{ product() ? (kind() === 'Table' ? 'Рахунки' : 'Налаштування проєкту') : kind() }}
+        </h2>
+        @if (!product()) {
+          <button type="button" [attr.aria-pressed]="rulers()" (click)="rulers.set(!rulers())">
+            Розміри
+          </button>
+        }
+      </header>
+      @if (kind() === 'Table') {
+        <div class="table-preview" [class.stage]="!product()">
+          <div
+            #sample
+            class="table-sample"
+            [class.measured]="!product() && rulers()"
+            [attr.data-size]="dimensions()"
+          >
+            <demo-workshop-table [size]="tableSize()" [product]="product()" />
+          </div>
+        </div>
+      } @else if (product()) {
+        <div class="project">
+          @for (field of fields; track field) {
+            <div [class.selected]="kind() === field">
+              @if (field === 'Badge') {
+                <strong>Проєкт</strong>
+              }
+              <ng-container *ngTemplateOutlet="control; context: { $implicit: field }" />
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="stage">
+          <div
+            #sample
+            [class.stage-field]="
+              kind() === 'Select' || kind() === 'Autocomplete' || kind() === 'Multi-select'
+            "
+            [class.measured]="rulers()"
+            [attr.data-size]="dimensions()"
+          >
+            <ng-container *ngTemplateOutlet="control; context: { $implicit: kind() }" />
+          </div>
+        </div>
+      }
+      @if (kind() !== 'Table') {
+        <small role="status">{{ result() }}</small>
+      }
+    </section>
+    <aside class="demo-panel">
+      <h2>{{ product() ? kind() : 'Властивості' }}</h2>
+      @if (kind() === 'Button') {
+        <vd-field label="Варіант">
+          <vd-select [value]="variant()" (valueChange)="setVariant($event)">
+            @for (variant of variants; track variant) {
+              <vd-option [value]="variant">{{ variant }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+      }
+      @let selectedKind = kind();
+      @if (
+        selectedKind === 'Input' ||
+        selectedKind === 'Button' ||
+        selectedKind === 'Select' ||
+        selectedKind === 'Autocomplete' ||
+        selectedKind === 'Multi-select'
+      ) {
+        <vd-field label="Розмір">
+          <vd-select [value]="size()[selectedKind]" (valueChange)="setSize($event)">
+            @for (size of sizes; track size) {
+              <vd-option [value]="size">{{ size }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+      }
+      @if (kind() === 'Table') {
+        <vd-field label="Розмір">
+          <vd-select [value]="tableSize()" (valueChange)="setTableSize($event)">
+            @for (size of tableSizes; track size) {
+              <vd-option [value]="size">{{ size }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+      } @else if (kind() === 'Badge') {
+        <vd-field label="Колір">
+          <vd-select [value]="tone()" (valueChange)="setTone($event)">
+            @for (tone of tones; track tone) {
+              <vd-option [value]="tone">{{ tone }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+        <label vdChoice><input vdSwitch type="checkbox" [(ngModel)]="dot" />Індикатор</label>
+      } @else {
+        <label vdChoice
+          ><input
+            vdSwitch
+            type="checkbox"
+            [ngModel]="disabled()[kind()] ?? false"
+            (ngModelChange)="setDisabled($event)"
+          />Недоступний стан</label
+        >
+      }
+      <div class="guide">
+        <h3>Використання</h3>
+        <p>{{ guide()[1] }}</p>
+        <a [routerLink]="['/', guide()[0]]">Приклади й стани →</a>
+      </div>
+    </aside>
+    <section class="demo-panel code">
+      <header>
+        <h2>Angular · HTML</h2>
+        <vd-copy-button
+          [value]="snippet()"
+          label="Копіювати"
+          copyingLabel="Копіювання"
+          copiedLabel="Скопійовано"
+          errorLabel="Повторити"
+        />
+      </header>
+      <pre dir="ltr"><code>{{snippet()}}</code></pre>
+    </section>
+  </div>
+}
+<ng-template #control let-item>
+  @switch (item) {
+    @case ('Button') {
+      <button
+        type="button"
+        vdButton
+        [size]="size().Button"
+        [variant]="variant()"
+        [disabled]="!!disabled().Button"
+        (click)="result.set('Демо · ' + action())"
+      >
+        {{ action() }}
+      </button>
+    }
+    @case ('Input') {
+      <label
+        >Назва проєкту<input
+          vdInput
+          [size]="size().Input"
+          [(ngModel)]="name"
+          [disabled]="!!disabled().Input"
+      /></label>
+    }
+    @case ('Select') {
+      <vd-field
+        class="project-field"
+        label="Роль нових учасників"
+        [hint]="product() ? 'Застосовується лише до нових запрошень.' : undefined"
+      >
+        <vd-select
+          [size]="size().Select"
+          [(value)]="projectRole"
+          [disabled]="!!disabled().Select"
+          placeholder="Оберіть роль"
+        >
+          @for (role of projectRoles; track role.value) {
+            <vd-option [value]="role.value" [disabled]="role.disabled">{{ role.label }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    }
+    @case ('Autocomplete') {
+      <vd-field
+        class="project-field"
+        label="Місто команди"
+        [hint]="product() ? 'Виберіть підказку або введіть власне місто.' : undefined"
+      >
+        <input
+          [vdAutocomplete]="citySuggestions"
+          [(ngModel)]="projectCity"
+          [size]="size().Autocomplete"
+          [disabled]="!!disabled().Autocomplete"
+          placeholder="Наприклад, Луцьк"
+        />
+        <vd-autocomplete
+          #citySuggestions
+          [options]="cityMatches()"
+          [highlightQuery]="cityQuery()"
+          [resultsText]="cityResultsText"
+          label="Підказки міст"
+          emptyText="Збігів немає. Можна залишити введене місто."
+        />
+      </vd-field>
+    }
+    @case ('Multi-select') {
+      <vd-field
+        class="project-field"
+        label="Канали сповіщень"
+        [hint]="product() ? 'Куди надсилати звіти й запрошення команди.' : undefined"
+      >
+        <vd-multi-select
+          [size]="size()['Multi-select']"
+          [(value)]="selectedChannels"
+          [disabled]="!!disabled()['Multi-select']"
+          [removeLabel]="removeChannelLabel"
+          [selectionLabel]="selectedChannelsLabel"
+          placeholder="Додати канал"
+          emptyText="Каналів не знайдено."
+        >
+          @for (channel of notificationChannels; track channel.value) {
+            <vd-option [value]="channel.value">{{ channel.label }}</vd-option>
+          }
+        </vd-multi-select>
+      </vd-field>
+    }
+    @case ('Badge') {
+      <span vdBadge [variant]="tone()" [dot]="dot()">Активний</span>
+    }
+    @case ('Checkbox') {
+      <label vdChoice
+        ><input
+          vdCheckbox
+          type="checkbox"
+          [(ngModel)]="costs"
+          [disabled]="!!disabled().Checkbox"
+        />Додавати звіт про витрати</label
+      >
+    }
+    @case ('Switch') {
+      <label vdChoice
+        ><input
+          vdSwitch
+          type="checkbox"
+          [(ngModel)]="alerts"
+          [disabled]="!!disabled().Switch"
+        />Сповіщення про зміни</label
+      >
+    }
+    @case ('Radio') {
+      <fieldset>
+        <legend>Звіти команди</legend>
+        @for (label of ['Щодня', 'Щотижня']; track label) {
+          <label vdChoice
+            ><input
+              vdRadio
+              type="radio"
+              name="report"
+              [value]="$last ? 'week' : 'day'"
+              [checked]="weekly() === $last"
+              (change)="weekly.set($last)"
+              [disabled]="!!disabled().Radio"
+            />{{ label }}</label
+          >
+        }
+      </fieldset>
+    }
+  }
+</ng-template>

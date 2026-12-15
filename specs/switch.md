@@ -26,14 +26,14 @@ Native `change` / `input`.
 
 ## States
 
-| State         | Reflected as |
-| ------------- | ------------ |
-| on            | `:checked` - action track, thumb at the end (spring) |
-| hover         | `:hover` on the switch or its label |
-| focus-visible | `:focus-visible` - accent outline, offset |
-| active        | `:active` - press scale |
-| invalid       | `data-invalid` + `aria-invalid` - danger border |
-| disabled      | `:disabled` - reduced opacity; label muted |
+| State         | Reflected as                                                     |
+| ------------- | ---------------------------------------------------------------- |
+| on            | `:checked` - action track, thumb slides to the end with ease-out |
+| hover         | `:hover` on the switch or its label                              |
+| focus-visible | `:focus-visible` - accent outline, offset                        |
+| active        | `:active` - press scale                                          |
+| invalid       | `data-invalid` + `aria-invalid` - danger border                  |
+| disabled      | `:disabled` - reduced opacity; label muted                       |
 
 ## Keyboard
 

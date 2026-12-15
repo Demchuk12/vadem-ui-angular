@@ -4,7 +4,7 @@
     --vd-timeline-gap: var(--vd-space-4);
     --vd-timeline-item-gap: var(--vd-space-6);
     --vd-timeline-marker-size: var(--vd-space-8);
-    --vd-timeline-marker-radius: var(--vd-radius-full);
+    --vd-timeline-marker-radius: var(--vd-radius-control);
     --vd-timeline-connector: var(--vd-color-border-control);
     --vd-timeline-title-size: var(--vd-text-sm);
     --vd-timeline-description-size: var(--vd-text-sm);
@@ -62,6 +62,7 @@
     border: var(--vd-border-width) solid var(--vd-timeline-marker-border);
     border-radius: var(--vd-timeline-marker-radius);
     background: var(--vd-timeline-marker-bg);
+    box-shadow: var(--vd-highlight-top);
     color: var(--vd-timeline-marker-fg);
   }
 
@@ -70,9 +71,9 @@
   }
 
   .vd-timeline-item__dot {
-    inline-size: var(--vd-space-1-5);
-    block-size: var(--vd-space-1-5);
-    border-radius: var(--vd-radius-full);
+    inline-size: var(--vd-marker-size);
+    block-size: var(--vd-marker-size);
+    border-radius: var(--vd-marker-radius);
     background: currentColor;
   }
 

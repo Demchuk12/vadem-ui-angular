@@ -59,3 +59,14 @@ for (const theme of ['dark', 'light'] as const) {
     });
   }
 }
+
+test('compact small search keeps a square clear action inset evenly in RTL', async ({ page }) => {
+  await openGallery(page, 'search-input', 'light', 'rtl');
+  const group = page.locator('.vd-search-input:has(input[data-size="sm"])').first();
+  await group.evaluate((el) => el.setAttribute('data-density', 'compact'));
+  const field = (await group.boundingBox())!;
+  const clear = (await group.getByRole('button').boundingBox())!;
+  expect(clear.width).toBeGreaterThanOrEqual(24);
+  expect(clear.height).toBeCloseTo(clear.width);
+  expect(clear.x - field.x).toBeCloseTo((field.height - clear.height) / 2);
+});

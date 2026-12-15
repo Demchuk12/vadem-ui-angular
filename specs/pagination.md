@@ -29,7 +29,7 @@ URL-addressable pages, sync `page` with a query param).
 | ----------------------------- | ------------------- | -------------- | -------------------------------------------------------- |
 | `page`                        | `number`            | `1`            | Two-way, 1-based; clamped to `1..pageCount` for display. |
 | `pageCount`                   | `number` (required) | -              | From `Math.ceil(total / pageSize)`.                      |
-| `size`                        | `'sm' \| 'md'`      | `md`           | 32 / 24 px buttons.                                      |
+| `size`                        | `'sm' \| 'md'`      | `md`           | 32 / 24 px at default density. Small uses the small control height on coarse pointers.                                      |
 | `siblings`                    | `number`            | `1`            | Pages on each side of the current one.                   |
 | `compact`                     | `boolean`           | `false`        | "3 / 12" between the steps (phones, card footers).       |
 | `label`                       | `string`            | `'Pagination'` | Landmark name. Different on each pagination of a page.   |
@@ -51,7 +51,7 @@ padding preserves the full focus outline. Compact mode remains an explicit consu
 
 | State                          | Reflected as                                                |
 | ------------------------------ | ----------------------------------------------------------- |
-| current page                   | `aria-current="page"` - raised surface, border, strong text |
+| current page                   | `aria-current="page"` - raised surface, accent border, strong text |
 | hover / focus-visible / active | fill, ring, press scale                                     |
 | edge step                      | `aria-disabled="true"` - dimmed, click ignored              |
 

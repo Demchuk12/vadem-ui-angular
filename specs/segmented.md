@@ -58,6 +58,10 @@ arrow keys move and select (mirrored in RTL); disabled segments are skipped; Tab
 | active        | label scales to `--vd-press-scale`                               |
 | disabled      | `data-disabled` (segment or group), `aria-disabled` on the group |
 
+A shared indicator follows the checked segment
+where scoped CSS anchors are supported. Reduced motion, forced colors and browsers
+without scoped anchors use the individual selected state.
+
 ## ARIA contract
 
 - Group: `role="radiogroup"` on the host; name it with `aria-label`/`aria-labelledby`.

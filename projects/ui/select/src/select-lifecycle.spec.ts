@@ -90,12 +90,30 @@ describe('Select/Combobox lifecycle', () => {
     };
     const render = async () => {
       fixture.detectChanges();
+      // Let the listbox MutationObserver schedule its render before checking stability.
+      await Promise.resolve();
       await fixture.whenStable();
     };
     const active = () =>
       root.querySelector<HTMLElement>(`[id="${control.getAttribute('aria-activedescendant')}"]`);
     return { fixture, host: fixture.componentInstance, root, control, list, key, render, active };
   }
+
+  it('updates the trigger when projected text changes on a retained option', async () => {
+    const { host, render, control } = await setup('select');
+    host.options.update(([first, ...rest]) => [{ ...first, label: 'Kyiv' }, ...rest]);
+    await render();
+    expect(control.textContent).toContain('Kyiv');
+  });
+
+  it('uses the rendered order for Home after tracked options move', async () => {
+    const { host, render, key, active } = await setup('select');
+    await key('ArrowDown');
+    host.options.update((options) => [...options].reverse());
+    await render();
+    await key('Home');
+    expect(active()?.textContent).toContain('Одеса');
+  });
 
   for (const kind of ['select', 'combobox'] as const) {
     describe(kind, () => {

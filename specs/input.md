@@ -56,7 +56,11 @@ Native (`input`, `change`, `focus`, `blur`).
 | default          | exactly one `vdInput`                                      |
 | `[slot="end"]`   | icon, or a ghost `vdButton` (clear, reveal password, copy) |
 
-Clicking non-interactive parts of the group focuses the input.
+The shared `--vd-input-action-size` is the larger of space-6 and input height minus space-2.
+Specialized fields may cap action width to preserve editing space.
+
+Clicking non-interactive parts of the group focuses the input. The leading icon follows
+the field ring color on visible focus, including the invalid state.
 
 ## States
 

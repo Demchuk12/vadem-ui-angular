@@ -71,6 +71,8 @@ export abstract class VdListboxBase<T = string | null>
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly contentRevision = signal(0);
+  readonly optionContentRevision = this.contentRevision.asReadonly();
   private readonly options = signal<readonly VdOption[]>([]);
   protected readonly open = signal(false);
   protected readonly activeId = signal<string | null>(null);
@@ -124,6 +126,16 @@ export abstract class VdListboxBase<T = string | null>
       const list = this.listEl();
       const anchor = this.anchorEl();
       if (!list || !anchor) return;
+      // Projected text and moves of tracked nodes bypass option registration.
+      const observer = new MutationObserver((changes) => {
+        if (changes.some((change) => change.type === 'childList')) {
+          this.options.update((options) => [...options]);
+        }
+        this.contentRevision.update((revision) => revision + 1);
+      });
+      observer.observe(list, { childList: true, characterData: true, subtree: true });
+      this.destroyRef.onDestroy(() => observer.disconnect());
+
       const name = `--${this.listboxId}`;
       anchor.style.setProperty('anchor-name', name);
       list.style.setProperty('position-anchor', name);

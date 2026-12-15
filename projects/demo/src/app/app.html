@@ -23,76 +23,142 @@
       <span class="vd-eyebrow">ui · {{ version }}</span>
     </a>
 
-    <div class="demo-controls">
-      <div class="demo-segmented" role="radiogroup" aria-label="Theme">
-        @for (t of themes; track t.value) {
-          <button
-            type="button"
-            role="radio"
-            [attr.aria-checked]="prefs.theme() === t.value"
-            (click)="prefs.theme.set(t.value)"
-            [title]="t.label"
-          >
-            <vd-icon [name]="t.icon" />
-            <span class="vd-visually-hidden">{{ t.label }}</span>
-          </button>
-        }
-      </div>
+    <button vdButton type="button" variant="secondary" size="sm" [vdPopoverTrigger]="appearance">
+      <vd-icon name="settings" slot="start" />
+      Appearance
+    </button>
 
-      <label class="demo-field demo-field--hue">
-        <span class="vd-eyebrow demo-field__label">Hue</span>
-        <input
-          type="range"
-          min="0"
-          max="360"
-          step="1"
-          [value]="prefs.hue()"
-          (input)="onHue($event)"
-          class="demo-hue"
-        />
-        <output class="vd-tabular">{{ prefs.hue() }}</output>
-      </label>
-
-      <label class="demo-field demo-field--density">
-        <span class="vd-eyebrow demo-field__label">Density</span>
-        <select class="demo-select" (change)="onDensity($event)">
-          @for (d of densities; track d) {
-            <option [value]="d" [selected]="prefs.density() === d">{{ d }}</option>
+    <div
+      vdPopover
+      #appearance="vdPopover"
+      class="demo-appearance"
+      aria-labelledby="demo-appearance-title"
+    >
+      <div class="demo-appearance__fields">
+        <h2 id="demo-appearance-title">Appearance</h2>
+        <fieldset class="demo-theme">
+          <legend>Theme</legend>
+          @for (t of themes; track t.value) {
+            <label>
+              <input
+                class="vd-visually-hidden"
+                type="radio"
+                name="demo-theme"
+                [value]="t.value"
+                [checked]="prefs.theme() === t.value"
+                (change)="prefs.theme.set(t.value)"
+              />
+              <span><vd-icon [name]="t.icon" />{{ t.label }}</span>
+            </label>
           }
-        </select>
-      </label>
+        </fieldset>
 
-      <button
-        type="button"
-        class="demo-chip"
-        (click)="toggleDir()"
-        [attr.aria-pressed]="prefs.dir() === 'rtl'"
-      >
-        {{ prefs.dir() === 'rtl' ? 'RTL' : 'LTR' }}
-      </button>
+        <label class="demo-field demo-field--hue">
+          <span class="vd-eyebrow demo-field__label">Hue</span>
+          <input
+            type="range"
+            min="0"
+            max="360"
+            step="1"
+            [value]="prefs.hue()"
+            (input)="onHue($event)"
+            class="demo-hue"
+          />
+          <output class="vd-tabular">{{ prefs.hue() }}</output>
+        </label>
+
+        <vd-field label="Density">
+          <vd-select size="sm" [value]="prefs.density()" (valueChange)="onDensity($event)">
+            @for (density of densities; track density) {
+              <vd-option [value]="density">{{ density }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+
+        <button
+          type="button"
+          class="demo-chip"
+          (click)="toggleDir()"
+          [attr.aria-pressed]="prefs.dir() === 'rtl'"
+        >
+          {{ prefs.dir() === 'rtl' ? 'RTL' : 'LTR' }}
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="demo-layout">
-    <nav class="demo-nav" aria-label="Gallery">
-      @for (group of nav; track group.label) {
-        <p class="vd-eyebrow demo-nav__label">{{ group.label }}</p>
-        <ul>
-          @for (item of group.items; track item.path) {
-            <li>
-              <a
-                [routerLink]="item.path"
-                routerLinkActive="is-active"
-                ariaCurrentWhenActive="page"
-                >{{ item.label }}</a
-              >
-            </li>
+    <div class="demo-catalog" tabindex="-1" (keydown.escape)="closeCatalog($event)">
+      <button
+        vdButton
+        #catalogToggle
+        class="demo-catalog__toggle"
+        type="button"
+        variant="ghost"
+        aria-controls="demo-gallery-nav"
+        [attr.aria-expanded]="catalogOpen()"
+        (click)="toggleCatalog()"
+      >
+        <vd-icon name="panel-left" slot="start" />
+        <span>Catalog</span>
+        @if (currentPage(); as title) {
+          <span class="demo-catalog__current">{{ title }}</span>
+        }
+        <vd-icon name="chevron-down" slot="end" />
+      </button>
+      <nav
+        class="demo-nav"
+        id="demo-gallery-nav"
+        aria-label="Gallery"
+        [attr.data-open]="catalogOpen()"
+      >
+        <form
+          class="demo-nav__search"
+          role="search"
+          aria-label="Catalog"
+          (submit)="openFirstResult($event)"
+        >
+          <vd-search-input>
+            <input
+              vdSearchInput
+              #catalogSearch
+              type="search"
+              size="sm"
+              autocomplete="off"
+              aria-label="Find a page"
+              placeholder="Find a page…"
+              [value]="query()"
+              (input)="setQuery(catalogSearch.value)"
+            />
+          </vd-search-input>
+        </form>
+        <p class="vd-visually-hidden" role="status">
+          {{ query().trim() ? resultCount() + ' results' : '' }}
+        </p>
+        <div class="demo-nav__links" #navLinks>
+          @for (group of groups(); track group.label) {
+            <p class="vd-eyebrow demo-nav__label">{{ group.label }}</p>
+            <ul>
+              @for (item of group.items; track item.path) {
+                <li>
+                  <a
+                    [routerLink]="item.path"
+                    routerLinkActive="is-active"
+                    ariaCurrentWhenActive="page"
+                    (click)="onCatalogLink($event)"
+                    >{{ item.label }}</a
+                  >
+                </li>
+              }
+            </ul>
+          } @empty {
+            <p class="demo-nav__empty">No pages match. Try a component name or category.</p>
           }
-        </ul>
-      }
-    </nav>
+        </div>
+      </nav>
+    </div>
 
-    <main id="main" class="demo-main" tabindex="-1">
+    <main #main id="main" class="demo-main" tabindex="-1">
       <router-outlet />
     </main>
   </div>

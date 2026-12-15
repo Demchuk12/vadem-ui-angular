@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_TREE } from '@vadem/ui/tree';
 import { VdButton } from '@vadem/ui/button';
@@ -168,4 +169,6 @@ export default class TreePage {
   protected readonly componentsOpen = signal(true);
   protected readonly showTree = signal(true);
   protected readonly disabled = signal(false);
+
+  readonly workshopProperties = [workshopToggle('Недоступне дерево', this.disabled)];
 }

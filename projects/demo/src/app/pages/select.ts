@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
@@ -13,21 +14,16 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
     <header class="demo-page-head">
       <p class="vd-eyebrow">Components / Select · Combobox</p>
       <h1>Select</h1>
-      <p>
-        APG combobox patterns on the Popover API: focus stays on the field, the list is anchored
-        under it and flips up when there's no room. No CDK.
-      </p>
+      <p>Use Select for one choice from a fixed list, such as a city or a role.</p>
     </header>
 
     <section class="demo-section" aria-labelledby="select">
       <div class="demo-section__head">
-        <p class="vd-eyebrow">vd-select · reactive forms</p>
-        <h2 id="select">Select</h2>
-        <p>Arrows, Home/End, typeahead (try «л» twice), Enter, Escape.</p>
+        <h2 id="select">Choose a city or role</h2>
       </div>
       <div class="demo-panel demo-form-grid">
         <vd-field label="Місто" hint="Відображається у профілі" error="Оберіть місто">
-          <vd-select [formControl]="city" placeholder="Оберіть місто">
+          <vd-select [size]="exampleSize()" [formControl]="city" placeholder="Оберіть місто">
             @for (c of cities; track c.value) {
               <vd-option [value]="c.value" [disabled]="c.disabled ?? false">{{
                 c.label
@@ -38,10 +34,11 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
         <vd-field label="Роль">
           <vd-select [(value)]="role">
             <vd-icon slot="start" [name]="roleIcon()" />
-            <vd-option value="owner"><vd-icon name="check-circle" />Власник</vd-option>
-            <vd-option value="admin"><vd-icon name="info" />Адміністратор</vd-option>
-            <vd-option value="member">Учасник</vd-option>
-            <vd-option value="viewer">Спостерігач</vd-option>
+            @for (item of roles; track item.value) {
+              <vd-option [value]="item.value"
+                ><vd-icon [name]="item.icon" />{{ item.label }}</vd-option
+              >
+            }
           </vd-select>
         </vd-field>
         <vd-field label="Недоступний">
@@ -54,16 +51,18 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
         <button vdButton size="sm" (click)="city.markAsTouched()">Перевірити</button>
         <span class="demo-token">city: {{ cityValue() }} · role: {{ role() }}</span>
       </div>
+      <p class="demo-token">
+        Keyboard: arrows, Home/End, type a letter to jump, Enter to choose, Escape to close.
+      </p>
     </section>
 
     <section class="demo-section" aria-labelledby="sizes">
       <div class="demo-section__head">
-        <p class="vd-eyebrow">size</p>
         <h2 id="sizes">Sizes</h2>
       </div>
       <div class="demo-panel demo-stack">
         @for (s of sizes; track s) {
-          <div class="demo-inline">
+          <div class="demo-control-row">
             <vd-select [size]="s" value="week" [aria-label]="'Період ' + s">
               <vd-option value="day">День</vd-option>
               <vd-option value="week">Тиждень</vd-option>
@@ -131,17 +130,13 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
     }
     .demo-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--vd-space-3);
     }
     .demo-stack {
       display: grid;
       gap: var(--vd-space-4);
-    }
-    .demo-inline {
-      display: flex;
-      gap: var(--vd-space-2);
-      max-inline-size: 26rem;
     }
   `,
 })
@@ -184,12 +179,24 @@ export default class SelectPage {
   protected readonly city = new FormControl<string | null>(null, Validators.required);
   protected readonly cityValue = signal<string | null>(null);
   protected readonly role = signal<string | null>('member');
-  protected readonly roleIcon = computed(() =>
-    this.role() === 'owner' ? 'check-circle' : this.role() === 'admin' ? 'info' : 'user',
+  protected readonly roles = [
+    { value: 'owner', label: 'Власник', icon: 'check-circle' },
+    { value: 'admin', label: 'Адміністратор', icon: 'shield' },
+    { value: 'member', label: 'Учасник', icon: 'user' },
+    { value: 'viewer', label: 'Спостерігач', icon: 'eye' },
+  ] as const;
+  protected readonly roleIcon = computed(
+    () => this.roles.find((item) => item.value === this.role())?.icon ?? 'user',
   );
   protected readonly town = signal<string | null>(null);
 
   constructor() {
     this.city.valueChanges.subscribe((v) => this.cityValue.set(v));
   }
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
+
+  readonly workshopProperties = [
+    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+  ];
 }

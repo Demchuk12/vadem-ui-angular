@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { VdBuzzer, type VdBuzzerState } from '@vadem/ui/buzzer';
 import { VdSegment, VdSegmented } from '@vadem/ui/segmented';
@@ -95,4 +96,8 @@ export default class BuzzerPage {
     this.presses.update((n) => n + 1);
     this.state.set('won');
   }
+
+  readonly workshopProperties = [
+    workshopChoice('Стан кнопки', this.state, ['locked', 'ready', 'won', 'spent']),
+  ];
 }

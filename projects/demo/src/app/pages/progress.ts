@@ -1,3 +1,4 @@
+import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
@@ -247,4 +248,6 @@ export default class ProgressPage {
       }
     }, 180);
   }
+
+  readonly workshopProperties = [workshopNumber('Прогрес, %', this.upload, 0, 100)];
 }

@@ -1,3 +1,4 @@
+import { workshopNumber, workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_SPLITTER } from '@vadem/ui/splitter';
@@ -196,4 +197,9 @@ export default class SplitterPage {
   readonly files = signal(40);
   readonly limited = signal(false);
   readonly disabled = signal(false);
+
+  readonly workshopProperties = [
+    workshopToggle('Заблокувати роздільник', this.disabled),
+    workshopNumber('Ширина розділу, %', this.files, 15, 85),
+  ];
 }

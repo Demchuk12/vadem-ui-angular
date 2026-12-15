@@ -39,7 +39,7 @@
   .vd-tag-input__tag {
     display: inline-flex;
     align-items: center;
-    gap: var(--vd-tag-input-gap);
+    gap: var(--vd-space-0-5);
     max-inline-size: 100%;
     padding-inline-start: var(--vd-space-2);
     border: var(--vd-border-width) solid var(--vd-tag-input-tag-border);
@@ -49,8 +49,21 @@
     font-size: var(--vd-text-sm);
     line-height: var(--vd-leading-snug);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .vd-tag-input__tag {
+      transition:
+        opacity var(--vd-duration-base) var(--vd-ease-out),
+        scale var(--vd-duration-base) var(--vd-ease-spring);
+
+      @starting-style {
+        opacity: 0;
+        scale: 0.94;
+      }
+    }
+  }
   .vd-tag-input__label {
     min-inline-size: 0;
+    padding-block: var(--vd-space-0-5);
     overflow-wrap: anywhere;
   }
   .vd-tag-input__remove {
@@ -68,7 +81,7 @@
     transition: var(--vd-transition-colors);
   }
   .vd-tag-input__remove vd-icon {
-    --vd-icon-size: var(--vd-space-3);
+    --vd-icon-size: var(--vd-space-4);
   }
   .vd-tag-input__remove:focus-visible {
     outline: var(--vd-focus-ring-width) solid var(--vd-color-focus);

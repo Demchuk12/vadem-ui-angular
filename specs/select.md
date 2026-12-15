@@ -123,6 +123,14 @@ commits the active option.
 - Consumer `aria-label` and `aria-labelledby` naming inputs are forwarded to the inner
   button/input, rather than left on the non-interactive wrapper.
 
+Selected options keep their check and subtle accent fill while keyboard navigation moves
+a separate inset outline. Disabled options keep their muted label. Coarse pointers use
+the medium control height as the minimum option height. Unbroken labels wrap in the list.
+Below `40rem`, Select presents its `popover="auto"` listbox as a bottom-attached sheet
+with a subtle backdrop, top-only radius, safe-area bottom padding, medium-height touch
+targets, and a plain `ease-out` slide-up (instant under `prefers-reduced-motion: reduce`),
+preserving native light dismiss and keyboard/focus contracts.
+
 ## Component tokens
 
 Field: `--vd-select-height`, `--vd-select-padding-inline`, `--vd-select-font-size`,

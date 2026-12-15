@@ -3,6 +3,7 @@ import { openGallery, type Theme } from '../fixtures';
 
 /** Token pages catch palette/type/spacing drift; the rest cover common components and screens. */
 const PAGES = [
+  'workshop',
   'colors',
   'typography',
   'space',
@@ -30,4 +31,27 @@ for (const theme of ['dark', 'light'] as Theme[]) {
       });
     });
   }
+
+  test(`workshop badge color list (${theme})`, async ({ page }) => {
+    // Keep the viewport fixed while capturing the anchored list.
+    await page.setViewportSize({ width: 1280, height: 980 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGallery(page, 'workshop', theme);
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.getByRole('button', { name: 'Badge', exact: true }).click();
+    const color = page.getByRole('combobox', { name: 'Колір' });
+    await color.press('ArrowDown');
+    await color.press('ArrowDown');
+    await color.press('Enter');
+    await expect(color).toHaveText('info');
+
+    await color.press('Enter');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await expect(page.getByRole('option', { name: 'info' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page).toHaveScreenshot(`workshop-badge-color-${theme}.png`);
+  });
 }

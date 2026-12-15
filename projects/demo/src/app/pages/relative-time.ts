@@ -1,3 +1,4 @@
+import { workshopAction } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdDescriptionList } from '@vadem/ui/description-list';
@@ -167,4 +168,8 @@ export default class RelativeTimePage {
       }).format(this.now()) + ' UTC'
     );
   }
+
+  readonly workshopProperties = [
+    workshopAction('Перемістити час на хвилину', () => this.now.update(this.addMinute)),
+  ];
 }

@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { VdField } from '@vadem/ui/field';
 import { VdKbd } from '@vadem/ui/kbd';
@@ -80,7 +81,7 @@ class UkrainianPanel {}
         </p>
       </div>
       <div class="demo-locale-grid">
-        <section class="demo-panel" aria-labelledby="locale-en" lang="en">
+        <section class="demo-panel" aria-labelledby="locale-en" lang="en" [hidden]="!showEnglish()">
           <h3 id="locale-en">English · <code>vdLocaleEn</code></h3>
           <demo-locale-en />
         </section>
@@ -121,4 +122,6 @@ providers: [provideVdLocale(vdLocaleUk)]
 
 // Your own language: a full VdLocale object (TypeScript lists every key)
 const pl: VdLocale = { ...vdLocaleEn, code: 'pl', toast: { label: 'Powiadomienia', closeLabel: 'Zamknij' } };`;
+  protected readonly showEnglish = signal(true);
+  readonly workshopProperties = [workshopToggle('Показати англійський приклад', this.showEnglish)];
 }

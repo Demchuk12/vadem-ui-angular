@@ -82,11 +82,8 @@
     overflow: hidden;
     white-space: nowrap;
     color: var(--vd-color-text-muted);
-    font-family: var(--vd-font-mono);
     font-size: var(--vd-text-xs);
-    font-weight: var(--vd-weight-medium);
-    letter-spacing: var(--vd-tracking-caps);
-    text-transform: uppercase;
+    font-weight: var(--vd-weight-semibold);
   }
 
   .vd-calendar__day {

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 const NEUTRAL_STEPS = [
@@ -19,8 +20,8 @@ interface Swatch {
       <p class="vd-eyebrow">Foundations / 01</p>
       <h1>Color</h1>
       <p>
-        One hue drives everything. Neutrals carry a hint of it, statuses share the same lightness
-        curve, and themes only swap the semantic layer. Drag the hue slider to re-theme.
+        Drag the hue slider to change actions, selection and focus. Surfaces keep their own neutral
+        tint, and semantic states keep consistent colors.
       </p>
     </header>
 
@@ -34,7 +35,7 @@ interface Swatch {
         </p>
       </div>
 
-      <div class="demo-ramp">
+      <div class="demo-ramp" [hidden]="!showNeutral()">
         <p class="demo-ramp__name vd-eyebrow">neutral</p>
         <div class="demo-ramp__row demo-ramp__row--neutral">
           @for (s of neutralSteps; track s) {
@@ -326,4 +327,7 @@ export default class ColorsPage {
     { name: 'danger', solid: 'Видалити проєкт', subtle: 'danger · небезпека' },
     { name: 'info', solid: 'Нова версія', subtle: 'info · інформація' },
   ];
+  protected readonly showNeutral = signal(true);
+
+  readonly workshopProperties = [workshopToggle('Показати нейтральну шкалу', this.showNeutral)];
 }

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdCopyButton } from '@vadem/ui/copy-button';
 import { VdDescriptionList } from '@vadem/ui/description-list';
@@ -23,7 +24,12 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
         <p>Aligned terms on wide containers; stacked pairs when space is limited.</p>
       </div>
       <div class="demo-panel">
-        <dl vdDescriptionList aria-labelledby="equipment-details" data-testid="equipment">
+        <dl
+          vdDescriptionList
+          [layout]="exampleLayout()"
+          aria-labelledby="equipment-details"
+          data-testid="equipment"
+        >
           <div>
             <dt>Обладнання</dt>
             <dd>Охолоджувальна установка № 4</dd>
@@ -181,4 +187,10 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
     }
   `,
 })
-export default class DescriptionListPage {}
+export default class DescriptionListPage {
+  protected readonly exampleLayout = signal<'horizontal' | 'vertical'>('horizontal');
+
+  readonly workshopProperties = [
+    workshopChoice('Розташування деталей', this.exampleLayout, ['horizontal', 'vertical']),
+  ];
+}

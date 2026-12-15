@@ -1851,3 +1851,323 @@ total. Hover adds no information beyond the list, so there is no keyboard counte
 tab stop. Geometry is pure (`vdDonutSlices`, `vdDonutAngles`, `vdArcPath`); a single part is
 drawn as a seamless full ring. The ring turns into place on first appearance, like bars grow and
 lines draw (D138).
+
+### D140 — Independent accent and neutral palettes (2026-12-12)
+
+The accent represents actions, selection and focus. Changing it should keep surface hierarchy
+predictable, especially in dark themes with green or warm accents. Set the neutral hue and chroma
+independently at the root or on a themed subtree. Existing palettes can restore accent-tinted
+surfaces with `--vd-hue-neutral: var(--vd-hue-accent)`.
+
+Use tighter role radii from the existing scale so controls, surfaces and overlays have distinct
+silhouettes. Keep primary and destructive buttons on solid fills. Use stepped fills for hover and
+press and keep the existing outlines for keyboard focus. Reserve the monospace labels for
+metadata and let their source casing carry through.
+
+### D141 — Art direction "Module": ink actions, block marker, no glow (2026-12-12)
+
+The audit found the visual layer read as a generic AI dashboard kit: violet primary buttons,
+mono uppercase labels, status pills and a cursor glow. Each choice was defensible alone; together
+they had no identity. The direction now takes its one signature from the logo, five blocks that
+stack into a V, and lets typography carry the hierarchy.
+
+- **Ink primary.** Primary buttons use `--vd-color-ink` (the strongest neutral, inverted per
+  theme). The accent stays for focus, selection, the current item, links, checked controls and
+  data highlights, so it marks state instead of decorating actions. `--vd-color-action` keeps
+  its meaning for those controls. Danger stays a solid red.
+- **Block marker.** `--vd-marker-size` / `--vd-marker-radius` (radius 2/7 of the side, the logo
+  ratio) draw status badges (`dot`: marker plus the word, no box), the current navigation item
+  (marker in the inline-start gutter, no tinted fill) and chart legend keys. It replaces the cursor
+  glow and the mono eyebrow as signatures; tinted neutrals, concentric radii and the dark top
+  highlight remain.
+- **No cursor glow.** Interactive cards answer hover with a stronger border, a larger shadow and
+  the existing 2px lift. The pointer tracking in `VdCard` is gone; `interactive` is unchanged.
+- **Stat deltas** are colored text with the trend icon instead of a boxed badge.
+- Demo screens: working-screen H1 at `--vd-text-2xl`, project cards put status and metadata in
+  the footer so cards align, and the plan meter only warns from 80%.
+
+The default accent hue stays 285 for now; choosing it is a separate decision.
+
+### D142 — `data-primary` switch for brand-led apps (2026-12-12)
+
+D141 made primary buttons ink. Three consumer apps (kopiychyna, vadem-quiz, portfolio) chose
+their accent as brand identity, and their main action carries it; ink would erase it on upgrade.
+Primary buttons now read `--vd-color-primary`, `-hover`, `-active` and `--vd-color-on-primary`,
+which default to ink. `data-primary="accent"` on the root (or any subtree) maps them to the
+action tokens in one line instead of four overrides; `data-primary="ink"` restores the default
+inside an accent subtree. Like the other derived tokens they are re-declared on themed or dense
+descendants, so the switch survives a nested `data-theme`.
+
+Upgrade notes for consumers: brand-led apps add `data-primary="accent"` to `<html>`. Apps that
+relied on accent-tinted neutrals (D140) add `--vd-hue-neutral: var(--vd-hue-accent)` next to
+their accent hue.
+
+### D143 — Module composition with compact operational tables (2026-12-13)
+
+The user chose Module with Precision density and selective Soft Modern depth. Dashboard
+pairs the incident with the heading and highlights the matching deployment. Members groups
+search and actions with the title and moves fault simulation below the directory. Use the
+existing spacing, radius and elevation tokens locally so other tables retain their density.
+The inert project creation button was removed from the shared demo header.
+
+### D144 — Invalidate listbox computations for projected changes (2026-12-13)
+
+Tracked Angular views can change order and text without registering options again. Observe
+the projected list once per control after browser render. Child list changes invalidate DOM
+order. Text changes refresh projected labels, including filter and chip consumers. An explicit
+label remains authoritative. Disconnect on destruction and ignore attribute changes so
+keyboard highlighting does not trigger another pass.
+
+### D145 — Settings form hierarchy and saved state (2026-12-13)
+
+Use the available panel width consistently across Settings tabs, capped at the existing
+reading width. Group headings use the UI typeface. The profile preview reflects the draft
+in place of inactive photo actions. Keep a separate in-memory snapshot of the submitted
+values so edits during the simulated request stay pending and Cancel restores the last save.
+Choice labels provide a larger touch area while preserving checkbox and switch geometry.
+
+### D146 — Forest default palette (2026-12-13)
+
+The user selected Forest from the three Dashboard previews. Use OKLCH hue 151, peak
+chroma 0.113 and achromatic neutrals. The mark uses accent steps 500 and 600 on dark
+and light respectively. Keep status semantics and the fixed multi-series chart palette.
+The gallery used to persist 285 even without slider input. Treat that legacy value as the
+previous default and store the default alongside future choices to preserve custom hues.
+
+### D147 — Distinguish verified outcomes from Forest (2026-12-13)
+
+Forest (151) and the previous success hue (150) were nearly identical. Use mint (178)
+for success, with the existing status scale. Step 600 alone gave 4.29:1 with on-status
+in Chromium. Mixing 600 and 700 equally gave 4.82:1. Light badge text uses step 800
+and dark success markers use the lighter text tone for visibility. Keep status words
+and use the existing check icon to reinforce confirmed results.
+
+### D148 — Control alignment and listbox state (2026-12-13)
+
+Keep existing density and size tokens. Tighten small icon gaps and use the same icon size
+in small buttons, input groups and select triggers. Only compensate edge slot padding when
+a button has a label. Keep selection visible with a check and accent fill while an inset
+outline follows the active option. Coarse pointers get taller rows without changing field
+height. Scope native search cancellation suppression to the demo with its own clear button.
+
+### D149 — Smooth, interruptible overlay motion (2026-12-13)
+
+Small overlays enter over 200ms and exit over 100ms. Centered dialogs move from 98%
+scale over 300ms and exit over 200ms. The previous exit removed the top layer before
+the transform completed. Use native CSS transitions with matched exit durations so
+reversals start from the current visual position. Keep sheet and drawer gestures separate.
+Anchored panels use medium elevation, tooltips small and modal dialogs large. Focus
+moves immediately. Reduced motion uses the shared zero-duration tokens.
+
+### D150 — Selection and disclosure motion (2026-12-13)
+
+Use one scoped CSS anchor per tab list or segmented group so the indicator follows
+selection across unequal labels without JavaScript measurements. Keep the original
+selected styles for reduced motion, forced colors and unsupported engines. Switches
+and choice marks settle without overshoot. Accordion content fades during native
+expansion and collapse. Selection, focus and keyboard handling remain synchronous.
+
+### D151 — Forest surface treatment B (2026-12-14)
+
+The user selected B in the dashboard and profile comparison. Separate light panels
+from the canvas by tone and lift dark surfaces through neutral 925, 900 and 850.
+Use quieter separators, a single contact shadow at small elevation and two layers
+at medium elevation. Keep focus rings and large shadows unchanged.
+
+On the deeper canvas, dark shortcut hints and light avatar initials fell below
+4.5:1 in the demo. Lift dark subtle text and dark control outlines for contrast
+on elevated surfaces, and darken light avatar initials without changing Forest.
+
+### D152 — Control geometry in mixed-size forms (2026-12-14)
+
+Use 16, 18 and 20px icons at the default root size for small, medium and large
+controls. Keep icon-only buttons square without text padding. Input actions share
+a minimum preferred size of 1.5rem before the existing narrow-field width caps.
+Include the border when calculating the edge inset. Start-align field tracks so a
+taller sibling cannot stretch a small control independently of its action.
+
+### D153 — Choice marks and compact labels (2026-12-14)
+
+Preserve the outer dimensions of Checkbox, Radio and Switch. At the default root
+size the check mask is 15px, the radio dot 8px and the switch thumb 16px. The
+switch inset includes its border. Keep tag removal targets at 24px and enlarge
+only the glyph. Give badges intrinsic width so tables allocate space for short
+statuses. Cap them at the available width and wrap long labels with the marker
+anchored to the first line.
+
+### D154 — Overlay alignment and share feedback (2026-12-14)
+
+Reserve the first title line for the close action in dialogs and drawers. Use the
+medium target on sheets, and wrap long titles independently. Anchor popovers with
+spacing on the placement axis and keep a gutter on narrow screens. Preserve the
+keycap's own padding inside menu items. Let mobile copy labels use intrinsic width
+so short labels stay beside the icon. The share example exposes the full URL and
+closes only on a successful VdCopyButton write, leaving failed writes retryable.
+
+### D155 — Table hierarchy and narrow invoice views (2026-12-14)
+
+Keep sortable headers discoverable without hover. Retain native table semantics,
+numeric alignment and checkbox selection. An inset marker reinforces selection
+without changing column widths. The invoice demo keeps names and amounts together
+and scrolls horizontally instead of dropping columns. Anchor the empty state to
+the visible scroll area so its reset action is reachable at either scroll edge.
+Small pagination uses larger hit targets on coarse pointers.
+
+### D156 — Searchable gallery catalog (2026-12-14)
+
+Group gallery links by purpose and filter the existing routes by page, path,
+or category. Keep search above the desktop scroll area and disclose the same
+catalog on phones to preserve room for examples. Keep theme, accent, density,
+and direction together in the Appearance popover so gallery preferences stay
+available without occupying the header on each page.
+
+### D157 — Share component examples with the Workshop
+
+Mount the gallery's existing lazy examples under the Workshop as child routes.
+The main catalog supplies their labels and categories. Keep the Workshop's
+property controls for its focused examples and place combined workflows under
+In product. This gives each demo one implementation and preserves its direct URL.
+
+### D158 — Workshop examples expose their own controls (2026-12-14)
+
+The routed examples expose controls backed by their existing signals and form
+controls. The Workshop reads these controls from the active example and owns
+canvas settings separately. Product scenarios reuse a selected live section
+of each example with a short description of its role in the workflow.
+
+### D159 — Product scenarios prioritize the task on narrow screens (2026-12-14)
+
+Choose a scenario and its example from the same controls at every width.
+Keep the inspector beside the example on desktop. On narrow screens, disclose
+it above the example so changes are reachable before long content. Start the
+calendar in agenda view and show the main invoice columns in the narrow
+product view. The view switcher and column chooser remain available.
+
+### D160 — Event counts in the narrow schedule month
+
+Use the total count under each populated date so a person can tell how busy a
+day is before opening it. Keep the count inside the day button, localize its
+digits and preserve the long date and pluralized count in the accessible name.
+Move focus to the period title when the day view replaces the date button.
+
+### D161 — Schedule product event editing and slot creation dialog (2026-12-15)
+
+In the Workshop product calendar, event activation still opens the calm
+read-only details dialog, now with an explicit Edit action so keyboard and
+single-pointer users can reschedule or rename events without dragging
+(`specs/schedule.md`). Clicking an empty slot in product mode opens the same
+dialog directly in create mode prefilled with the clicked date and snapped time.
+The form composes existing `VdField`, `VdInput`, `VdSwitch`, `VdDatePicker`,
+`VdTimeInput` and `VdButton` controls with inline validation that preserves
+draft input, explicit primary/secondary/danger footer hierarchy, and focus
+recovery to the title input on edit, the edit button on cancel, and the schedule
+period title after deleting an event. Gallery mode keeps its immediate-create
+demo behavior and public `@vadem/ui/schedule` contracts remain unchanged.
+
+### D162 — Unclipped initial hour label and sticky week gutter divider (2026-12-15)
+
+Because `.vd-schedule__hour` shifts upward by `-0.5lh` to center on its hour
+line, scrolling directly to `hourHeight * offset` clipped the top half of the
+first visible hour (`scrollToHour`, default `8`) beneath the all-day header in
+both desktop and mobile Day/Week views. `alignTimeGrid()` now backs off by one
+computed line-height (capped at half an hour) whenever `offset > 0` so the
+target hour label renders intact with consistent top clearance. In narrow
+scrollable Week views, the sticky gutter and hours column gain a logical
+`border-inline-end` while the first day column drops its duplicate
+`border-inline-start`, keeping a crisp 1px boundary across scrolled columns in
+LTR and RTL.
+
+### D163 — Mineral slate neutral undertint and tactile control relief (2026-12-15)
+
+Pure achromatic neutrals (`--vd-chroma-neutral: 0`) and flat control fills gave
+large dark and light surfaces a sterile template feel next to Forest (`151`).
+Approved Phase 1 of the overhaul restores a subtle mineral-slate neutral
+undertint (`--vd-hue-neutral: 158`, `--vd-chroma-neutral: 0.005`), within the
+project brief's `0.005–0.02` range while preserving independent `--vd-hue-accent`
+retheming and full WCAG AA contrast across every gallery route in both themes.
+Semantic depth gains `--vd-shadow-well` (recessed inset shadow on active editable
+`VdInput`, `VdInputGroup` and `VdCombobox` fields, cleared on readonly/disabled
+and inner group inputs) and `--vd-bevel-primary` (1px top/bottom bevel paired
+with `--vd-shadow-sm` on primary buttons), while secondary buttons and
+`VdSelect` triggers adopt `--vd-highlight-top` so recessed text wells and
+pressable controls read as distinct tactile surfaces.
+
+### D164 — Geometric empty-state tiles, block timeline markers and editorial bar charts (2026-12-15)
+
+Approved Phase 2 removes generic circle-badge and washed-accent chart motifs in
+favor of Vadem's geometric block language:
+- `VdEmptyState` (and the Card empty specimen) replaces its accent-tinted circle
+  with a raised rounded-square tile (`--vd-radius-surface`,
+  `--vd-color-surface-raised`, `--vd-color-border-strong`, `--vd-highlight-top`).
+- `VdTimeline` switches `--vd-timeline-marker-radius` from `--vd-radius-full` to
+  `--vd-radius-control` with `--vd-highlight-top`, and its neutral dot uses the
+  signature `2/7` block marker (`--vd-marker-size` / `--vd-marker-radius`).
+- `VdBarChart` tightens bar end radii from `4px` to `2px`, renders non-zero grid
+  lines as `2 3` dashes above a solid zero baseline, and mutes non-emphasized
+  `highlight` bars to neutral slate (`18%` text mix) while restoring the accent
+  fill smoothly on active hover or keyboard focus.
+
+### D165 — De-boxed working screens: open sections, marker feed, shared Workshop surface (2026-12-15)
+
+Approved Phase 3 reduces nested "box in a box" composition in the demo screens
+without touching library components:
+- Dashboard: the chart and the activity feed sit on the page itself (card chrome
+  neutralised through `--vd-card-*` tokens) and are separated by one hairline
+  (inline-start on wide containers, block-start under 52rem). The feed replaces
+  its five tinted icon circles with a `2/7` block marker per event on a hairline
+  thread; the marker colour is a secondary cue, the actor and text carry the
+  meaning (forced colors map markers to `CanvasText`). Section headings drop to
+  `--vd-text-lg` semibold so the page title leads, and the page gap grows to
+  `--vd-space-8`.
+- Settings: the profile preview is an open row (no surface or radius); the pane
+  heading hairline already groups it.
+- Workshop (container ≥ 42rem only): in product mode the canvas and the property
+  inspector share one surface split by a `border-inline-start` hairline; in
+  component mode the inspector is a quiet rail with the same hairline. Narrow
+  layouts keep their existing separate surfaces and baselines.
+
+### D166 — Damped-spring overlay choreography, list/view transitions and reduced motion (2026-12-15)
+
+Approved Phase 4 applies Vadem's damped spring (`--vd-ease-spring`) selectively
+to centered dialogs, toasts, popovers and tag additions while keeping opacity,
+edge-anchored sheets/drawers and uploads on `--vd-ease-out` so edges never
+detach and opacity never overshoots. Option highlights in `Select`/`Listbox`
+gain `--vd-transition-colors`, Schedule views and the product event dialog's
+`view ↔ edit` swap use a short opacity/translate reveal, and the demo router
+opts into `withViewTransitions({ skipInitialTransition: true })` with a
+cross-fade. Under `prefers-reduced-motion: reduce`, all motion tokens resolve to
+`0ms`, view transitions disable animations, and the loader icon remains static
+(resolving the historical reduced-motion note in `PROJECT_BRIEF.md`).
+
+### D167 — Applied workflow patterns: Table bulk bar, Schedule Undo Toast and DateRange presets (2026-12-15)
+
+Approved Phase 5 adds three everyday product patterns composed strictly from
+existing Vadem components without expanding library public APIs:
+- `Table`: selecting one or more rows reveals a contextual bulk action region
+  (`Позначити оплаченим`, `Архівувати` with Undo Toast, `Скасувати вибір`) with
+  `@starting-style` entrance.
+- `Schedule` (product mode): deleting an event from the edit dialog removes it
+  immediately, recovers focus to the period title, and offers a `VdToaster`
+  **Повернути** action that restores the event at its original index.
+- `DateRangePicker` & Workshop scheduling: quick period presets (`7 днів`,
+  `Жовтень` / `Цей місяць`, `IV квартал`) compose native `vdButton` toggles in a
+  named group beside the picker.
+
+### D168 — Mobile bottom-sheet mode for Select and Multi-select (2026-12-15)
+
+Below `40rem` (matching `dialog.css`'s sheet breakpoint), `Select` and
+`Multi-select` listboxes dock to the bottom edge as a CSS-only sheet
+(`position-area: none`, `inset: auto 0 0`, `inline-size: 100%`,
+`max-block-size: min(24rem, 55dvh)`, top-only radius, safe-area bottom padding,
+and medium-height touch targets) while keeping native `popover="auto"`, light
+dismiss, and the full APG keyboard/focus contract intact with zero API changes:
+- Motion uses plain `--vd-duration-slow var(--vd-ease-out)` slide-up from
+  `translate: 0 100%` (no spring overshoot so the bottom edge never detaches),
+  and snaps statically under `prefers-reduced-motion: reduce`.
+- `Select` dims the page with `::backdrop` (`--vd-color-backdrop`) because its
+  trigger is a button with no live text input; `Multi-select` leaves its
+  backdrop undimmed so the search input and selected chips above remain legible
+  while filtering and toggling options.
+- The unanchored `@supports not (position-area: block-end)` fallback in
+  `multi-select.css` is scoped to `width >= 40rem` so it never overrides the
+  mobile sheet.

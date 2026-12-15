@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
@@ -184,4 +185,6 @@ export default class RangeSliderPage {
     }).format(value);
   protected readonly participants = signal({ range: [10, 30] as VdRangeValue | null });
   protected readonly participantsForm = form(this.participants);
+
+  readonly workshopProperties = [workshopFormDisabled(this.budget)];
 }

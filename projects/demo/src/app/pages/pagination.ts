@@ -1,3 +1,4 @@
+import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { VdPagination } from '@vadem/ui/pagination';
 
@@ -112,4 +113,6 @@ export default class PaginationPage {
     const from = (this.page() - 1) * 20 + 1;
     return `Показано ${from}–${Math.min(from + 19, 472)} з 472`;
   });
+
+  readonly workshopProperties = [workshopNumber('Поточна сторінка', this.page, 1, 10)];
 }

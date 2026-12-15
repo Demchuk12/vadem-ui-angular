@@ -1,3 +1,4 @@
+import { workshopChoice, workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, minLength, required } from '@angular/forms/signals';
@@ -37,6 +38,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
           error="Додайте хоча б один тег"
         >
           <vd-tag-input
+            [size]="exampleSize()"
             [formControl]="project"
             placeholder="Наприклад, Доступність"
             addLabel="Додати"
@@ -237,4 +239,11 @@ export default class TagInputPage {
   protected readonly arabicAdded = (tag: string) => `تمت إضافة ${tag}.`;
   protected readonly arabicRemoved = (tag: string) => `تمت إزالة ${tag}.`;
   protected readonly arabicDuplicate = (tag: string) => `${tag} موجود بالفعل.`;
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
+
+  readonly workshopProperties = [
+    workshopFormDisabled(this.project),
+    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+  ];
 }

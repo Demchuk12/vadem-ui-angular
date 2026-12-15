@@ -2,7 +2,7 @@
 @layer vd.components {
   .vd-menu {
     --vd-menu-padding: var(--vd-space-1);
-    --vd-menu-radius: var(--vd-radius-lg);
+    --vd-menu-radius: var(--vd-radius-overlay);
     --vd-menu-min-width: 12rem;
 
     /* Geometry on the base rule (D45). */
@@ -26,7 +26,7 @@
     border: var(--vd-border-width) solid var(--vd-color-border-strong);
     border-radius: var(--vd-menu-radius);
     background-color: var(--vd-color-surface-overlay);
-    box-shadow: var(--vd-highlight-top), var(--vd-shadow-lg);
+    box-shadow: var(--vd-highlight-top), var(--vd-shadow-md);
     color: var(--vd-color-text);
 
     opacity: 0;
@@ -34,12 +34,13 @@
     transform-origin: top;
     transition:
       opacity var(--vd-duration-fast) var(--vd-ease-out),
-      scale var(--vd-duration-base) var(--vd-ease-spring),
+      scale var(--vd-duration-fast) var(--vd-ease-out),
       display var(--vd-duration-fast) allow-discrete,
       overlay var(--vd-duration-fast) allow-discrete;
   }
 
   .vd-menu:popover-open {
+    transition-duration: var(--vd-duration-base);
     opacity: 1;
     scale: 1;
   }
@@ -62,7 +63,7 @@
     inline-size: 100%;
     min-block-size: var(--vd-control-height-sm);
     padding-block: var(--vd-space-1-5);
-    padding-inline: var(--vd-space-3) var(--vd-space-2);
+    padding-inline: var(--vd-space-3);
     border: 0;
     border-radius: max(var(--vd-radius-xs), calc(var(--vd-menu-radius) - var(--vd-menu-padding)));
     background: transparent;
@@ -74,6 +75,14 @@
     text-decoration: none;
     cursor: pointer;
     user-select: none;
+    overflow-wrap: anywhere;
+    transition: background-color var(--vd-duration-fast) var(--vd-ease-out);
+  }
+
+  @media (pointer: coarse) {
+    .vd-menu__item {
+      min-block-size: var(--vd-control-height-md);
+    }
   }
 
   .vd-menu__item > .vd-icon {
@@ -85,20 +94,20 @@
   /* Shortcut / meta text at the end, in the mono label style. */
   .vd-menu__item > [slot='end'] {
     margin-inline-start: auto;
-    padding-inline-start: var(--vd-space-4);
+    flex: none;
     color: var(--vd-color-text-subtle);
     font-family: var(--vd-font-mono);
     font-size: var(--vd-text-xs);
-    letter-spacing: var(--vd-tracking-caps);
   }
 
   .vd-menu__item:focus {
     outline: none;
+    background-color: var(--vd-color-fill-hover);
   }
 
-  .vd-menu__item:focus-visible,
-  .vd-menu__item:focus {
-    background-color: var(--vd-color-fill-hover);
+  .vd-menu__item:focus-visible {
+    outline: var(--vd-border-width) solid var(--vd-color-border-control-hover);
+    outline-offset: calc(var(--vd-border-width) * -1);
   }
 
   .vd-menu__item[data-variant='danger'] {
@@ -121,21 +130,18 @@
   .vd-menu__separator {
     block-size: var(--vd-border-width);
     margin-block: var(--vd-space-1);
-    margin-inline: calc(var(--vd-menu-padding) * -1);
+    margin-inline: var(--vd-space-2);
     border: 0;
     background-color: var(--vd-color-border);
   }
 
-  /* Signature: mono eyebrow as group heading. */
+  /* Group heading: small sans label in source casing (D140). */
   .vd-menu__label {
     padding: var(--vd-space-2) var(--vd-space-3) var(--vd-space-1);
     /* Muted, not subtle: small text on the overlay surface needs the stronger tone for AA. */
     color: var(--vd-color-text-muted);
-    font-family: var(--vd-font-mono);
     font-size: var(--vd-text-xs);
-    font-weight: var(--vd-weight-medium);
-    letter-spacing: var(--vd-tracking-caps);
-    text-transform: uppercase;
+    font-weight: var(--vd-weight-semibold);
   }
 
   @media (forced-colors: active) {

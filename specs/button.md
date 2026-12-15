@@ -9,23 +9,26 @@ preserved; the library adds styling, loading, and consistent disabled behavior.
 
 ```html
 <button class="vd-button" data-variant="primary" data-size="md" type="button">
-  <vd-icon slot="start" />            <!-- optional, start slot -->
+  <vd-icon slot="start" />
+  <!-- optional, start slot -->
   <span class="vd-button__label">Label</span>
-  <vd-icon slot="end" />              <!-- optional, end slot -->
-  <span class="vd-button__spinner" aria-hidden="true">...</span>  <!-- only while loading -->
+  <vd-icon slot="end" />
+  <!-- optional, end slot -->
+  <span class="vd-button__spinner" aria-hidden="true">...</span>
+  <!-- only while loading -->
 </button>
 ```
 
 ## Props
 
-| Name       | Type                                              | Default     | Notes |
-| ---------- | ------------------------------------------------- | ----------- | ----- |
-| `variant`  | `'primary' \| 'secondary' \| 'ghost' \| 'danger'` | `secondary` | One `primary` per view. `danger` only for destructive actions. |
-| `size`     | `'sm' \| 'md' \| 'lg'`                            | `md`        | Heights follow `--vd-control-height-*` (density-aware). |
-| `disabled` | `boolean`                                         | `false`     | `<button>`: native `disabled`. `<a>`: `aria-disabled="true"`, `tabindex="-1"`, clicks blocked. |
-| `loading`  | `boolean`                                         | `false`     | Keeps width and focus; blocks activation; `aria-busy` + `aria-disabled`. |
-| `iconOnly` | `boolean`                                         | `false`     | Square button. Requires an accessible name (`aria-label`), warned in dev. |
-| `type`     | `'button' \| 'submit' \| 'reset'`                 | `button`    | `<button>` only. Defaults to `button` (not the native `submit`) to avoid accidental submits. |
+| Name       | Type                                              | Default     | Notes                                                                                                                                                                         |
+| ---------- | ------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`  | `'primary' \| 'secondary' \| 'ghost' \| 'danger'` | `secondary` | One `primary` per view; it is filled with `--vd-color-primary`: ink by default, the accent under `data-primary="accent"` (D141, D142). `danger` only for destructive actions. |
+| `size`     | `'sm' \| 'md' \| 'lg'`                            | `md`        | Heights follow `--vd-control-height-*` (density-aware).                                                                                                                       |
+| `disabled` | `boolean`                                         | `false`     | `<button>`: native `disabled`. `<a>`: `aria-disabled="true"`, `tabindex="-1"`, clicks blocked.                                                                                |
+| `loading`  | `boolean`                                         | `false`     | Keeps width and focus; blocks activation; `aria-busy` + `aria-disabled`.                                                                                                      |
+| `iconOnly` | `boolean`                                         | `false`     | Square button. Requires an accessible name (`aria-label`), warned in dev.                                                                                                     |
+| `type`     | `'button' \| 'submit' \| 'reset'`                 | `button`    | `<button>` only. Defaults to `button` (not the native `submit`) to avoid accidental submits.                                                                                  |
 
 ## Events
 
@@ -34,23 +37,23 @@ any consumer listener runs and its default action (navigation, form submit) is p
 
 ## Slots / content
 
-| Slot             | Accepts                     |
-| ---------------- | --------------------------- |
-| default          | label text (and/or an icon for `iconOnly`) |
-| `[slot="start"]` | icon before the label (optically tightened padding) |
+| Slot             | Accepts                                              |
+| ---------------- | ---------------------------------------------------- |
+| default          | label text (and/or an icon for `iconOnly`)           |
+| `[slot="start"]` | icon before the label (optically tightened padding)  |
 | `[slot="end"]`   | icon after the label (mirrors in RTL if directional) |
 
 ## States
 
-| State          | Reflected as                                                   |
-| -------------- | -------------------------------------------------------------- |
-| variant / size | `data-variant`, `data-size`                                    |
-| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading) |
-| focus-visible  | `:focus-visible` - accent outline with offset                  |
-| active         | `:active` - press scale (`--vd-press-scale`)                   |
-| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading` |
+| State          | Reflected as                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| variant / size | `data-variant`, `data-size`                                                                             |
+| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading)                                  |
+| focus-visible  | `:focus-visible` - accent outline with offset                                                           |
+| active         | `:active` - press scale (`--vd-press-scale`)                                                            |
+| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                          |
 | loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered |
-| icon only      | `data-icon-only`                                               |
+| icon only      | `data-icon-only`                                                                                        |
 
 ## Keyboard
 
@@ -66,20 +69,23 @@ leave the tab order. Loading buttons stay focusable (focus is not lost) but don'
   Announcing completion is the consumer's job (e.g. a toast or live region).
 - Toggle buttons: consumer sets `aria-pressed`; styling is the same.
 
+Slot spacing compensates for icon whitespace only on labelled buttons. Icon-only controls
+stay square in flex layouts, including when their icon uses an edge slot.
+
 ## Component tokens
 
-| Token                          | Default (secondary)              |
-| ------------------------------ | -------------------------------- |
-| `--vd-button-height`           | `--vd-control-height-md`         |
-| `--vd-button-padding-inline`   | `--vd-space-4`                   |
-| `--vd-button-gap`              | `--vd-space-2`                   |
-| `--vd-button-font-size`        | `--vd-text-sm`                   |
-| `--vd-button-radius`           | `--vd-radius-control`            |
-| `--vd-button-bg` / `-hover` / `-active` | `--vd-color-fill*`      |
-| `--vd-button-fg` / `-hover`    | `--vd-color-text`                |
-| `--vd-button-border`           | `--vd-color-border-strong`       |
-| `--vd-button-shadow` / `-hover`| `none`                           |
-| `--vd-button-sheen`            | `none` (primary/danger: top-lit gradient) |
+| Token                                   | Default (secondary)        |
+| --------------------------------------- | -------------------------- |
+| `--vd-button-height`                    | `--vd-control-height-md`   |
+| `--vd-button-padding-inline`            | `--vd-space-4`             |
+| `--vd-button-gap`                       | `--vd-space-2`             |
+| `--vd-button-font-size`                 | `--vd-text-sm`             |
+| `--vd-button-radius`                    | `--vd-radius-control`      |
+| `--vd-button-bg` / `-hover` / `-active` | `--vd-color-fill*`         |
+| `--vd-button-fg` / `-hover`             | `--vd-color-text`          |
+| `--vd-button-border`                    | `--vd-color-border-strong` |
+| `--vd-button-shadow` / `-hover`         | `none`                     |
+| `--vd-button-sheen`                     | `none`                     |
 
 ## Adapter notes
 

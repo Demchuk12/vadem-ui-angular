@@ -8,7 +8,7 @@
     --vd-pagination-fg-hover: var(--vd-color-text);
     --vd-pagination-bg-hover: var(--vd-color-fill);
     --vd-pagination-bg-current: var(--vd-color-surface-raised);
-    --vd-pagination-border-current: var(--vd-color-border-strong);
+    --vd-pagination-border-current: var(--vd-color-action-text);
 
     display: inline-flex;
     align-items: center;
@@ -24,10 +24,17 @@
   }
 
   .vd-pagination[data-size='sm'] {
-    --vd-pagination-size: calc(var(--vd-control-height-sm) - var(--vd-space-2));
+    --vd-pagination-size: max(var(--vd-space-6), var(--vd-control-height-sm) - var(--vd-space-2));
     --vd-pagination-radius: var(--vd-radius-sm);
 
     font-size: var(--vd-text-xs);
+  }
+
+  @media (pointer: coarse) {
+    .vd-pagination[data-size='sm'] {
+      --vd-pagination-size: var(--vd-control-height-sm);
+      font-size: var(--vd-text-sm);
+    }
   }
 
   .vd-pagination__pages {

@@ -41,7 +41,7 @@
       flex-wrap: wrap;
     }
     .vd-copy-button__button:not([data-icon-only]) > .vd-button__label {
-      flex: 1 1 12ch;
+      flex: 1 1 auto;
       max-inline-size: 100%;
     }
   }

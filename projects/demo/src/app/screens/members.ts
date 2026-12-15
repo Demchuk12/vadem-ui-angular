@@ -18,6 +18,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
 import { VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdInput, VdInputGroup } from '@vadem/ui/input';
+import { VD_MENU } from '@vadem/ui/menu';
 import { VdPagination } from '@vadem/ui/pagination';
 import { VdOption, VdSelect } from '@vadem/ui/select';
 import { VdSkeleton } from '@vadem/ui/skeleton';
@@ -50,6 +51,15 @@ const SEED: Member[] = [
 ];
 
 const PAGE_SIZE = 4;
+
+const MEMBER_SORTS = [
+  { value: 'name-asc', label: 'Імʼя: А–Я', sort: { key: 'name', direction: 'ascending' } },
+  { value: 'name-desc', label: 'Імʼя: Я–А', sort: { key: 'name', direction: 'descending' } },
+  { value: 'email-asc', label: 'Email: А–Я', sort: { key: 'email', direction: 'ascending' } },
+  { value: 'email-desc', label: 'Email: Я–А', sort: { key: 'email', direction: 'descending' } },
+  { value: 'role-asc', label: 'Роль ↑', sort: { key: 'role', direction: 'ascending' } },
+  { value: 'role-desc', label: 'Роль ↓', sort: { key: 'role', direction: 'descending' } },
+] as const;
 
 /** A pretend backend: every call is async and can be told to fail once. */
 class MembersApi {
@@ -128,38 +138,34 @@ class MembersApi {
     VdSkeleton,
     VD_DIALOG,
     VD_EMPTY_STATE,
+    VD_MENU,
     VD_TABLE,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './members.css',
   template: `
     <header class="mem-head">
-      <p class="vd-eyebrow">Vadem Cloud / Команда</p>
       <h1>Учасники</h1>
-      <p>Запросіть людей у робочий простір і керуйте їхніми ролями.</p>
-    </header>
 
-    <div class="mem-toolbar">
-      <vd-input-group class="mem-search">
-        <vd-icon name="search" slot="start" />
-        <input
-          vdInput
-          type="search"
-          size="sm"
-          placeholder="Імʼя або email"
-          aria-label="Пошук учасників"
-          [value]="query()"
-          (input)="setQuery($any($event.target).value)"
-        />
-      </vd-input-group>
-      <button vdButton variant="primary" size="sm" (click)="openCreate()">
-        <vd-icon name="plus" slot="start" />Додати учасника
-      </button>
-      <button vdButton variant="secondary" size="sm" (click)="load()">Оновити</button>
-      <button vdButton variant="ghost" size="sm" (click)="simulateFailure()">
-        Симулювати збій
-      </button>
-    </div>
+      <div class="mem-toolbar">
+        <vd-input-group class="mem-search">
+          <vd-icon name="search" slot="start" />
+          <input
+            vdInput
+            type="search"
+            size="sm"
+            placeholder="Імʼя або email"
+            aria-label="Пошук учасників"
+            [value]="query()"
+            (input)="setQuery($any($event.target).value)"
+          />
+        </vd-input-group>
+        <button vdButton variant="primary" size="sm" (click)="openCreate()">
+          <vd-icon name="plus" slot="start" />Додати учасника
+        </button>
+        <button vdButton variant="secondary" size="sm" (click)="load()">Оновити</button>
+      </div>
+    </header>
 
     @switch (status()) {
       @case ('loading') {
@@ -192,8 +198,18 @@ class MembersApi {
               </div>
             </div>
           </div>
-        } @else {
+        } @else if (rows().length === 0) {
           <div vdCard>
+            <div vdEmptyState icon="search" size="sm">
+              <p vdEmptyStateTitle>Нікого не знайдено</p>
+              <p vdEmptyStateDescription>Немає учасників за запитом «{{ query() }}».</p>
+              <div slot="actions">
+                <button vdButton size="sm" (click)="setQuery('')">Скинути пошук</button>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div vdCard class="mem-table">
             <div vdTableScroll aria-label="Учасники">
               <table vdTable [(sort)]="sort">
                 <thead>
@@ -241,21 +257,53 @@ class MembersApi {
                         </button>
                       </td>
                     </tr>
-                  } @empty {
-                    <tr>
-                      <td vdTableEmpty colspan="4">
-                        <div vdEmptyState icon="search" size="sm">
-                          <p vdEmptyStateTitle>Нікого не знайдено</p>
-                          <p vdEmptyStateDescription>Немає учасників за запитом «{{ query() }}».</p>
-                          <div slot="actions">
-                            <button vdButton size="sm" (click)="setQuery('')">Скинути пошук</button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
                   }
                 </tbody>
               </table>
+            </div>
+          </div>
+          <div class="mem-list">
+            <vd-select
+              size="sm"
+              aria-label="Сортувати учасників"
+              [value]="mobileSort()"
+              (valueChange)="setMobileSort($event)"
+            >
+              @for (option of sortOptions; track option.value) {
+                <vd-option [value]="option.value">{{ option.label }}</vd-option>
+              }
+            </vd-select>
+            <div vdCard class="mem-list__card">
+              <ul role="list" aria-label="Учасники">
+                @for (m of pageRows(); track m.id) {
+                  <li class="mem-list__row">
+                    <vd-avatar size="sm" [name]="m.name" decorative />
+                    <div class="mem-list__details">
+                      <div class="mem-list__identity">
+                        <strong>{{ m.name }}</strong>
+                        <span vdBadge [variant]="roleOf(m.role).variant">{{
+                          roleOf(m.role).label
+                        }}</span>
+                      </div>
+                      <span class="mem-list__email">{{ m.email }}</span>
+                    </div>
+                    <button
+                      vdButton
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      [attr.aria-label]="'Дії: ' + m.name"
+                      [vdMenuTrigger]="actions"
+                    >
+                      <vd-icon name="more-horizontal" />
+                    </button>
+                    <div vdMenu #actions="vdMenu">
+                      <button vdMenuItem (click)="openEdit(m)">Редагувати</button>
+                      <button vdMenuItem variant="danger" (click)="askDelete(m)">Видалити</button>
+                    </div>
+                  </li>
+                }
+              </ul>
             </div>
           </div>
           @if (pageCount() > 1) {
@@ -274,6 +322,12 @@ class MembersApi {
         }
       }
     }
+
+    <footer class="mem-demo">
+      <button vdButton variant="ghost" size="sm" (click)="simulateFailure()">
+        Симулювати збій
+      </button>
+    </footer>
 
     <dialog vdDialog #editor="vdDialog" size="sm" (closed)="resetForm()">
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -329,6 +383,21 @@ export default class MembersScreen {
   protected readonly query = signal('');
   protected readonly page = signal(1);
   protected readonly sort = signal<VdSort | null>({ key: 'name', direction: 'ascending' });
+
+  protected readonly sortOptions = MEMBER_SORTS;
+  protected readonly mobileSort = computed(() => {
+    const sort = this.sort();
+    return (
+      MEMBER_SORTS.find(
+        ({ sort: option }) => option.key === sort?.key && option.direction === sort.direction,
+      )?.value ?? null
+    );
+  });
+
+  protected setMobileSort(value: string | null): void {
+    const option = MEMBER_SORTS.find((item) => item.value === value);
+    if (option) this.sort.set(option.sort);
+  }
 
   protected readonly editing = signal<Member | null>(null);
   protected readonly saving = signal(false);

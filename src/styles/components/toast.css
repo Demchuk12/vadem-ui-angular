@@ -41,26 +41,28 @@
     box-shadow: var(--vd-highlight-top), var(--vd-shadow-lg);
 
     opacity: 1;
-    translate: 0 0;
     scale: 1;
+    translate: 0 0;
     transition:
       opacity var(--vd-duration-base) var(--vd-ease-out),
-      translate var(--vd-duration-slow) var(--vd-ease-spring),
-      scale var(--vd-duration-slow) var(--vd-ease-spring);
+      scale var(--vd-duration-slow) var(--vd-ease-spring),
+      translate var(--vd-duration-slow) var(--vd-ease-spring);
 
     @starting-style {
       opacity: 0;
-      translate: 0 var(--vd-space-4);
       scale: 0.98;
+      translate: 0 var(--vd-space-3);
     }
   }
 
   .vd-toast[data-state='leaving'] {
     opacity: 0;
+    scale: 0.98;
     translate: var(--vd-space-6) 0;
     pointer-events: none;
     transition:
       opacity var(--vd-duration-base) var(--vd-ease-in),
+      scale var(--vd-duration-base) var(--vd-ease-in),
       translate var(--vd-duration-base) var(--vd-ease-in);
   }
 
@@ -133,7 +135,8 @@
       inline-size: auto;
     }
 
-    .vd-toast[data-state='leaving'] {
+    .vd-toast[data-state='leaving'],
+    .vd-toast[data-state='leaving']:dir(rtl) {
       translate: 0 var(--vd-space-6);
     }
   }

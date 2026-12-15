@@ -1,3 +1,4 @@
+import { workshopFormText } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -217,4 +218,6 @@ export default class TextHighlightPage {
     initialValue: this.literalQuery.value,
   });
   readonly longText = 'ВідповідальністьЗаЯкістьВиробничоїДільниці'.repeat(3);
+
+  readonly workshopProperties = [workshopFormText('Пошуковий текст', this.query)];
 }

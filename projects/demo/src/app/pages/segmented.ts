@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { VdIcon } from '@vadem/ui/icon';
@@ -131,4 +132,6 @@ export default class SegmentedPage {
   protected readonly sizes: VdSegmentedSize[] = ['sm', 'md'];
   protected readonly period = signal<string | null>('week');
   protected readonly theme = new FormControl('dark');
+
+  readonly workshopProperties = [workshopChoice('Період', this.period, ['day', 'week', 'month'])];
 }

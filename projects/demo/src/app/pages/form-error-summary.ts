@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -189,4 +190,6 @@ export default class FormErrorSummaryPage {
     this.saved.set(!this.errors().length);
     if (this.errors().length) this.summary()?.focus();
   }
+
+  readonly workshopProperties = [workshopToggle('Показати перевірку форми', this.submitted)];
 }

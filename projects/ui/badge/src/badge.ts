@@ -3,7 +3,7 @@ import { Directive, booleanAttribute, input } from '@angular/core';
 export type VdBadgeVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
 /**
- * Small status or metadata label in the mono eyebrow style. Not interactive.
+ * Short status or metadata label in source casing. Not interactive.
  * Spec: specs/badge.md
  */
 @Directive({

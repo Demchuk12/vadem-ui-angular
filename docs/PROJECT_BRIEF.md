@@ -105,6 +105,12 @@ cursor-following glow on interactive cards.
 
 ### Motion and micro-interactions
 
+User preference added 2026-12-13: give elements exceptionally smooth, purposeful motion
+where it helps users follow a state change, understand placement or confirm an action.
+Check the whole transition, including exit and immediate reversal. Keep input and focus
+responsive throughout. Avoid layout shifts, abrupt cutoffs and decorative motion loops.
+Respect reduced motion with immediate, legible state changes.
+
 - Duration tokens: 100/200/300ms; custom easing, never default `ease`. Consider CSS
   `linear()` for spring-like dialog/popover behavior with fallback.
 - Enter/exit through `@starting-style` and `transition-behavior: allow-discrete` where

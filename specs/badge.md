@@ -2,7 +2,8 @@
 
 Status: draft · Pattern: static text (no role)
 
-Short status or metadata label in the mono eyebrow style (JetBrains Mono, uppercase, xs).
+Short status or metadata label: Manrope semibold, xs, in source casing (D140). With `dot` it
+becomes a status: the block marker plus the word in the text color, no box (D141).
 
 ## Anatomy
 
@@ -16,7 +17,10 @@ Short status or metadata label in the mono eyebrow style (JetBrains Mono, upperc
 | Name      | Type | Default | Notes |
 | --------- | ---- | ------- | ----- |
 | `variant` | `'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `neutral` | Subtle fill + strong text from the status family. |
-| `dot`     | `boolean` | `false` | Leading dot in the solid status color. |
+| `dot`     | `boolean` | `false` | Status style: leading block marker, no box. Success uses its text tone in dark mode. |
+
+Labels use their natural width and wrap inside a constrained container. A status marker
+aligns to the first line even for multiline labels.
 
 One size. Works on any element (`span`, `li`, `td`...).
 
@@ -29,7 +33,7 @@ when they need to be actionable.
 
 - Plain text; meaning must be in the text, never color alone (the dot is decorative).
 - Counts that update live: the consumer adds a live region if the change matters.
-- Uppercase is visual (`text-transform`); screen readers read the source text.
+- Preserve source casing. Use accent for emphasis and success for a confirmed result. A check icon can reinforce a written confirmation.
 
 ## Component tokens
 

@@ -54,6 +54,7 @@ The gallery composes existing Select with search: status and text are combined w
 “All statuses” removes the categorical constraint. Each filter edit and reset returns to
 page one without clearing selection or hidden columns. A separate polite result count
 announces the number of matching invoices out of the total; selection count is independent.
-Reset clears search and status only, and is disabled when neither is active. The empty-state
+Reset clears search and status only, and is disabled when neither is active. Narrow layouts
+use the active filter group’s clear-all button in place of the separate reset control. The empty-state
 “Show all invoices” action resets both. Filtering stays consumer-owned because row schemas
 and predicate semantics belong to the application; no generic query engine is added.

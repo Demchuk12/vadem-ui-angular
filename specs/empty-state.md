@@ -21,7 +21,7 @@ matches"), or done ("inbox zero"). Says what happened and offers the next step.
 
 | Name   | Type                 | Default | Notes                                   |
 | ------ | -------------------- | ------- | --------------------------------------- |
-| `icon` | `VdIconName \| null` | `null`  | Decorative, in an accent-tinted circle. |
+| `icon` | `VdIconName \| null` | `null`  | Decorative, on a raised rounded-square tile. |
 | `size` | `'sm' \| 'md'`       | `md`    | `sm` for table cells, cards, popovers.  |
 
 Parts: `[vdEmptyStateTitle]` (use the right heading level for the page), `[vdEmptyStateDescription]`,
@@ -43,8 +43,9 @@ Inside `td[vdTableEmpty]` the empty state drops its own padding.
 
 ## Component tokens
 
-`--vd-empty-state-padding`, `--vd-empty-state-icon-size`, `--vd-empty-state-icon-bg`,
-`--vd-empty-state-icon-fg`, `--vd-empty-state-title-size`.
+`--vd-empty-state-padding`, `--vd-empty-state-icon-size`, `--vd-empty-state-icon-radius`,
+`--vd-empty-state-icon-bg`, `--vd-empty-state-icon-fg`, `--vd-empty-state-icon-border`,
+`--vd-empty-state-title-size`.
 
 ## Adapter notes
 

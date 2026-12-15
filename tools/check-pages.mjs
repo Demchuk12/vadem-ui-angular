@@ -104,7 +104,9 @@ try {
   await page.screenshot({ path: 'screenshots/pages/gallery-dark.png', fullPage: true });
   await page.reload();
   await expect(page.locator('h1')).toHaveText('Select');
-  await page.getByRole('radio', { name: 'Light', exact: true }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.locator('.demo-theme label', { hasText: 'Light' }).click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: 'screenshots/pages/gallery-light.png', fullPage: true });
   await page.getByRole('link', { name: 'Button', exact: true }).click();

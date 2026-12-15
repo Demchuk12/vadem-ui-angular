@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton, VdButtonSize, VdButtonVariant } from '@vadem/ui/button';
 import { VdIcon } from '@vadem/ui/icon';
@@ -127,6 +128,40 @@ import { VdIcon } from '@vadem/ui/icon';
       </div>
     </section>
 
+    <section class="demo-section" aria-labelledby="primary-switch">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">data-primary="ink" · data-primary="accent"</p>
+        <h2 id="primary-switch">Brand primary</h2>
+        <p>
+          Primary is ink by default, so the accent marks state. Apps whose brand color should carry
+          the main action opt in once on the root.
+        </p>
+      </div>
+      <div class="demo-grid" style="--demo-min: 18rem">
+        <div class="demo-panel demo-stack">
+          <p class="vd-eyebrow">ink (default)</p>
+          <div class="demo-row">
+            <button vdButton variant="primary">Зберегти</button>
+            <button vdButton>Скасувати</button>
+          </div>
+        </div>
+        <div class="demo-panel demo-stack" data-primary="accent">
+          <p class="vd-eyebrow">accent</p>
+          <div class="demo-row">
+            <button vdButton variant="primary">Зберегти</button>
+            <button vdButton>Скасувати</button>
+          </div>
+        </div>
+        <div class="demo-panel demo-stack" data-primary="accent" data-theme="light">
+          <p class="vd-eyebrow">accent, nested light theme</p>
+          <div class="demo-row">
+            <button vdButton variant="primary">Зберегти</button>
+            <button vdButton>Скасувати</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="composition">
       <div class="demo-section__head">
         <p class="vd-eyebrow">composition</p>
@@ -228,4 +263,5 @@ export default class ButtonPage {
       this.status.set('Зміни збережено');
     }, 1600);
   }
+  readonly workshopProperties = [workshopToggle('Стан збереження', this.saving)];
 }

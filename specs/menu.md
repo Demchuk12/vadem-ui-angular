@@ -46,7 +46,7 @@ Pointer: hovering an item focuses it (one shared "current" item); click activate
 
 ## States
 
-`:popover-open` (fade + spring scale from the top), item `:focus` (fill), `data-variant="danger"`,
+`:popover-open` (200ms fade and scale from the top, 100ms exit), item `:focus` (fill), `data-variant="danger"`,
 `aria-disabled`, trigger `aria-expanded` / `data-state`.
 
 ## ARIA contract

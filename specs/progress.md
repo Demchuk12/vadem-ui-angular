@@ -42,7 +42,7 @@ Height 8px (`md`) / 4px (`sm`), pill radius, track `--vd-color-fill-hover`. Valu
 
 ## States
 
-Determinate, indeterminate (`:indeterminate`: a sweeping segment; under reduced motion a steady
+Determinate, indeterminate (`:indeterminate`: a steady-speed sweep toward inline end; under reduced motion a steady
 half-tone bar), meter regions. Value changes animate the fill width (WebKit/Blink).
 
 ## ARIA contract

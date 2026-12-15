@@ -29,7 +29,7 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
 import { VdSwitch } from '@vadem/ui/switch';
 import { VD_TABS } from '@vadem/ui/tabs';
 import { VdToaster } from '@vadem/ui/toast';
-import { map, startWith } from 'rxjs';
+import { map } from 'rxjs';
 
 const PROFILE = {
   name: 'Олена Коваленко',
@@ -68,12 +68,10 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="set-head">
-      <p class="vd-eyebrow">Акаунт</p>
       <h1>Налаштування</h1>
-      <p>Профіль, сповіщення і безпека для olena@vadem.dev.</p>
     </header>
 
-    <vd-tabs [orientation]="wide() ? 'vertical' : 'horizontal'" [(value)]="tab" class="set-tabs">
+    <vd-tabs [orientation]="wide() ? 'vertical' : 'horizontal'" [(value)]="tab">
       <div vdTabList aria-label="Розділи налаштувань">
         <button vdTab value="profile"><vd-icon name="user" />Профіль</button>
         <button vdTab value="notifications"><vd-icon name="bell" />Сповіщення</button>
@@ -95,14 +93,12 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
           </div>
 
           <div class="set-avatar">
-            <vd-avatar size="xl" name="Олена Коваленко" decorative />
+            <vd-avatar size="xl" [name]="draft().name" decorative />
             <div class="set-avatar__text">
-              <p class="set-strong">Фото профілю</p>
-              <p class="set-muted">PNG або JPG, квадратне, до 2 МБ.</p>
-            </div>
-            <div class="set-avatar__actions">
-              <button vdButton size="sm" type="button">Завантажити</button>
-              <button vdButton size="sm" variant="ghost" type="button">Видалити</button>
+              <p class="set-strong">{{ draft().name || 'Імʼя не вказано' }}</p>
+              @if (draft().role) {
+                <p class="set-muted">{{ draft().role }}</p>
+              }
             </div>
           </div>
 
@@ -150,7 +146,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
               vdButton
               variant="ghost"
               type="button"
-              [disabled]="!dirty()"
+              [disabled]="!dirty() || saving()"
               (click)="resetProfile()"
             >
               Скасувати
@@ -159,7 +155,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
               vdButton
               variant="primary"
               type="submit"
-              [disabled]="!dirty()"
+              [disabled]="!dirty() || saving()"
               [loading]="saving()"
             >
               Зберегти зміни
@@ -179,7 +175,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
           </div>
 
           <section class="set-group" aria-labelledby="notify-events">
-            <h3 id="notify-events" class="vd-eyebrow">Події</h3>
+            <h3 id="notify-events">Події</h3>
             @for (n of notifications; track n.title) {
               <vd-field [hint]="n.hint">
                 <label vdChoice class="set-toggle">
@@ -196,7 +192,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
           </section>
 
           <fieldset class="set-group">
-            <legend class="vd-eyebrow">Канали</legend>
+            <legend>Канали</legend>
             <div class="set-channels">
               <label vdChoice><input type="checkbox" vdCheckbox checked />Email</label>
               <label vdChoice><input type="checkbox" vdCheckbox checked />Push у браузері</label>
@@ -208,7 +204,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
           </fieldset>
 
           <section class="set-group" aria-labelledby="notify-digest">
-            <h3 id="notify-digest" class="vd-eyebrow">Дайджест</h3>
+            <h3 id="notify-digest">Дайджест</h3>
             <vd-field label="Як часто надсилати зведення" class="set-narrow">
               <vd-select value="weekly">
                 <vd-option value="daily">Щодня о 9:00</vd-option>
@@ -263,7 +259,7 @@ function matchesPassword(group: AbstractControl): ValidationErrors | null {
           </div>
 
           <section class="set-group" aria-labelledby="sessions">
-            <h3 id="sessions" class="vd-eyebrow">Активні сесії</h3>
+            <h3 id="sessions">Активні сесії</h3>
             <ul class="set-list" role="list">
               @for (s of sessions(); track s.id) {
                 <li class="set-list__row">
@@ -418,13 +414,16 @@ export default class SettingsScreen {
     timezone: new FormControl<string | null>(PROFILE.timezone),
   });
 
-  protected readonly dirty = toSignal(
-    this.profile.valueChanges.pipe(
-      startWith(null),
-      map(() => this.profile.dirty),
-    ),
-    { initialValue: false },
+  private readonly savedProfile = signal(this.profile.getRawValue());
+  protected readonly draft = toSignal(
+    this.profile.valueChanges.pipe(map(() => this.profile.getRawValue())),
+    { initialValue: this.savedProfile() },
   );
+  protected readonly dirty = computed(() => {
+    const draft = this.draft();
+    const saved = this.savedProfile();
+    return (Object.keys(saved) as (keyof typeof saved)[]).some((key) => draft[key] !== saved[key]);
+  });
 
   protected readonly passwordForm = new FormGroup(
     {
@@ -518,19 +517,21 @@ export default class SettingsScreen {
   }
 
   protected saveProfile(): void {
+    if (this.saving() || !this.dirty()) return;
     this.profile.markAllAsTouched();
     if (this.profile.invalid) return;
+    const submitted = this.draft();
     this.saving.set(true);
     setTimeout(() => {
       this.saving.set(false);
-      this.profile.markAsPristine();
-      this.profile.updateValueAndValidity();
+      this.savedProfile.set(submitted);
+      if (!this.dirty()) this.profile.markAsPristine();
       this.toaster.success('Профіль збережено', 'Зміни вже бачать учасники команди.');
     }, 800);
   }
 
   protected resetProfile(): void {
-    this.profile.reset(PROFILE);
+    this.profile.reset(this.savedProfile());
   }
 
   protected notify(title: string, on: boolean): void {

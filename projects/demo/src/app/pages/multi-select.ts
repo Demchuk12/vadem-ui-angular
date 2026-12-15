@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { form, FormField, minLength, required } from '@angular/forms/signals';
@@ -219,4 +220,6 @@ export default class MultiSelectPage {
   protected readonly selectionLabel = (count: number) => `Вибрано: ${count}`;
   protected readonly rtlRemoveLabel = (label: string) => `إزالة ${label}`;
   protected readonly rtlSelectionLabel = (count: number) => `المحدد: ${count}`;
+
+  readonly workshopProperties = [workshopFormDisabled(this.cities)];
 }

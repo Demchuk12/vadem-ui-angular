@@ -35,8 +35,8 @@ Placement flips when there is no room (`position-try-fallbacks`). Width 20rem
 
 ## States
 
-Closed/open (`:popover-open`): fade + slight scale from the anchor side (fade only under reduced
-motion). Trigger: `aria-expanded`, `data-state`.
+Closed/open (`:popover-open`): fade and slight scale from the requested anchor side (200ms in, 100ms out,
+immediate under reduced motion). Trigger: `aria-expanded`, `data-state`.
 
 ## ARIA contract
 

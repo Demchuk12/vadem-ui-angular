@@ -30,12 +30,12 @@
 
     /* Exit state (and the state the entry animates from). */
     opacity: 0;
-    scale: 0.96;
+    scale: 0.98;
     translate: 0 var(--vd-space-2);
     transition:
       opacity var(--vd-duration-base) var(--vd-ease-out),
-      scale var(--vd-duration-slow) var(--vd-ease-spring),
-      translate var(--vd-duration-slow) var(--vd-ease-spring),
+      scale var(--vd-duration-base) var(--vd-ease-in-out),
+      translate var(--vd-duration-base) var(--vd-ease-in-out),
       display var(--vd-duration-base) allow-discrete,
       overlay var(--vd-duration-base) allow-discrete;
   }
@@ -55,10 +55,22 @@
     translate: 0 0;
   }
 
+  /* Sheets and drawers define their own edge-aligned slide below. */
+  @media (width >= 40rem) {
+    .vd-dialog[open]:not([data-placement]) {
+      transition:
+        opacity var(--vd-duration-base) var(--vd-ease-out),
+        scale var(--vd-duration-slow) var(--vd-ease-spring),
+        translate var(--vd-duration-slow) var(--vd-ease-spring),
+        display var(--vd-duration-slow) allow-discrete,
+        overlay var(--vd-duration-slow) allow-discrete;
+    }
+  }
+
   @starting-style {
     .vd-dialog[open] {
       opacity: 0;
-      scale: 0.96;
+      scale: 0.98;
       translate: 0 var(--vd-space-2);
     }
   }
@@ -112,13 +124,24 @@
   .vd-dialog__header > :not(.vd-dialog__title, .vd-dialog__description) {
     order: 1;
     flex: none;
-    /* Optical: icon buttons in the corner sit closer to the edge. */
-    margin-block-start: calc(var(--vd-space-1) * -1);
-    margin-inline-end: calc(var(--vd-space-2) * -1);
+  }
+
+  /* Center the close action on the first title line, even when the title wraps. */
+  .vd-dialog__header > .vd-button[data-icon-only] {
+    margin-block-start: calc(
+      (var(--vd-text-xl) * var(--vd-leading-snug) - var(--vd-button-height)) / 2
+    );
+    margin-inline-end: calc((var(--vd-space-4) - var(--vd-button-height)) / 2);
+  }
+
+  .vd-dialog__header > .vd-button[data-icon-only] .vd-icon {
+    --vd-icon-size: var(--vd-space-5);
   }
 
   .vd-dialog__title {
-    flex: 1 1 12rem;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     font-size: var(--vd-text-xl);
     font-weight: var(--vd-weight-bold);
@@ -130,6 +153,7 @@
   .vd-dialog__description {
     order: 2;
     flex: 1 0 100%;
+    overflow-wrap: anywhere;
     margin: 0;
     color: var(--vd-color-text-muted);
     font-size: var(--vd-text-sm);
@@ -317,6 +341,10 @@
     .vd-dialog[data-dragging] > .vd-dialog__header,
     .vd-dialog[data-dragging] > form > .vd-dialog__header {
       cursor: grabbing;
+    }
+
+    .vd-dialog__header > .vd-button[data-icon-only] {
+      --vd-button-height: var(--vd-control-height-md);
     }
 
     .vd-dialog__footer {

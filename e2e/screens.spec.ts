@@ -14,7 +14,7 @@ test.describe('demo screens', () => {
       'aria-label',
       'Пн: Запити, тис. 42',
     );
-    await card.getByRole('button', { name: 'Data table' }).click();
+    await card.getByRole('button', { name: 'Таблиця даних' }).click();
     const values = card.getByRole('region', { name: 'Запити до API' }).getByRole('table');
     await expect(values.getByRole('row')).toHaveCount(8);
     await expect(values.getByRole('row', { name: 'Пн 42', exact: true })).toBeVisible();
@@ -36,7 +36,7 @@ test.describe('demo screens', () => {
     await page.locator('[formcontrolname=password]').fill('correct-horse');
     await page.getByRole('button', { name: 'Увійти', exact: true }).click();
     await expect(page).toHaveURL(/screens\/dashboard/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Доброго ранку');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Огляд проєктів');
   });
 
   test('dashboard: row menu -> rollback confirmation -> toast', async ({ page }) => {
@@ -77,6 +77,23 @@ test.describe('demo screens', () => {
     await expect(page.getByText('Квота оновиться 1 листопада.')).toBeHidden();
     await expect(nav.getByRole('link', { name: 'Налаштування' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Акаунт: Олена Коваленко' })).toBeVisible();
+  });
+
+  test('settings: edits during save remain pending and cancel restores the saved draft', async ({
+    page,
+  }) => {
+    await openGallery(page, 'screens/settings');
+    const role = page.getByLabel('Посада');
+    const save = page.getByRole('button', { name: 'Зберегти зміни' });
+    await role.fill('Дизайнерка');
+    await save.click();
+    await role.fill('Редакторка');
+    await expect(page.getByText('Профіль збережено')).toBeVisible();
+    await expect(save).toBeEnabled();
+    await expect(role).toHaveValue('Редакторка');
+    await page.getByRole('button', { name: 'Скасувати' }).click();
+    await expect(role).toHaveValue('Дизайнерка');
+    await expect(save).toBeDisabled();
   });
 
   test('settings: save is enabled only with changes; saving shows a toast', async ({ page }) => {

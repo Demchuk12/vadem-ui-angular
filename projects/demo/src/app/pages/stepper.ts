@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,6 +38,7 @@ import { VD_STEPPER } from '@vadem/ui/stepper';
       <div class="demo-panel demo-stepper-stack">
         <nav
           vdStepper
+          [orientation]="exampleOrientation()"
           label="Створення робочого простору"
           [(value)]="stage"
           [disabled]="finished()"
@@ -345,4 +347,10 @@ export default class StepperPage {
   private focusHeading(): void {
     afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
   }
+
+  protected readonly exampleOrientation = signal<'horizontal' | 'vertical'>('horizontal');
+
+  readonly workshopProperties = [
+    workshopChoice('Напрямок кроків', this.exampleOrientation, ['horizontal', 'vertical']),
+  ];
 }

@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
@@ -181,4 +182,6 @@ export default class ColorPickerPage {
     this.color.markAsTouched();
     this.saved.set(this.color.enabled && this.color.valid);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.color)];
 }

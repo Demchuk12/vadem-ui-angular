@@ -38,7 +38,7 @@ Outlet: `<vd-toaster label="Сповіщення" closeLabel="Закрити" />
 
 | State | Reflected as |
 | ----- | ------------ |
-| entering | `@starting-style`: fade + slide up with the spring |
+| entering | `@starting-style`: fade + slide up with ease-out |
 | open | `data-state="open"` |
 | leaving | `data-state="leaving"`: fade + slide toward the inline end (down on phones), then removed |
 | paused | timers pause while the pointer or focus is inside the toaster (WCAG 2.2.1) |

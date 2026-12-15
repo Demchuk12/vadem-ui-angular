@@ -65,7 +65,7 @@
     );
     background-repeat: no-repeat;
     background-size: 40% 100%;
-    background-position: -100% 0;
+    background-position: -67% 0;
   }
 
   .vd-progress:indeterminate::-webkit-progress-bar {
@@ -78,7 +78,11 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .vd-progress:indeterminate {
-      animation: vd-progress-sweep var(--vd-duration-shimmer) var(--vd-ease-in-out) infinite;
+      animation: vd-progress-sweep var(--vd-duration-shimmer) linear infinite;
+    }
+
+    .vd-progress:indeterminate:dir(rtl) {
+      animation-direction: reverse;
     }
   }
 
@@ -90,13 +94,14 @@
     }
   }
 
+  /* The 40% segment travels across the remaining 60% positioning area. */
   @keyframes vd-progress-sweep {
     from {
-      background-position: -100% 0;
+      background-position: -67% 0;
     }
 
     to {
-      background-position: 200% 0;
+      background-position: 167% 0;
     }
   }
 

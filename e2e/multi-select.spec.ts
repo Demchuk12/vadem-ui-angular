@@ -112,12 +112,20 @@ for (const theme of ['dark', 'light'] as const) {
   test(`axe, focus and hover screenshots (${theme})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'multi-select', theme);
+    const pageResults = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .exclude('[aria-disabled="true"]')
+      .analyze();
+    expect(
+      pageResults.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+    ).toEqual([]);
     const input = page.getByRole('combobox', { name: 'Міста', exact: true });
     await input.focus();
     await input.press('ArrowDown');
     await page.getByRole('option', { name: 'Луцьк', exact: true }).hover();
     await expect(page.locator('[role=option][data-active]')).toHaveText('Луцьк');
     const results = await new AxeBuilder({ page })
+      .include('vd-multi-select')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .exclude('[aria-disabled="true"]')
       .analyze();
@@ -164,3 +172,44 @@ test('RTL and long labels fit at 320px, text zoom and forced colors remain usabl
     fullPage: true,
   });
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`mobile (< 40rem) opens as a bottom sheet while keeping search active (${theme})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGallery(page, 'multi-select', theme);
+    const input = page.getByRole('combobox', { name: 'Міста', exact: true });
+    await input.click();
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    const box = await list.boundingBox();
+    const layoutWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeLessThanOrEqual(1);
+    expect(Math.abs(box!.width - layoutWidth)).toBeLessThanOrEqual(2);
+    expect(Math.abs(box!.y + box!.height - 900)).toBeLessThanOrEqual(2);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .exclude('[aria-disabled="true"]')
+      .analyze();
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+    ).toEqual([]);
+
+    await page.screenshot({ path: `screenshots/multi-select-mobile-sheet-${theme}.png` });
+
+    await input.fill('луц');
+    await expect(list.getByRole('option')).toHaveCount(1);
+    await list.getByRole('option', { name: 'Луцьк' }).click();
+    await expect(input).toBeFocused();
+    await expect(list).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Видалити Луцьк' })).toBeVisible();
+
+    await page.mouse.click(20, 80);
+    await expect(list).toBeHidden();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+}

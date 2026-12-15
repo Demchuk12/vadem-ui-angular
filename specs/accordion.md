@@ -8,8 +8,10 @@ headings stay visible and several sections may be open (unless `exclusive`).
 ## Anatomy
 
 ```html
-<div class="vd-accordion">                                  <!-- [vdAccordion] -->
-  <details class="vd-accordion__item" name="vd-accordion-3" open>   <!-- details[vdAccordionItem] -->
+<div class="vd-accordion">
+  <!-- [vdAccordion] -->
+  <details class="vd-accordion__item" name="vd-accordion-3" open>
+    <!-- details[vdAccordionItem] -->
     <summary>Як змінити тарифний план?</summary>
     <div>...content...</div>
   </details>
@@ -18,9 +20,9 @@ headings stay visible and several sections may be open (unless `exclusive`).
 
 ## Props
 
-| Part                       | Inputs | Notes |
-| -------------------------- | ------ | ----- |
-| `[vdAccordion]`            | `exclusive` | Items share a `name`: the browser keeps at most one open. |
+| Part                       | Inputs                                           | Notes                                                               |
+| -------------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| `[vdAccordion]`            | `exclusive`                                      | Items share a `name`: the browser keeps at most one open.           |
 | `details[vdAccordionItem]` | `open` (attribute or `[(open)]`), `(openChange)` | Mirrors native toggles (summary, find-in-page, exclusive siblings). |
 
 An item works on its own (outside a group) and then draws its own box.
@@ -32,12 +34,12 @@ match (where supported).
 
 ## States
 
-| State         | Reflected as |
-| ------------- | ------------ |
-| open          | `[open]` - chevron rotated 180deg |
-| hover         | summary fill |
-| focus-visible | inset ring on the summary |
-| motion        | height animates via `::details-content` + `interpolate-size` where supported; instant elsewhere and under reduced motion |
+| State         | Reflected as                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| open          | `[open]` - chevron rotated 180deg                                                                                                   |
+| hover         | summary fill                                                                                                                        |
+| focus-visible | inset ring on the summary                                                                                                           |
+| motion        | height and opacity animate via `::details-content` + `interpolate-size` where supported; instant elsewhere and under reduced motion |
 
 ## ARIA contract
 

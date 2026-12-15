@@ -108,6 +108,8 @@ export class VdSelect extends VdListboxBase {
   }
 
   protected onClick(): void {
+    // Pointer activation must keep keyboard navigation on the trigger.
+    this.focus();
     if (this.wasOpen || this.open()) {
       this.wasOpen = false;
       this.closeList();

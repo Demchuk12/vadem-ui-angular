@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
@@ -251,4 +252,6 @@ export default class TimeInputPage {
     this.meeting.markAsTouched();
     this.submitted.set(this.meeting.enabled && this.meeting.valid);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.meeting)];
 }

@@ -1,15 +1,17 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdCheckbox } from '@vadem/ui/checkbox';
+import { VdCopyButton } from '@vadem/ui/copy-button';
 import { VdChoice, VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
-import { VdInput, VdInputGroup } from '@vadem/ui/input';
+import { VdInput } from '@vadem/ui/input';
 import { VD_POPOVER, VdPopoverPlacement } from '@vadem/ui/popover';
 import { VdToaster } from '@vadem/ui/toast';
 
 @Component({
   selector: 'demo-popover',
-  imports: [VD_POPOVER, VdButton, VdCheckbox, VdChoice, VdField, VdIcon, VdInput, VdInputGroup],
+  imports: [VD_POPOVER, VdButton, VdCheckbox, VdChoice, VdField, VdIcon, VdInput, VdCopyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -30,16 +32,24 @@ import { VdToaster } from '@vadem/ui/toast';
         <button vdButton [vdPopoverTrigger]="share">
           <vd-icon name="external-link" slot="start" />Поділитися
         </button>
-        <div vdPopover #share="vdPopover" aria-labelledby="share-title" class="demo-pop">
+        <div
+          vdPopover
+          #share="vdPopover"
+          [placement]="examplePlacement()"
+          aria-labelledby="share-title"
+          class="demo-pop"
+        >
           <h3 id="share-title" class="demo-pop__title">Поділитися проєктом</h3>
           <p class="demo-muted">Кожен із посиланням зможе переглядати, але не редагувати.</p>
-          <vd-input-group>
-            <input vdInput readonly value="https://vadem.dev/p/payments" aria-label="Посилання" />
-            <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- popovers focus [autofocus] on show, like dialogs -->
-            <button vdButton size="sm" variant="ghost" slot="end" autofocus (click)="copy(share)">
-              <vd-icon name="copy" slot="start" />Копіювати
-            </button>
-          </vd-input-group>
+          <code class="demo-pop__url" dir="ltr">{{ shareUrl }}</code>
+          <div class="demo-pop__actions">
+            <vd-copy-button
+              [value]="shareUrl"
+              size="sm"
+              label="Копіювати"
+              (copied)="onCopied(share)"
+            />
+          </div>
         </div>
 
         <button vdButton variant="ghost" [vdPopoverTrigger]="filters">
@@ -145,6 +155,10 @@ import { VdToaster } from '@vadem/ui/toast';
     .demo-pop__title {
       font-size: var(--vd-text-md);
     }
+    .demo-pop__url {
+      padding: var(--vd-space-2);
+      user-select: all;
+    }
     .demo-pop__actions {
       display: flex;
       justify-content: flex-end;
@@ -171,7 +185,9 @@ export default class PopoverPage {
     );
   }
 
-  protected copy(popover: { hide(): void }): void {
+  protected readonly shareUrl = 'https://vadem.dev/p/payments';
+
+  protected onCopied(popover: { hide(): void }): void {
     popover.hide();
     this.toaster.show({ title: 'Посилання скопійовано' });
   }
@@ -179,4 +195,10 @@ export default class PopoverPage {
   protected renamed(): void {
     this.toaster.success('Проєкт перейменовано');
   }
+
+  protected readonly examplePlacement = signal<'bottom' | 'top' | 'start' | 'end'>('bottom');
+
+  readonly workshopProperties = [
+    workshopChoice('Позиція вікна', this.examplePlacement, ['bottom', 'top', 'start', 'end']),
+  ];
 }

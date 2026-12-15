@@ -49,7 +49,7 @@ import { VdInput, VdInputGroup } from '@vadem/ui/input';
           </a>
           <header class="login__head">
             <h1>Вхід у Vadem Cloud</h1>
-            <p>Раді бачити знову. Увійдіть, щоб продовжити роботу з проєктами.</p>
+            <p>Увійдіть, щоб керувати проєктами й розгортаннями.</p>
           </header>
 
           <button vdButton size="lg" class="login__wide" type="button" (click)="sso()">
@@ -135,22 +135,6 @@ import { VdInput, VdInputGroup } from '@vadem/ui/input';
           </p>
         </div>
       </main>
-
-      <aside class="login__aside" aria-hidden="true">
-        <div class="login__glow"></div>
-        <div class="login__quote">
-          <p class="vd-eyebrow">Vadem Cloud · 2026</p>
-          <p class="login__quote-text">
-            Розгортання за 40 секунд, відкат за одну. Команда перестала боятися пʼятниць.
-          </p>
-          <p class="login__quote-author">Ірина Бондар, техлідка «Аналітики»</p>
-        </div>
-        <ul class="login__stats">
-          <li><span class="vd-tabular">99,99%</span>доступність</li>
-          <li><span class="vd-tabular">40 с</span>медіанне розгортання</li>
-          <li><span class="vd-tabular">12</span>регіонів</li>
-        </ul>
-      </aside>
     </div>
   `,
   styleUrl: './login.css',

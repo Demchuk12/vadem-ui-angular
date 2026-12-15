@@ -4,6 +4,8 @@
     --vd-field-gap: var(--vd-space-1-5);
 
     display: grid;
+    /* A taller sibling must not stretch the label or control tracks. */
+    align-content: start;
     /* One column that never grows past the container: a nowrap control (select value) or a
        long label must not widen the field through its min-content size. */
     grid-template-columns: minmax(0, 1fr);
@@ -18,6 +20,7 @@
     color: var(--vd-color-text);
     font-size: var(--vd-text-sm);
     font-weight: var(--vd-weight-semibold);
+    overflow-wrap: anywhere;
     line-height: var(--vd-leading-snug);
   }
 
@@ -28,7 +31,8 @@
   .vd-field__hint,
   .vd-field__error {
     font-size: var(--vd-text-sm);
-    line-height: var(--vd-leading-snug);
+    line-height: var(--vd-leading-normal);
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
 
@@ -46,7 +50,7 @@
   .vd-field__error .vd-icon {
     --vd-icon-size: 1.1em;
 
-    margin-block-start: 0.1em;
+    margin-block-start: calc((1lh - var(--vd-icon-size)) / 2);
   }
 
   .vd-field[data-disabled] .vd-field__label {
@@ -76,11 +80,19 @@
     align-items: flex-start;
     gap: var(--vd-choice-gap);
     max-inline-size: 100%;
+    min-block-size: var(--vd-space-6);
     color: var(--vd-color-text);
     font-size: var(--vd-text-sm);
     line-height: var(--vd-leading-normal);
+    overflow-wrap: anywhere;
     cursor: pointer;
     user-select: none;
+  }
+
+  @media (pointer: coarse) {
+    .vd-choice {
+      padding-block: var(--vd-space-2);
+    }
   }
 
   /* Center the control on the first line of text. */
@@ -121,6 +133,7 @@
     color: var(--vd-color-text);
     font-size: var(--vd-text-sm);
     font-weight: var(--vd-weight-semibold);
+    overflow-wrap: anywhere;
     line-height: var(--vd-leading-snug);
   }
 

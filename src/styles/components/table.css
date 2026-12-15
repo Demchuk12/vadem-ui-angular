@@ -35,14 +35,13 @@
     vertical-align: middle;
   }
 
-  /* Header: mono eyebrow labels. */
+  /* Header: small sans labels in source casing (D140). */
   .vd-table thead th {
+    padding-block: min(var(--vd-table-cell-padding-block), var(--vd-space-2));
+    background-color: var(--vd-table-header-bg);
     color: var(--vd-table-header-fg);
-    font-family: var(--vd-font-mono);
     font-size: var(--vd-text-xs);
-    font-weight: var(--vd-weight-medium);
-    letter-spacing: var(--vd-tracking-caps);
-    text-transform: uppercase;
+    font-weight: var(--vd-weight-semibold);
     white-space: nowrap;
   }
 
@@ -80,12 +79,22 @@
     background-color: var(--vd-table-row-selected);
   }
 
+  /* Keep selection legible when the row tint is hard to distinguish. */
+  .vd-table tbody tr[data-selected] > :is(td, th):first-child {
+    box-shadow: inset var(--vd-space-0-5) 0 var(--vd-color-action-text);
+  }
+
+  .vd-table:dir(rtl) tbody tr[data-selected] > :is(td, th):first-child {
+    box-shadow: inset calc(-1 * var(--vd-space-0-5)) 0 var(--vd-color-action-text);
+  }
+
   /* ---------------------------------------------------------------- sort */
 
   .vd-table__sort {
     display: inline-flex;
     align-items: center;
     gap: var(--vd-space-1);
+    min-block-size: var(--vd-space-6);
     margin-inline: calc(var(--vd-space-1) * -1);
     padding: var(--vd-space-0-5) var(--vd-space-1);
     border: 0;
@@ -112,7 +121,7 @@
   .vd-table__sort-icon {
     --vd-icon-size: calc(var(--vd-space-3) + var(--vd-space-0-5));
 
-    opacity: 0;
+    opacity: 0.8;
     transition: opacity var(--vd-duration-fast) var(--vd-ease-out);
   }
 
@@ -122,19 +131,19 @@
     }
 
     .vd-table__sort:hover .vd-table__sort-icon {
-      opacity: 0.6;
+      opacity: 1;
     }
   }
 
   .vd-table__sort:focus-visible .vd-table__sort-icon {
-    opacity: 0.6;
+    opacity: 1;
   }
 
-  th[data-sorted] {
+  .vd-table thead th[data-sorted] {
     color: var(--vd-color-text);
   }
 
-  th[data-sorted] .vd-table__sort-icon {
+  .vd-table th[data-sorted] .vd-table__sort-icon {
     opacity: 1;
     color: var(--vd-color-text-accent);
   }
@@ -165,7 +174,6 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    background-color: var(--vd-table-header-bg);
   }
 
   /* A card holding only a table: edge-to-edge rows, header matches the card surface. */
@@ -175,7 +183,7 @@
   }
 
   .vd-card .vd-table {
-    --vd-table-header-bg: var(--vd-card-bg);
+    --vd-table-header-bg: color-mix(in oklch, var(--vd-color-text) 3%, var(--vd-card-bg));
   }
 
   .vd-card:has(> :is(.vd-table-scroll, .vd-table):only-child) .vd-table :is(th, td):first-child {

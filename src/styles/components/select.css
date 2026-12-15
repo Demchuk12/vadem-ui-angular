@@ -9,7 +9,7 @@
     --vd-select-height: var(--vd-control-height-md);
     --vd-select-padding-inline: var(--vd-space-3);
     --vd-select-font-size: var(--vd-text-md);
-    --vd-select-radius: var(--vd-radius-md);
+    --vd-select-radius: var(--vd-radius-control);
     --vd-select-bg: var(--vd-color-field);
     --vd-select-border: var(--vd-color-border-control);
     --vd-select-border-hover: var(--vd-color-border-control-hover);
@@ -24,19 +24,32 @@
     --vd-select-height: var(--vd-control-height-sm);
     --vd-select-padding-inline: var(--vd-space-2);
     --vd-select-font-size: var(--vd-text-sm);
-    --vd-select-radius: var(--vd-radius-sm);
+    --vd-select-radius: var(--vd-radius-xs);
   }
 
   :is(.vd-select, .vd-combobox, .vd-multi-select)[data-size='lg'] {
     --vd-select-height: var(--vd-control-height-lg);
     --vd-select-padding-inline: var(--vd-space-4);
-    --vd-select-radius: var(--vd-radius-lg);
+    --vd-select-radius: var(--vd-radius-surface);
   }
 
   :is(.vd-select, .vd-combobox, .vd-multi-select)[data-invalid] {
     --vd-select-border: var(--vd-color-danger);
     --vd-select-border-hover: var(--vd-color-danger);
     --vd-select-ring: var(--vd-color-danger);
+  }
+
+  .vd-select__trigger {
+    box-shadow: var(--vd-highlight-top);
+  }
+
+  .vd-combobox__field {
+    box-shadow: var(--vd-shadow-well);
+  }
+
+  .vd-select__trigger:disabled,
+  .vd-combobox__field:has(:disabled, :read-only) {
+    box-shadow: none;
   }
 
   .vd-select__trigger,
@@ -63,6 +76,22 @@
     cursor: pointer;
   }
 
+  :is(.vd-select, .vd-combobox)[data-size='sm'] :is(.vd-select__trigger, .vd-combobox__field) {
+    gap: var(--vd-space-1-5);
+  }
+
+  :is(.vd-select, .vd-combobox)[data-size='sm']
+    :is(.vd-select__trigger, .vd-combobox__field)
+    > .vd-icon {
+    --vd-icon-size: var(--vd-space-4);
+  }
+
+  :is(.vd-select, .vd-combobox):not([data-size='sm'], [data-size='lg'])
+    :is(.vd-select__trigger, .vd-combobox__field)
+    > .vd-icon {
+    --vd-icon-size: calc(var(--vd-space-4) + var(--vd-space-0-5));
+  }
+
   /* Leading content of the trigger, such as the selected option's icon. */
   .vd-select__trigger > [slot='start'] {
     flex: none;
@@ -73,14 +102,15 @@
   }
 
   @media (hover: hover) {
-    .vd-select:not([data-disabled]) .vd-select__trigger:hover,
-    .vd-combobox:not([data-disabled]) .vd-combobox__field:hover {
+    .vd-select:not([data-disabled], [data-open]) .vd-select__trigger:hover:not(:focus-visible),
+    .vd-combobox:not([data-disabled], [data-open]) .vd-combobox__field:hover:not(:focus-within) {
       border-color: var(--vd-select-border-hover);
     }
   }
 
   .vd-select__trigger:focus-visible,
   .vd-select[data-open] .vd-select__trigger,
+  .vd-combobox[data-open] .vd-combobox__field,
   .vd-combobox__field:has(.vd-combobox__input:focus-visible) {
     border-color: var(--vd-select-ring);
     outline: var(--vd-focus-ring-width) solid var(--vd-select-ring);
@@ -111,16 +141,23 @@
   }
 
   .vd-select__chevron {
-    color: var(--vd-color-text-subtle);
-    transition: rotate var(--vd-duration-base) var(--vd-ease-out);
+    color: var(--vd-color-text-muted);
+    transition:
+      color var(--vd-duration-fast) var(--vd-ease-out),
+      rotate var(--vd-duration-base) var(--vd-ease-out);
   }
 
   :is(.vd-select, .vd-combobox, .vd-multi-select)[data-open] .vd-select__chevron {
+    color: var(--vd-select-ring);
     rotate: 180deg;
   }
 
   .vd-combobox__icon {
-    color: var(--vd-color-text-subtle);
+    color: var(--vd-color-text-muted);
+  }
+
+  .vd-combobox__field:focus-within .vd-combobox__icon {
+    color: var(--vd-select-ring);
   }
 
   .vd-combobox__input {
@@ -143,7 +180,7 @@
 
   .vd-listbox {
     --vd-listbox-padding: var(--vd-space-1);
-    --vd-listbox-radius: var(--vd-radius-lg);
+    --vd-listbox-radius: var(--vd-radius-overlay);
     --vd-listbox-max-height: 20rem;
 
     /* Geometry on the base rule (D45). Anchored under the field, at least as wide as it. */
@@ -162,7 +199,7 @@
     border: var(--vd-border-width) solid var(--vd-color-border-strong);
     border-radius: var(--vd-listbox-radius);
     background-color: var(--vd-color-surface-overlay);
-    box-shadow: var(--vd-highlight-top), var(--vd-shadow-lg);
+    box-shadow: var(--vd-highlight-top), var(--vd-shadow-md);
     color: var(--vd-color-text);
     scrollbar-width: thin;
 
@@ -170,12 +207,13 @@
     translate: 0 calc(var(--vd-space-1) * -1);
     transition:
       opacity var(--vd-duration-fast) var(--vd-ease-out),
-      translate var(--vd-duration-base) var(--vd-ease-out),
+      translate var(--vd-duration-fast) var(--vd-ease-out),
       display var(--vd-duration-fast) allow-discrete,
       overlay var(--vd-duration-fast) allow-discrete;
   }
 
   .vd-listbox:popover-open {
+    transition-duration: var(--vd-duration-base);
     opacity: 1;
     translate: 0 0;
   }
@@ -212,6 +250,7 @@
     cursor: pointer;
     user-select: none;
     scroll-margin-block: var(--vd-listbox-padding);
+    transition: var(--vd-transition-colors);
   }
 
   .vd-option__label {
@@ -220,6 +259,7 @@
     gap: var(--vd-space-2);
     flex: 1;
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .vd-option__check {
@@ -233,12 +273,110 @@
     font-weight: var(--vd-weight-semibold);
   }
 
+  .vd-option[aria-selected='true']:not([aria-disabled='true']) {
+    background-color: var(--vd-color-action-subtle);
+  }
+
   .vd-option[aria-selected='true'] .vd-option__check {
     opacity: 1;
   }
 
   .vd-option[data-active] {
     background-color: var(--vd-color-fill-hover);
+    outline: var(--vd-border-width) solid var(--vd-color-border-control-hover);
+    outline-offset: calc(var(--vd-border-width) * -1);
+  }
+
+  @media (pointer: coarse) {
+    .vd-option {
+      min-block-size: var(--vd-control-height-md);
+    }
+  }
+
+  /* --------------------------------------------------- mobile bottom sheet */
+  /* Phones (< 40rem): Select and Multi-select listboxes dock to the bottom edge as a sheet,
+     matching dialog.css (D45/D149/D168). Plain ease-out keeps the bottom edge flush. */
+  @media (width < 40rem) {
+    :is(.vd-select, .vd-multi-select) > .vd-listbox {
+      position: fixed;
+      position-area: none;
+      position-try-fallbacks: none;
+      inset: auto 0 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-inline-size: none;
+      max-block-size: min(24rem, 55dvh);
+      margin: 0;
+      border-inline: 0;
+      border-block-end: 0;
+      border-start-start-radius: var(--vd-listbox-radius);
+      border-start-end-radius: var(--vd-listbox-radius);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      padding: var(--vd-space-2) var(--vd-space-2)
+        max(var(--vd-space-4), env(safe-area-inset-bottom));
+      box-shadow: var(--vd-highlight-top), var(--vd-shadow-lg);
+
+      opacity: 1;
+      translate: 0 100%;
+      transition:
+        translate var(--vd-duration-slow) var(--vd-ease-out),
+        display var(--vd-duration-slow) allow-discrete,
+        overlay var(--vd-duration-slow) allow-discrete;
+    }
+
+    :is(.vd-select, .vd-multi-select) > .vd-listbox:popover-open {
+      transition-duration: var(--vd-duration-slow);
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    @starting-style {
+      :is(.vd-select, .vd-multi-select) > .vd-listbox:popover-open {
+        opacity: 1;
+        translate: 0 100%;
+      }
+    }
+
+    /* Select has a button trigger (no live text filtering), so a subtle backdrop focuses
+       attention on the sheet while still allowing light dismiss. Multi-select leaves the
+       page undimmed so its search input and selected chips stay clearly legible. */
+    .vd-select > .vd-listbox::backdrop {
+      background-color: var(--vd-color-backdrop);
+      opacity: 0;
+      transition:
+        opacity var(--vd-duration-slow) var(--vd-ease-out),
+        display var(--vd-duration-slow) allow-discrete,
+        overlay var(--vd-duration-slow) allow-discrete;
+    }
+
+    .vd-select > .vd-listbox:popover-open::backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .vd-select > .vd-listbox:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+
+    :is(.vd-select, .vd-multi-select) > .vd-listbox .vd-option {
+      min-block-size: var(--vd-control-height-md);
+      padding-block: var(--vd-space-2);
+      padding-inline: var(--vd-space-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vd-listbox {
+      translate: none;
+    }
+
+    @starting-style {
+      .vd-listbox:popover-open {
+        translate: none;
+      }
+    }
   }
 
   .vd-option[aria-disabled='true'] {
@@ -251,6 +389,11 @@
   }
 
   @media (forced-colors: active) {
+    .vd-select__trigger:focus-visible,
+    .vd-combobox__field:focus-within {
+      outline-color: Highlight;
+    }
+
     .vd-option[data-active] {
       outline: var(--vd-border-width) solid Highlight;
     }

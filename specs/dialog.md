@@ -47,7 +47,7 @@ and close-button actions still work.
 
 | State    | Reflected as                                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| open     | `[open]` - fade + spring scale-in from 96%; backdrop fades in (blurred where supported)                                                                                                 |
+| open     | `[open]` - fade + eased scale-in from 98%; backdrop fades in (blurred where supported)                                                                                                 |
 | closing  | transitions back (Chromium animates the exit via `overlay`; elsewhere it closes instantly)                                                                                              |
 | dragging | `data-dragging` while swiping a sheet; `--vd-sheet-offset` / `--vd-sheet-progress` follow the pointer, transitions off, backdrop fades                                                  |
 | phone    | < 40rem: bottom sheet - full width, attached to the bottom edge, top corners rounded, slides up (ease-out, no spring), footer stacked with the primary action on top, safe-area padding |

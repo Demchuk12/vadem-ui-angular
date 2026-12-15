@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
@@ -239,4 +240,5 @@ export default class ChoicePage {
     this.terms.markAsTouched();
     this.result.set(this.terms.valid ? 'Акаунт створено' : 'Потрібна згода з умовами');
   }
+  readonly workshopProperties = [workshopFormDisabled(this.terms)];
 }

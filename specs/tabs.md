@@ -73,6 +73,10 @@ Status: stable · Pattern: [APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/t
 | `Home` / `End`             | First / last enabled tab                                                                |
 | `Enter` / `Space`          | Select the focused tab (manual activation)                                              |
 
+A shared indicator follows the selected tab, independent of keyboard focus
+where scoped CSS anchors are supported. Reduced motion, forced colors and browsers
+without scoped anchors use the individual selected state.
+
 ## ARIA contract
 
 - `tablist` needs a name (`aria-label` / `aria-labelledby`) - consumer.

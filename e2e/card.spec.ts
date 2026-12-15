@@ -31,13 +31,34 @@ test.describe('card', () => {
     await btn.click({ trial: true });
   });
 
-  test('pointer moves set glow coordinates on interactive cards', async ({ page }) => {
+  test('hover strengthens the card without moving it under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'card');
     const card = page.locator('.demo-cards .vd-card').nth(1);
     await card.scrollIntoViewIfNeeded();
-    const box = (await card.boundingBox())!;
-    await page.mouse.move(box.x + 40, box.y + 30);
-    await expect(card).toHaveCSS('--vd-x', /^4\dpx$/);
+    const before = await card.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { border: style.borderTopColor, shadow: style.boxShadow };
+    });
+    await card.hover({ position: { x: 40, y: 30 } });
+    await expect(card).not.toHaveCSS('border-top-color', before.border);
+    await expect(card).not.toHaveCSS('box-shadow', before.shadow);
+    await expect(card).toHaveCSS('translate', 'none');
+  });
+
+  test('a long status wraps within the available width in RTL', async ({ page }) => {
+    await openGallery(page, 'card', 'light', 'rtl');
+    const status = page.locator('.vd-badge[data-dot]').first();
+    const dimensions = await status.evaluate((el) => {
+      (el as HTMLElement).style.maxInlineSize = '110px';
+      el.textContent = 'Очікує підтвердження електронної адреси';
+      return {
+        overflow: el.scrollWidth - el.clientWidth,
+        lines: el.clientHeight / parseFloat(getComputedStyle(el).lineHeight),
+      };
+    });
+    expect(dimensions.overflow).toBeLessThanOrEqual(0);
+    expect(dimensions.lines).toBeGreaterThan(2);
   });
 
   test('loading card is busy and its skeletons are hidden from AT', async ({ page }) => {

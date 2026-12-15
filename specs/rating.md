@@ -84,6 +84,7 @@ Focus order follows DOM/reading order and does not depend on hover.
 --vd-rating-color maps to border-control; --vd-rating-selected to action-text;
 --vd-rating-hover to fill-hover. Icons shrink within constrained hit areas; labels reflow.
 Forced colors uses CanvasText outlines and Highlight fill with a visible focus outline.
+Star fill fades between preview values. Press feedback scales only the icon.
 Existing token durations remove transitions under reduced motion. No new scale or signature.
 
 ## Adapter notes

@@ -53,7 +53,7 @@ the accessible name. Route metadata belongs to the application, not a generic da
 | Default                     | Native link with full label                                                                      |
 | Hover / active              | Semantic fill/text change; no layout movement                                                    |
 | Focus-visible               | Existing 2px focus ring plus offset; list padding preserves room                                 |
-| Current                     | aria-current page/location/true; tinted fill, stronger text and inline-start indicator           |
+| Current                     | aria-current page/location/true; stronger text and the block marker in the inline-start gutter   |
 | aria-current false / absent | Default appearance                                                                               |
 | Narrow container            | Metadata moves below text below 14rem; below 12rem decorative icons yield the full row to labels |
 | Empty / loading / error     | Consumer composition outside the links; no automatic live region                                 |
@@ -81,7 +81,7 @@ separate focus target. Unrelated navigation landmarks need distinct names.
 `--vd-navigation-list-*`: gap → space-1; group-gap → space-6; padding → space-3;
 font-size → text-sm; label-size → text-xs; radius → radius-control; text → color-text-muted;
 hover-text/current-text → color-text; hover-bg → color-fill-hover; active-bg → color-fill-active;
-current-bg → color-action-subtle; current-indicator → color-text-accent; icon-size → space-5;
+current-bg → transparent; current-indicator (block marker) → color-action; icon-size → space-5;
 focus → color-focus. Existing border/focus widths, font weights, tracking-normal (labels opt out of heading
 tracking) and motion tokens are reused.
 Structural column fractions and 14rem/12rem breakpoints are layout, not a new token scale.

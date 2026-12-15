@@ -1,19 +1,10 @@
-import {
-  DestroyRef,
-  Directive,
-  ElementRef,
-  afterNextRender,
-  booleanAttribute,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
 
 export type VdCardVariant = 'default' | 'raised';
 
 /**
- * Surface container. Interactive cards (links, buttons, or `interactive`) get the
- * cursor-following glow. Spec: specs/card.md
+ * Surface container. Interactive cards (links, buttons, or `interactive`) get a hover
+ * border and lift. Spec: specs/card.md
  */
 @Directive({
   selector: '[vdCard]',
@@ -26,7 +17,7 @@ export type VdCardVariant = 'default' | 'raised';
 export class VdCard {
   readonly variant = input<VdCardVariant>('default');
   /**
-   * Hover/glow treatment for cards that act as one target. Automatic on `<a>`/`<button>`;
+   * Hover treatment for cards that act as one target. Automatic on `<a>`/`<button>`;
    * set it on a container whose primary link uses `vdCardLink`.
    */
   readonly interactive = input(false, { transform: booleanAttribute });
@@ -34,21 +25,6 @@ export class VdCard {
   private readonly el: HTMLElement = inject(ElementRef).nativeElement;
   private readonly nativeInteractive = this.el.tagName === 'A' || this.el.tagName === 'BUTTON';
   protected readonly isInteractive = computed(() => this.interactive() || this.nativeInteractive);
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    // Plain DOM listener: pointermove must not trigger change detection.
-    afterNextRender(() => {
-      const move = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse' || !this.isInteractive()) return;
-        const r = this.el.getBoundingClientRect();
-        this.el.style.setProperty('--vd-x', `${e.clientX - r.left}px`);
-        this.el.style.setProperty('--vd-y', `${e.clientY - r.top}px`);
-      };
-      this.el.addEventListener('pointermove', move, { passive: true });
-      destroyRef.onDestroy(() => this.el.removeEventListener('pointermove', move));
-    });
-  }
 }
 
 /** Card header: title, description, and optional actions at the end. */

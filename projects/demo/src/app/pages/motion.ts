@@ -1,3 +1,4 @@
+import { workshopAction } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 @Component({
@@ -94,5 +95,9 @@ export default class MotionPage {
     { label: 'out', token: '--vd-ease-out' },
     { label: 'in-out', token: '--vd-ease-in-out' },
     { label: 'spring', token: '--vd-ease-spring' },
+  ];
+
+  readonly workshopProperties = [
+    workshopAction('Відтворити рух', () => this.played.set(!this.played())),
   ];
 }

@@ -94,9 +94,9 @@
   /* Keys mirror the mark: a square for bars, a short stroke for lines. */
   .vd-chart__key {
     flex: none;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    border-radius: var(--vd-radius-xs);
+    inline-size: var(--vd-marker-size);
+    block-size: var(--vd-marker-size);
+    border-radius: var(--vd-marker-radius);
     background: var(--vd-chart-series);
   }
   .vd-chart__key[data-kind='line'] {
@@ -130,6 +130,9 @@
     stroke-width: 1;
     shape-rendering: crispEdges;
   }
+  .vd-chart__grid line:not([data-zero]) {
+    stroke-dasharray: 2 3;
+  }
   .vd-chart__grid line[data-zero] {
     stroke: var(--vd-chart-crosshair);
   }
@@ -147,10 +150,11 @@
 
   .vd-chart__bar {
     fill: var(--vd-chart-series);
+    transition: fill var(--vd-duration-fast) var(--vd-ease-out);
   }
-  /* Emphasis: the rest of the series recedes; hovering a muted bar restores it. */
+  /* Emphasis: non-highlighted categories recede to neutral slate; active hover/focus restores accent. */
   .vd-chart__bar[data-muted] {
-    fill: color-mix(in oklch, var(--vd-chart-series) 45%, transparent);
+    fill: color-mix(in oklch, var(--vd-color-text) 18%, transparent);
   }
   .vd-chart__line {
     fill: none;

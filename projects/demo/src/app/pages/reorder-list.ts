@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import {
@@ -165,4 +166,6 @@ export default class ReorderListPage {
     this.disabled.set(false);
     this.result.set('Початковий порядок відновлено.');
   }
+
+  readonly workshopProperties = [workshopToggle('Недоступне сортування', this.disabled)];
 }

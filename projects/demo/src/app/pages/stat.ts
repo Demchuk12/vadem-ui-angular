@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
@@ -132,4 +133,6 @@ import { VdStat } from '@vadem/ui/stat';
 })
 export default class StatPage {
   protected readonly loading = signal(false);
+
+  readonly workshopProperties = [workshopToggle('Завантаження показників', this.loading)];
 }

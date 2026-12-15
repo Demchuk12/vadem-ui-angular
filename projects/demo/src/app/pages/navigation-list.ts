@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { VdBadge } from '@vadem/ui/badge';
@@ -55,7 +56,7 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
                 }
               </ul>
             </section>
-            <section aria-labelledby="navigation-tools">
+            <section aria-labelledby="navigation-tools" [hidden]="!exampleTools()">
               <h3 vdNavigationLabel id="navigation-tools">Ресурси</h3>
               <ul role="list">
                 <li>
@@ -81,8 +82,10 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
         <div class="demo-panel demo-navigation-destination" aria-labelledby="destination-title">
           <h3 id="destination-title">{{ destination().title }}</h3>
           <p>{{ destination().description }}</p>
-          <p class="demo-token" data-testid="navigation-route">Розділ: {{ section() }}</p>
-          <p class="demo-navigation-note">
+          <p class="demo-token workshop-lab-details" data-testid="navigation-route">
+            Розділ: {{ section() }}
+          </p>
+          <p class="demo-navigation-note workshop-lab-details">
             Це демонстраційні розділи. Лічильники показують приклад даних робочого простору.
           </p>
         </div>
@@ -266,4 +269,8 @@ export default class NavigationListPage {
     { id: 'people', label: 'Учасники', icon: 'users', count: 12, countLabel: 'учасників' },
     { id: 'archive', label: 'Архів', icon: 'file', count: 0, countLabel: 'документів' },
   ];
+
+  protected readonly exampleTools = signal(true);
+
+  readonly workshopProperties = [workshopToggle('Показати службові посилання', this.exampleTools)];
 }

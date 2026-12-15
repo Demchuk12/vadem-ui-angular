@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
@@ -149,4 +150,5 @@ export default class RadioPage {
     this.plan.markAsTouched();
     this.result.set(this.plan.valid ? `Обрано: ${this.plan.value}` : 'Оберіть план');
   }
+  readonly workshopProperties = [workshopFormDisabled(this.plan)];
 }

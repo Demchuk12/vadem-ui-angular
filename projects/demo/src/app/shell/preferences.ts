@@ -4,11 +4,13 @@ export type DemoTheme = 'dark' | 'light' | 'auto';
 export type DemoDensity = 'compact' | 'default' | 'comfortable';
 export type DemoDir = 'ltr' | 'rtl';
 
+const DEFAULT_HUE = 151;
 const STORAGE_KEY = 'vadem-demo-prefs';
 
 interface Prefs {
   theme: DemoTheme;
   hue: number;
+  defaultHue: number;
   density: DemoDensity;
   dir: DemoDir;
 }
@@ -20,7 +22,7 @@ export class DemoPreferences {
   private readonly storage = this.doc.defaultView?.localStorage;
 
   readonly theme = signal<DemoTheme>('dark');
-  readonly hue = signal(285);
+  readonly hue = signal(DEFAULT_HUE);
   readonly density = signal<DemoDensity>('default');
   readonly dir = signal<DemoDir>('ltr');
 
@@ -39,7 +41,7 @@ export class DemoPreferences {
 
   reset(): void {
     this.theme.set('dark');
-    this.hue.set(285);
+    this.hue.set(DEFAULT_HUE);
     this.density.set('default');
     this.dir.set('ltr');
   }
@@ -50,7 +52,10 @@ export class DemoPreferences {
       if (!raw) return;
       const p = JSON.parse(raw) as Partial<Prefs>;
       if (p.theme) this.theme.set(p.theme);
-      if (typeof p.hue === 'number') this.hue.set(p.hue);
+      // Older versions saved the default even when the slider was untouched.
+      if (typeof p.hue === 'number' && p.hue !== (p.defaultHue ?? 285)) {
+        this.hue.set(p.hue);
+      }
       if (p.density) this.density.set(p.density);
       if (p.dir) this.dir.set(p.dir);
     } catch {
@@ -63,6 +68,7 @@ export class DemoPreferences {
       const p: Prefs = {
         theme: this.theme(),
         hue: this.hue(),
+        defaultHue: DEFAULT_HUE,
         density: this.density(),
         dir: this.dir(),
       };

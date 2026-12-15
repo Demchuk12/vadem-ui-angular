@@ -5,12 +5,13 @@
 @layer vd.tokens {
   :root {
     /* ---------------------------------------------------------------- hue knobs */
-    /* The whole library re-themes from this one value. */
-    --vd-hue-accent: 285;
-    --vd-chroma-accent: 0.2;
-    --vd-chroma-neutral: 0.012;
+    /* Brand accent and neutral tint can be set independently. */
+    --vd-hue-accent: 151;
+    --vd-chroma-accent: 0.113;
+    --vd-hue-neutral: 158;
+    --vd-chroma-neutral: 0.005;
 
-    --vd-hue-success: 150;
+    --vd-hue-success: 178;
     --vd-hue-warning: 75;
     --vd-hue-danger: 25;
     --vd-hue-info: 240;
@@ -151,8 +152,6 @@
    * (hue, density) on a subtree recomputes them there.
    */
   :where(:root, [data-theme], [data-density]) {
-    --vd-hue-neutral: var(--vd-hue-accent);
-
     /* neutral ramp: tinted with the neutral hue */
     --vd-neutral-0: oklch(0.993 calc(var(--vd-chroma-neutral) * 0.2) var(--vd-hue-neutral));
     --vd-neutral-50: oklch(0.975 calc(var(--vd-chroma-neutral) * 0.35) var(--vd-hue-neutral));

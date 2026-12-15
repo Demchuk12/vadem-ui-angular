@@ -31,11 +31,12 @@ for (const dir of ['ltr', 'rtl']) {
 test('desktop sidebar reveals the active route without moving the page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openGallery(page, 'calendar');
+  await openGallery(page, 'popover');
   const nav = page.getByRole('navigation', { name: 'Gallery' });
-  await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  const active = nav.getByRole('link', { name: 'Date picker', exact: true });
-  const navBox = await nav.boundingBox();
+  const links = nav.locator('.demo-nav__links');
+  await expect.poll(() => links.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  const active = nav.getByRole('link', { name: 'Popover', exact: true });
+  const navBox = await links.boundingBox();
   const linkBox = await active.boundingBox();
   expect(navBox).not.toBeNull();
   expect(linkBox).not.toBeNull();
@@ -45,9 +46,9 @@ test('desktop sidebar reveals the active route without moving the page', async (
 
   await active.focus();
   await page.keyboard.press('Shift+Tab');
-  await expect(nav.getByRole('link', { name: 'Popover', exact: true })).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'Alert dialog', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/popover$/);
+  await expect(page).toHaveURL(/\/alert-dialog$/);
 });
 
 for (const dir of ['ltr', 'rtl']) {
@@ -56,20 +57,30 @@ for (const dir of ['ltr', 'rtl']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'stepper', 'dark', dir);
     const nav = page.getByRole('navigation', { name: 'Gallery' });
-    const link = nav.getByRole('link', { name: 'Stepper', exact: true });
-    await expect(link).toBeInViewport();
+    const toggle = page.getByRole('button', { name: 'Catalog Stepper' });
+    await expect(toggle).toBeInViewport();
+    await expect(nav).toBeHidden();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(link).toBeInViewport();
+    await expect(nav.getByRole('link', { name: 'Stepper', exact: true })).toBeInViewport();
     await page.setViewportSize({ width: 320, height: 900 });
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-    await expect(link).toBeInViewport();
-    await link.focus();
-    await page.keyboard.press('Tab');
-    const next = nav.getByRole('link', { name: 'Command palette', exact: true });
-    await expect(next).toBeFocused();
-    await expect(next).toBeInViewport();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    const search = nav.getByRole('searchbox', { name: 'Find a page' });
+    await expect(search).toBeFocused();
+    await search.fill('does not exist');
+    await expect(nav.getByText('No pages match.', { exact: false })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(search).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(nav).toBeHidden();
+    await page.keyboard.press('Enter');
+    await search.fill('command palette');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/command$/);
+    await expect(nav).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Catalog Command palette' })).toBeVisible();
   });
 }
 

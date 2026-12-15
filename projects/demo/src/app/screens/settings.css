@@ -4,20 +4,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
-  gap: var(--vd-space-8);
-}
-
-.set-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--vd-space-2);
+  gap: var(--vd-space-6);
 }
 
 .set-head h1 {
-  font-size: var(--vd-text-3xl);
+  font-size: var(--vd-text-2xl);
+  font-weight: var(--vd-weight-extrabold);
 }
 
-.set-head p:not(.vd-eyebrow),
 .set-muted,
 .set-pane__head p {
   color: var(--vd-color-text-muted);
@@ -35,18 +29,28 @@
   font-weight: var(--vd-weight-semibold);
 }
 
-.set-tabs {
-  /* Room for the vertical tab list. */
+/* ---------------------------------------------------------------- pane */
+
+vd-tabs[data-orientation='vertical'] > [vdTabPanel] {
+  flex: 1 1 24rem;
 }
 
-/* ---------------------------------------------------------------- pane */
+@container (width < 30rem) {
+  vd-tabs {
+    --vd-tabs-tab-padding: var(--vd-space-2);
+  }
+
+  [vdTab] vd-icon {
+    display: none;
+  }
+}
 
 .set-pane {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   inline-size: 100%;
-  gap: var(--vd-space-8);
+  gap: var(--vd-space-6);
   max-inline-size: 46rem;
 }
 
@@ -56,35 +60,34 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--vd-space-3);
-  padding-block-end: var(--vd-space-6);
+  padding-block-end: var(--vd-space-4);
   border-block-end: var(--vd-border-width) solid var(--vd-color-border);
 }
 
 .set-pane__head h2 {
   font-size: var(--vd-text-xl);
+  line-height: var(--vd-leading-snug);
+  margin-block-end: var(--vd-space-1);
 }
 
+/* The profile preview is part of the page: no card, just the avatar and its text. */
 .set-avatar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--vd-space-4);
+  padding-block: var(--vd-space-1);
 }
 
 .set-avatar__text {
-  flex: 1 1 12rem;
-}
-
-.set-avatar__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--vd-space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .set-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--vd-space-6) var(--vd-space-5);
+  gap: var(--vd-space-5);
   align-items: start;
 }
 
@@ -111,17 +114,26 @@
 
 .set-group {
   display: grid;
-  gap: var(--vd-space-5);
+  gap: var(--vd-space-4);
   margin: 0;
   padding: 0;
   border: 0;
   min-inline-size: 0;
 }
 
+.set-group > :is(h3, legend) {
+  font-size: var(--vd-text-md);
+  font-weight: var(--vd-weight-bold);
+}
+
+.set-group + .set-group {
+  border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+  padding-block-start: var(--vd-space-5);
+}
+
 .set-group > legend {
   float: inline-start;
   inline-size: 100%;
-  margin-block-end: var(--vd-space-5);
   padding: 0;
 }
 

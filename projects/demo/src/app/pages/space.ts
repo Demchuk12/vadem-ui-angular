@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopToggle } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 @Component({
   selector: 'demo-space',
@@ -18,7 +19,11 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <div class="demo-panel demo-spaces" role="region" aria-label="Шкала відступів" tabindex="0">
         @for (s of spaces; track s.token) {
           <span class="demo-token">{{ s.token }}</span>
-          <span class="demo-token vd-tabular">{{ s.px }}px</span>
+          <span
+            class="demo-token vd-tabular"
+            [style.visibility]="showPixelValues() ? null : 'hidden'"
+            >{{ s.px }}px</span
+          >
           <span class="demo-space-bar" [style.inline-size]="'var(' + s.token + ')'"></span>
         }
       </div>
@@ -189,4 +194,9 @@ export default class SpacePage {
 
   protected readonly densities = ['compact', 'default', 'comfortable'];
   protected readonly heights = ['sm', 'md', 'lg'];
+  protected readonly showPixelValues = signal(true);
+
+  readonly workshopProperties = [
+    workshopToggle('Показати значення в пікселях', this.showPixelValues),
+  ];
 }

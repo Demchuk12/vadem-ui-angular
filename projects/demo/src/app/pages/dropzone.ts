@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { VD_ALERT } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
@@ -45,7 +46,7 @@ const REASONS: Record<VdRejectedFile['reason'], string> = {
           (filesSelected)="add($event)"
           (filesRejected)="reject($event)"
         >
-          <input type="file" multiple accept="image/*,.pdf,.csv" />
+          <input type="file" [multiple]="exampleMultiple()" accept="image/*,.pdf,.csv" />
           <vd-icon name="upload" />
           <span><strong>Перетягніть файли</strong> або натисніть, щоб обрати</span>
           <span>PNG, JPG, PDF або CSV до 2 МБ</span>
@@ -267,4 +268,8 @@ export default class DropzonePage {
     }, 200);
     this.timers.add(timer);
   }
+
+  protected readonly exampleMultiple = signal(true);
+
+  readonly workshopProperties = [workshopToggle('Кілька файлів', this.exampleMultiple)];
 }

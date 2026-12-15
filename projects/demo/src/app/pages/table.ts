@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { VdActiveFilters, type VdActiveFilter } from '@vadem/ui/active-filters';
 import { VdAvatar } from '@vadem/ui/avatar';
 import { VdBadge, VdBadgeVariant } from '@vadem/ui/badge';
@@ -21,6 +22,7 @@ import {
 import { VD_POPOVER } from '@vadem/ui/popover';
 import { VdSelect, VdOption } from '@vadem/ui/select';
 import { VdChoice } from '@vadem/ui/field';
+import { VdToaster } from '@vadem/ui/toast';
 
 interface Invoice {
   id: string;
@@ -117,9 +119,7 @@ const INVOICES: Invoice[] = [
       <p class="vd-eyebrow">Components / Table</p>
       <h1>Table</h1>
       <p>
-        A native table with mono headers, sortable columns (APG), row selection and an empty state.
-        Your code renders the rows; <code>vdSortRows</code> sorts them with
-        <code>Intl.Collator</code>, so «Є» and «І» land where Ukrainian readers expect.
+        Sort, filter and select rows in a native table. Selection stays across pages and filters.
       </p>
     </header>
 
@@ -130,16 +130,12 @@ const INVOICES: Invoice[] = [
       #data="vdDataTable"
       [rowIds]="pageIds()"
       [columns]="columns"
+      [(hiddenColumns)]="hiddenColumns"
       [columnOffset]="1"
       [(selected)]="selected"
     >
       <div class="demo-section__head">
-        <p class="vd-eyebrow">[(sort)] · vdSortHeader · vdRow [selected] · vdTableEmpty</p>
-        <h2 id="full">Data table</h2>
-        <p>
-          Combine a status with search. Selection survives filtering; changing a filter returns to
-          page one.
-        </p>
+        <h2 id="full">Рахунки</h2>
       </div>
 
       <div class="demo-table-controls">
@@ -171,33 +167,11 @@ const INVOICES: Invoice[] = [
           </vd-select>
           <button
             vdButton
+            class="demo-columns"
             size="sm"
-            variant="ghost"
-            [disabled]="!filtersActive()"
-            (click)="resetFilters()"
+            variant="secondary"
+            [vdPopoverTrigger]="chooser"
           >
-            Скинути фільтри
-          </button>
-        </div>
-        @if (activeFilters().length) {
-          <vd-active-filters
-            label="Застосовані фільтри рахунків"
-            clearText="Очистити всі"
-            [filters]="activeFilters()"
-            [removeLabel]="removeFilterLabel"
-            (filterRemove)="removeFilter($event, filterSearch)"
-            (clearAll)="resetFilters(); filterSearch.focus()"
-          />
-        }
-        <div class="demo-toolbar">
-          <span class="demo-token" role="status">Знайдено: {{ rows().length }} з {{ total }}</span>
-          <span class="demo-token" aria-live="polite"> Вибрано: {{ selected().size }} </span>
-          @if (selected().size) {
-            <button vdButton size="sm" variant="ghost" (click)="data.clearSelection()">
-              Скасувати вибір
-            </button>
-          }
-          <button vdButton size="sm" variant="secondary" [vdPopoverTrigger]="chooser">
             Колонки
           </button>
           <div
@@ -227,9 +201,69 @@ const INVOICES: Invoice[] = [
             </button>
           </div>
         </div>
+        @if (activeFilters().length) {
+          <vd-active-filters
+            label="Застосовані фільтри рахунків"
+            clearText="Очистити всі"
+            [filters]="activeFilters()"
+            [removeLabel]="removeFilterLabel"
+            (filterRemove)="removeFilter($event, filterSearch)"
+            (clearAll)="resetFilters(); filterSearch.focus()"
+          />
+        }
+        <div class="demo-toolbar demo-results">
+          <span role="status">Знайдено: {{ rows().length }} з {{ total() }}</span>
+          @if (!selected().size) {
+            <span class="demo-selection" aria-live="polite">Вибрано: 0</span>
+          }
+          <button
+            vdButton
+            size="sm"
+            variant="ghost"
+            [disabled]="!filtersActive()"
+            class="demo-reset"
+            (click)="resetFilters(); filterSearch.focus()"
+          >
+            Скинути фільтри
+          </button>
+        </div>
+        @if (selected().size) {
+          <div class="demo-bulk-bar" role="region" aria-label="Дії з вибраними рахунками">
+            <span class="demo-selection" aria-live="polite">Вибрано: {{ selected().size }}</span>
+            <div class="demo-bulk-bar__actions">
+              <button
+                vdButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                (click)="markSelectedPaid(data)"
+              >
+                Позначити оплаченим
+              </button>
+              <button
+                vdButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                (click)="archiveSelected(data)"
+              >
+                Архівувати
+              </button>
+              <button
+                vdButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                (click)="data.clearSelection(); filterSearch.focus()"
+              >
+                Скасувати вибір
+              </button>
+            </div>
+          </div>
+        }
       </div>
-      <div vdCard>
-        <div vdTableScroll aria-label="Рахунки">
+      <div vdCard class="demo-invoices">
+        <div vdTableScroll aria-label="Таблиця рахунків">
           <table vdTable [(sort)]="sort" [attr.aria-colcount]="data.columnCount()">
             <thead>
               <tr>
@@ -267,7 +301,7 @@ const INVOICES: Invoice[] = [
                     />
                   </td>
                   <td vdTableColumn="id" class="demo-mono">{{ inv.id }}</td>
-                  <th vdTableColumn="client" scope="row">{{ inv.client }}</th>
+                  <th vdTableColumn="client" scope="row" class="demo-nowrap">{{ inv.client }}</th>
                   <td vdTableColumn="owner">
                     <span class="demo-person">
                       <vd-avatar size="sm" [name]="inv.owner" decorative />{{ inv.owner }}
@@ -284,9 +318,9 @@ const INVOICES: Invoice[] = [
                   <td vdTableEmpty [attr.colspan]="data.visibleColumns().length + 1">
                     <div vdEmptyState icon="search" size="sm">
                       <p vdEmptyStateTitle>Нічого не знайдено</p>
-                      <p vdEmptyStateDescription>Немає рахунків за запитом «{{ query() }}».</p>
+                      <p vdEmptyStateDescription>Змініть запит або виберіть інший статус.</p>
                       <div slot="actions">
-                        <button vdButton size="sm" (click)="resetFilters()">
+                        <button vdButton size="sm" (click)="resetFilters(); filterSearch.focus()">
                           Показати всі рахунки
                         </button>
                       </div>
@@ -301,7 +335,7 @@ const INVOICES: Invoice[] = [
 
       @if (pageCount() > 1) {
         <div class="demo-footer">
-          <span class="demo-token">{{ rangeLabel() }}</span>
+          <span>{{ rangeLabel() }}</span>
           <vd-pagination
             size="sm"
             label="Сторінки рахунків"
@@ -432,7 +466,12 @@ const INVOICES: Invoice[] = [
       gap: var(--vd-space-3);
       margin-block: var(--vd-space-4);
     }
+    .demo-section[vdDataTable] {
+      gap: var(--vd-space-3);
+    }
     .demo-table-controls {
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr);
       display: grid;
       gap: var(--vd-space-3);
     }
@@ -442,6 +481,55 @@ const INVOICES: Invoice[] = [
       align-items: center;
       gap: var(--vd-space-3);
     }
+    .demo-columns,
+    .demo-reset {
+      margin-inline-start: auto;
+    }
+    .demo-results,
+    .demo-footer {
+      font-size: var(--vd-text-sm);
+      font-variant-numeric: tabular-nums;
+      color: var(--vd-color-text-muted);
+    }
+    .demo-results {
+      min-block-size: var(--vd-control-height-sm);
+    }
+    .demo-selection {
+      color: var(--vd-color-text);
+      font-weight: var(--vd-weight-semibold);
+    }
+    .demo-bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--vd-space-2) var(--vd-space-3);
+      padding: var(--vd-space-2) var(--vd-space-3);
+      border: var(--vd-border-width) solid var(--vd-color-border-strong);
+      border-radius: var(--vd-radius-control);
+      background: var(--vd-color-surface-raised);
+      box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+      font-size: var(--vd-text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+    .demo-bulk-bar__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--vd-space-1);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .demo-bulk-bar {
+        transition:
+          opacity var(--vd-duration-base) var(--vd-ease-out),
+          translate var(--vd-duration-base) var(--vd-ease-spring);
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 calc(var(--vd-space-1) * -1);
+        }
+      }
+    }
     .demo-status-filter {
       flex: 0 1 12rem;
       min-inline-size: 0;
@@ -449,6 +537,41 @@ const INVOICES: Invoice[] = [
     }
     .demo-search {
       flex: 0 1 18rem;
+      min-inline-size: 0;
+    }
+    .demo-invoices {
+      container-type: inline-size;
+    }
+    .demo-invoices [data-numeric] {
+      white-space: nowrap;
+    }
+    /* The header may scroll horizontally. Keep the recovery action in the viewport. */
+    .demo-invoices .vd-table__empty > .vd-empty-state {
+      position: sticky;
+      inset-inline: var(--vd-card-padding);
+      inline-size: calc(100cqi - 2 * var(--vd-card-padding));
+      --vd-empty-state-padding: 0;
+    }
+    @container (width < 40rem) {
+      /* Active filters already provide a clear-all action. */
+      .demo-reset {
+        display: none;
+      }
+      .demo-toolbar {
+        gap: var(--vd-space-2);
+      }
+      .demo-search {
+        flex-basis: 100%;
+      }
+      .demo-status-filter {
+        flex: 1 1 9rem;
+      }
+      .demo-invoices {
+        --vd-card-padding: var(--vd-space-3);
+      }
+      .demo-invoices .vd-table {
+        --vd-table-cell-padding-inline: var(--vd-space-3);
+      }
     }
     .demo-mono {
       font-family: var(--vd-font-mono);
@@ -477,11 +600,13 @@ const INVOICES: Invoice[] = [
   `,
 })
 export default class TablePage {
+  private readonly toaster = inject(VdToaster);
+  protected readonly invoices = signal<readonly Invoice[]>(INVOICES);
   protected readonly sort = signal<VdSort | null>({ key: 'due', direction: 'descending' });
   protected readonly query = signal('');
   protected readonly statusFilter = signal('all');
   protected readonly statuses = [DUE, PAID, LATE, DRAFT];
-  protected readonly total = INVOICES.length;
+  protected readonly total = computed(() => this.invoices().length);
   protected readonly filtersActive = computed(
     () => !!this.query() || this.statusFilter() !== 'all',
   );
@@ -507,7 +632,7 @@ export default class TablePage {
   protected readonly rows = computed(() => {
     const q = this.query().trim().toLocaleLowerCase('uk');
     const status = this.statusFilter();
-    const filtered = INVOICES.filter(
+    const filtered = this.invoices().filter(
       (invoice) =>
         (!q || `${invoice.id} ${invoice.client}`.toLocaleLowerCase('uk').includes(q)) &&
         (status === 'all' || invoice.status.variant === status),
@@ -528,6 +653,16 @@ export default class TablePage {
   protected readonly pageLabel = (n: number) => `Сторінка ${n}`;
 
   protected readonly pageIds = computed(() => this.pageRows().map((row) => row.id));
+  protected readonly hiddenColumns = signal<ReadonlySet<string>>(new Set());
+
+  private compactPrepared = false;
+
+  prepareWorkshopProduct(compact: boolean, product: boolean): void {
+    if (!product || !compact || this.compactPrepared) return;
+    this.compactPrepared = true;
+    if (!this.hiddenColumns().size) this.hiddenColumns.set(new Set(['id', 'owner', 'due']));
+  }
+
   protected readonly columns = [
     { key: 'id', label: 'Номер' },
     { key: 'client', label: 'Клієнт', required: true },
@@ -559,4 +694,47 @@ export default class TablePage {
     this.query.set(query);
     this.page.set(1);
   }
+
+  protected markSelectedPaid(data: VdDataTable): void {
+    const ids = this.selected();
+    if (!ids.size) return;
+    const count = ids.size;
+    this.invoices.update((list) =>
+      list.map((invoice) => (ids.has(invoice.id) ? { ...invoice, status: PAID } : invoice)),
+    );
+    data.clearSelection();
+    this.toaster.show({
+      variant: 'success',
+      title: `Оновлено рахунків: ${count}`,
+      description: 'Статус змінено на «Оплачено».',
+    });
+  }
+
+  protected archiveSelected(data: VdDataTable): void {
+    const ids = this.selected();
+    if (!ids.size) return;
+    const previous = this.invoices();
+    const count = ids.size;
+    this.invoices.set(previous.filter((invoice) => !ids.has(invoice.id)));
+    data.clearSelection();
+    if (this.page() > this.pageCount()) this.page.set(Math.max(1, this.pageCount()));
+    this.toaster.show({
+      title: `Архівовано рахунків: ${count}`,
+      action: {
+        label: 'Повернути',
+        onClick: () => {
+          this.invoices.set(previous);
+        },
+      },
+    });
+  }
+  readonly workshopProperties = [
+    workshopChoice('Статус рахунків', this.statusFilter, [
+      'all',
+      'Оплачено',
+      'Очікує',
+      'Прострочено',
+      'Чернетка',
+    ]),
+  ];
 }

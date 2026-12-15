@@ -51,23 +51,6 @@ describe('VdCard / VdBadge / VdSkeleton', () => {
     expect(q('.link').hasAttribute('data-interactive')).toBe(true);
   });
 
-  it('tracks the pointer into --vd-x/--vd-y on interactive cards only', async () => {
-    const { fixture, q } = setup();
-    await fixture.whenStable();
-    const card = q('.stretched');
-    card.dispatchEvent(
-      new PointerEvent('pointermove', { clientX: 30, clientY: 12, pointerType: 'mouse' }),
-    );
-    expect(card.style.getPropertyValue('--vd-x')).toBe('30px');
-    expect(card.style.getPropertyValue('--vd-y')).toBe('12px');
-
-    const plain = q('.plain');
-    plain.dispatchEvent(
-      new PointerEvent('pointermove', { clientX: 5, clientY: 5, pointerType: 'mouse' }),
-    );
-    expect(plain.style.getPropertyValue('--vd-x')).toBe('');
-  });
-
   it('renders badge variant/dot and hides skeletons from AT', () => {
     const { q } = setup();
     const badge = q('.vd-badge');

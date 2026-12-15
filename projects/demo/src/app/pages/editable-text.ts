@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdEditableText } from '@vadem/ui/editable-text';
@@ -100,4 +101,8 @@ export default class EditableTextPage {
     await new Promise<void>((resolve) => setTimeout(resolve, 650));
     if (fail) throw new Error('Simulated persistence failure');
   };
+
+  readonly workshopProperties = [
+    workshopToggle('Імітувати помилку наступного збереження', this.failNext),
+  ];
 }

@@ -90,7 +90,7 @@ needs them, rather than announcing an entire loaded history automatically.
 ## Component tokens
 
 List tokens: `--vd-timeline-gap` (space-4), `--vd-timeline-item-gap` (space-6),
-`--vd-timeline-marker-size` (space-8), `--vd-timeline-marker-radius` (radius-full),
+`--vd-timeline-marker-size` (space-8), `--vd-timeline-marker-radius` (radius-control; neutral dot uses `--vd-marker-size` / `--vd-marker-radius`),
 `--vd-timeline-connector` (border-control), `--vd-timeline-title-size` (text-sm),
 `--vd-timeline-description-size` (text-sm), `--vd-timeline-meta-size` (text-xs).
 Marker defaults: `--vd-timeline-marker-bg` (surface-raised),

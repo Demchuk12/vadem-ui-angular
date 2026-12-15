@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdAvatar } from '@vadem/ui/avatar';
 import { VdBadge } from '@vadem/ui/badge';
@@ -235,4 +236,6 @@ export default class KanbanPage {
   protected format(amount: number): string {
     return money.format(amount);
   }
+
+  readonly workshopProperties = [workshopToggle('Заблокувати переміщення', this.locked)];
 }

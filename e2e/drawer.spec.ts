@@ -46,3 +46,26 @@ test.describe('drawer (dialog placement)', () => {
     await expect(page.getByText('Розгортання запущено')).toBeVisible();
   });
 });
+
+test('a long sheet title keeps its close action beside the first line in RTL', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openGallery(page, 'dialog', 'light', 'rtl');
+  await page.getByRole('button', { name: 'Деталі розгортання' }).click();
+  const header = page.locator('dialog[open] .vd-dialog__header');
+  const geometry = await header.evaluate((el) => {
+    const title = el.querySelector('h2')!;
+    title.textContent = 'Розгортання платформи оплат для міжнародної команди';
+    const close = el.querySelector('button')!.getBoundingClientRect();
+    const firstLine =
+      title.getBoundingClientRect().top + parseFloat(getComputedStyle(title).lineHeight) / 2;
+    return {
+      offset: close.top + close.height / 2 - firstLine,
+      width: close.width,
+      overflow: el.scrollWidth - el.clientWidth,
+    };
+  });
+  expect(Math.abs(geometry.offset)).toBeLessThan(1);
+  expect(geometry.width).toBeGreaterThanOrEqual(40);
+  expect(geometry.overflow).toBe(0);
+});

@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -346,4 +347,6 @@ export default class AutocompletePage {
     const data = new FormData(event.target as HTMLFormElement);
     this.saved.set(`Збережена адреса: ${data.get('address') ?? 'поле недоступне'}`);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.address)];
 }

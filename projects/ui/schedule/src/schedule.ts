@@ -111,7 +111,9 @@ interface Preview {
         >
           <vd-icon name="chevron-right" />
         </button>
-        <p class="vd-schedule__title" [id]="baseId + '-title'" aria-live="polite">{{ title() }}</p>
+        <p class="vd-schedule__title" [id]="baseId + '-title'" aria-live="polite" tabindex="-1">
+          <bdi>{{ title() }}</bdi>
+        </p>
       </div>
       @if (views().length > 1) {
         <div class="vd-schedule__views" role="group" [attr.aria-label]="t().viewLabel">
@@ -150,6 +152,7 @@ interface Preview {
               @for (week of weeks(); track week[0]) {
                 <tr>
                   @for (day of week; track day) {
+                    @let cell = month().get(day);
                     <td
                       class="vd-schedule__cell"
                       [attr.data-date]="day"
@@ -163,17 +166,18 @@ interface Preview {
                         type="button"
                         class="vd-schedule__day"
                         [attr.tabindex]="day === focusDate() ? 0 : -1"
-                        [attr.aria-label]="dayLabel(day)"
+                        [attr.aria-label]="dayLabel(day, cell?.count ?? 0)"
                         [attr.aria-current]="day === today() ? 'date' : null"
                         (click)="openDay(day)"
                         (focus)="focusDate.set(day)"
                       >
-                        {{ dayNumber(day) }}
-                        @if (month().has(day)) {
-                          <span class="vd-schedule__dot" aria-hidden="true"></span>
+                        <span class="vd-schedule__day-number">{{ dayNumber(day) }}</span>
+                        @if (cell) {
+                          <bdi class="vd-schedule__day-count" aria-hidden="true">
+                            {{ eventCountFormat().format(cell.count) }}
+                          </bdi>
                         }
                       </button>
-                      @let cell = month().get(day);
                       @if (cell) {
                         <ul class="vd-schedule__chips" role="list">
                           @for (item of cell.visible; track item.event.id) {
@@ -231,9 +235,12 @@ interface Preview {
                 <p
                   class="vd-schedule__agenda-date"
                   [id]="baseId + '-agenda-' + g"
-                  [attr.data-today]="group.date === today() ? '' : null"
+                  [attr.aria-current]="group.date === today() ? 'date' : null"
                 >
-                  {{ longDate(group.date) }}
+                  <bdi>{{ longDate(group.date) }}</bdi>
+                  @if (group.date === today()) {
+                    <span class="vd-schedule__agenda-today">{{ t().todayText }}</span>
+                  }
                 </p>
                 <ul class="vd-schedule__agenda-list" role="list">
                   @for (item of group.items; track item.event.id) {
@@ -244,10 +251,14 @@ interface Preview {
                         [attr.data-color]="item.event.color ?? 'accent'"
                         (click)="activate(item.event)"
                       >
-                        <span class="vd-schedule__agenda-time">{{
-                          rangeText(item, group.date)
-                        }}</span>
-                        <span class="vd-schedule__name">{{ item.event.title }}</span>
+                        <span class="vd-schedule__name"
+                          ><bdi>{{ item.event.title }}</bdi></span
+                        >
+                        <bdi
+                          class="vd-schedule__agenda-time"
+                          [dir]="item.allDay ? 'auto' : 'ltr'"
+                          >{{ rangeText(item, group.date) }}</bdi
+                        >
                       </button>
                     </li>
                   }
@@ -263,61 +274,67 @@ interface Preview {
             class="vd-schedule__timegrid"
             [attr.data-view]="view()"
             [style.--vd-schedule-days]="days().length"
+            [attr.role]="weekOverflow() ? 'region' : null"
+            [attr.tabindex]="weekOverflow() ? 0 : null"
+            [attr.aria-labelledby]="weekOverflow() ? baseId + '-title' : null"
           >
-            <div class="vd-schedule__head">
-              <span class="vd-schedule__gutter"></span>
-              @for (day of days(); track day) {
-                <button
-                  type="button"
-                  class="vd-schedule__colhead"
-                  [attr.data-today]="day === today() ? '' : null"
-                  [attr.aria-label]="dayLabel(day)"
-                  [attr.aria-current]="day === today() ? 'date' : null"
-                  (click)="openDay(day)"
-                >
-                  <span class="vd-schedule__weekday">{{ weekdayShort(day) }}</span>
-                  <span class="vd-schedule__date">{{ dayNumber(day) }}</span>
-                </button>
-              }
-            </div>
-            <div class="vd-schedule__allday">
-              <span class="vd-schedule__gutter vd-schedule__allday-label">{{
-                t().allDayText
-              }}</span>
-              @for (day of days(); track day) {
-                <div
-                  class="vd-schedule__allday-cell"
-                  [attr.data-date]="day"
-                  [attr.data-drop-target]="
-                    preview()?.item?.allDay && preview()?.change?.start === day ? '' : null
-                  "
-                >
-                  @for (item of allDay(day); track item.event.id) {
-                    <button
-                      type="button"
-                      class="vd-schedule__event"
-                      data-all-day
-                      [attr.data-color]="item.event.color ?? 'accent'"
-                      [attr.data-dragging]="draggingId() === item.event.id ? '' : null"
-                      [attr.aria-label]="eventLabel(item)"
-                      (click)="activate(item.event)"
-                      (pointerdown)="dragStart($event, item, 'move')"
-                      (pointermove)="dragMove($event)"
-                      (pointerup)="dragEnd($event)"
-                      (pointercancel)="dragCancel($event)"
-                      (lostpointercapture)="dragCancel($event)"
-                    >
-                      <span class="vd-schedule__name">{{ item.event.title }}</span>
-                    </button>
-                  }
-                </div>
-              }
+            <div class="vd-schedule__days-head">
+              <div class="vd-schedule__head">
+                <span class="vd-schedule__gutter"></span>
+                @for (day of days(); track day) {
+                  <button
+                    type="button"
+                    class="vd-schedule__colhead"
+                    [attr.data-date]="day"
+                    [attr.data-today]="day === today() ? '' : null"
+                    [attr.aria-label]="dayLabel(day)"
+                    [attr.aria-current]="day === today() ? 'date' : null"
+                    (click)="openDay(day)"
+                  >
+                    <span class="vd-schedule__weekday">{{ weekdayShort(day) }}</span>
+                    <span class="vd-schedule__date">{{ dayNumber(day) }}</span>
+                  </button>
+                }
+              </div>
+              <div class="vd-schedule__allday">
+                <span class="vd-schedule__gutter vd-schedule__allday-label">{{
+                  t().allDayText
+                }}</span>
+                @for (day of days(); track day) {
+                  <div
+                    class="vd-schedule__allday-cell"
+                    [attr.data-date]="day"
+                    [attr.data-drop-target]="
+                      preview()?.item?.allDay && preview()?.change?.start === day ? '' : null
+                    "
+                  >
+                    @for (item of allDay(day); track item.event.id) {
+                      <button
+                        type="button"
+                        class="vd-schedule__event"
+                        data-all-day
+                        [attr.data-color]="item.event.color ?? 'accent'"
+                        [attr.data-dragging]="draggingId() === item.event.id ? '' : null"
+                        [attr.aria-label]="eventLabel(item)"
+                        (click)="activate(item.event)"
+                        (pointerdown)="dragStart($event, item, 'move')"
+                        (pointermove)="dragMove($event)"
+                        (pointerup)="dragEnd($event)"
+                        (pointercancel)="dragCancel($event)"
+                        (lostpointercapture)="dragCancel($event)"
+                      >
+                        <span class="vd-schedule__name">{{ item.event.title }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
             </div>
             <div
               class="vd-schedule__scroll"
-              role="region"
-              tabindex="0"
-              [attr.aria-labelledby]="baseId + '-title'"
+              [attr.role]="weekOverflow() ? null : 'region'"
+              [attr.tabindex]="weekOverflow() ? null : 0"
+              [attr.aria-labelledby]="weekOverflow() ? null : baseId + '-title'"
             >
               <div class="vd-schedule__grid" [style.--vd-schedule-hours]="hours().length">
                 <div class="vd-schedule__hours" aria-hidden="true">
@@ -353,7 +370,7 @@ interface Preview {
                         (lostpointercapture)="dragCancel($event)"
                       >
                         <span class="vd-schedule__name">{{ p.item.event.title }}</span>
-                        <span class="vd-schedule__time">{{ rangeText(p.item, day) }}</span>
+                        <bdi class="vd-schedule__time" dir="ltr">{{ rangeText(p.item, day) }}</bdi>
                         @if (editable() && !p.clippedEnd) {
                           <span
                             class="vd-schedule__resize"
@@ -497,16 +514,18 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
     const to = Math.max(from + 1, Math.min(24, this.dayEndHour()));
     return Array.from({ length: to - from }, (_, i) => from + i);
   });
-  /** Month cells: visible events and the overflow count per day. */
+  protected readonly eventCountFormat = computed(() => new Intl.NumberFormat(this.locale()));
+
+  /** Month cells: total count, visible events and overflow per day. */
   protected readonly month = computed(() => {
-    const map = new Map<VdIsoDate, { visible: VdScheduleItem<E>[]; more: number }>();
+    const map = new Map<VdIsoDate, { count: number; visible: VdScheduleItem<E>[]; more: number }>();
     if (this.view() !== 'month') return map;
     const max = Math.max(1, this.maxEventsPerDay());
     for (const day of this.days()) {
       const all = vdScheduleOnDay(this.items(), day);
       if (!all.length) continue;
       const visible = all.length > max ? all.slice(0, max - 1) : all;
-      map.set(day, { visible, more: all.length - visible.length });
+      map.set(day, { count: all.length, visible, more: all.length - visible.length });
     }
     return map;
   });
@@ -542,6 +561,7 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
     }
   });
 
+  protected readonly weekOverflow = signal(false);
   protected readonly focusDate = signal<VdIsoDate>(this.date());
   protected readonly draggingId = signal<string | null>(null);
   protected readonly preview = signal<Preview | null>(null);
@@ -549,10 +569,11 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private drag: Drag | null = null;
-  private moveFocus = false;
+  private focusAfterNavigation = false;
   private suppressClick = false;
   private serial = 0;
   private scrolledView: string | null = null;
+  private compactWeek = false;
 
   constructor() {
     // Keep the roving day inside the shown month.
@@ -569,27 +590,27 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
     });
     afterRenderEffect(() => {
       const focus = this.focusDate();
-      if (!this.moveFocus) return;
-      this.moveFocus = false;
-      this.host
-        .querySelector<HTMLElement>(`.vd-schedule__cell[data-date="${focus}"] .vd-schedule__day`)
-        ?.focus();
+      const view = this.view();
+      if (!this.focusAfterNavigation) return;
+      this.focusAfterNavigation = false;
+      const target =
+        view === 'month'
+          ? `.vd-schedule__cell[data-date="${focus}"] .vd-schedule__day`
+          : '.vd-schedule__title';
+      this.host.querySelector<HTMLElement>(target)?.focus();
     });
-    // Scroll the time grid to `scrollToHour` once per view/period.
     afterRenderEffect(() => {
-      const key = this.view() + this.days()[0];
-      if (this.view() !== 'week' && this.view() !== 'day') return;
-      if (this.scrolledView === key) return;
-      this.scrolledView = key;
-      const scroller = this.host.querySelector<HTMLElement>('.vd-schedule__scroll');
-      const grid = this.host.querySelector<HTMLElement>('.vd-schedule__grid');
-      if (!scroller || !grid) return;
-      const offset = Math.max(0, this.scrollToHour() - this.hours()[0]);
-      scroller.scrollTop = (grid.scrollHeight / this.hours().length) * offset;
+      this.alignTimeGrid();
     });
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => this.finish(false));
     afterNextRender(() => {
+      const Observer = this.host.ownerDocument.defaultView?.ResizeObserver;
+      if (Observer) {
+        const observer = new Observer(() => this.alignTimeGrid());
+        observer.observe(this.host);
+        destroyRef.onDestroy(() => observer.disconnect());
+      }
       const click = (event: Event) => {
         if (!this.suppressClick) return;
         this.suppressClick = false;
@@ -623,7 +644,55 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
   protected openDay(date: VdIsoDate): void {
     this.date.set(date);
     this.focusDate.set(date);
-    if (this.views().includes('day')) this.view.set('day');
+    if (this.view() !== 'day' && this.views().includes('day')) {
+      this.focusAfterNavigation = true;
+      this.view.set('day');
+    }
+  }
+
+  /** Set the scroll position once per period or when the scroll container changes. */
+  private alignTimeGrid(): void {
+    const view = this.view();
+    const grid = this.host.querySelector<HTMLElement>('.vd-schedule__grid');
+    const frame = this.host.querySelector<HTMLElement>('.vd-schedule__timegrid');
+    const compact = view === 'week' && !!frame && frame.scrollWidth > frame.clientWidth;
+    this.weekOverflow.set(compact);
+
+    const key = view + this.days()[0];
+    if (this.scrolledView === key && this.compactWeek === compact) return;
+    this.scrolledView = key;
+    this.compactWeek = compact;
+    if (!frame || !grid) return;
+
+    const scroller = compact ? frame : frame.querySelector<HTMLElement>('.vd-schedule__scroll');
+    if (!scroller) return;
+    const hours = this.hours();
+    const offset = Math.max(0, this.scrollToHour() - hours[0]);
+    const hourHeight = grid.scrollHeight / hours.length;
+    const hourLabel = grid.querySelector<HTMLElement>('.vd-schedule__hour');
+    const viewStyle = hourLabel
+      ? this.host.ownerDocument.defaultView?.getComputedStyle(hourLabel)
+      : null;
+    const lineHeight = viewStyle ? parseFloat(viewStyle.lineHeight) : NaN;
+    const clearance =
+      offset > 0 ? Math.min(hourHeight / 2, Math.ceil(Number.isFinite(lineHeight) ? lineHeight : 16)) : 0;
+    scroller.scrollTop = Math.max(0, hourHeight * offset - clearance);
+
+    if (compact) {
+      const day = Array.from(frame.querySelectorAll<HTMLElement>('.vd-schedule__colhead')).find(
+        (element) => element.dataset['date'] === this.date(),
+      );
+      const gutter =
+        frame.querySelector('.vd-schedule__gutter')?.getBoundingClientRect().width ?? 0;
+      if (day) {
+        const bounds = frame.getBoundingClientRect();
+        const column = day.getBoundingClientRect();
+        const rtl =
+          this.host.ownerDocument.defaultView?.getComputedStyle(frame).direction === 'rtl';
+        const center = (bounds.left + bounds.right + (rtl ? -gutter : gutter)) / 2;
+        frame.scrollLeft += (column.left + column.right) / 2 - center;
+      }
+    }
   }
 
   private monthKey(event: KeyboardEvent): void {
@@ -640,7 +709,7 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
     event.preventDefault();
     if (!this.days().includes(next)) this.date.set(next);
     this.focusDate.set(next);
-    this.moveFocus = true;
+    this.focusAfterNavigation = true;
   }
 
   // ---------------------------------------------------------------- activation
@@ -882,8 +951,7 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
     });
   }
 
-  protected dayLabel(day: VdIsoDate): string {
-    const count = vdScheduleOnDay(this.items(), day).length;
+  protected dayLabel(day: VdIsoDate, count = vdScheduleOnDay(this.items(), day).length): string {
     return `${this.longDate(day)}, ${this.t().eventsText(count)}`;
   }
 

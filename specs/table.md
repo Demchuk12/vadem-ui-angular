@@ -65,9 +65,9 @@ Enter/Space on a sort button sorts.
 | State                 | Reflected as                                                      |
 | --------------------- | ----------------------------------------------------------------- |
 | sorted column         | `aria-sort` + `data-sorted` on the `th`; arrow icon in accent     |
-| unsorted, hover/focus | faint up-down icon on the button                                  |
+| unsorted, hover/focus | visible up-down icon, stronger on hover or keyboard focus                                  |
 | row hover             | `--vd-table-row-hover`                                            |
-| selected row          | `data-selected` - accent-subtle background                        |
+| selected row          | `data-selected` - accent-subtle background and inline-start marker                        |
 | empty                 | `.vd-table__empty` - centered muted text                          |
 | sticky header         | `data-sticky-header` - header cells stick to the scroll container |
 
@@ -84,7 +84,7 @@ Enter/Space on a sort button sorts.
 ## Component tokens
 
 `--vd-table-font-size`, `--vd-table-cell-padding-block`, `--vd-table-cell-padding-inline`,
-`--vd-table-border`, `--vd-table-header-fg`, `--vd-table-header-bg` (sticky header; card bg
+`--vd-table-border`, `--vd-table-header-fg`, `--vd-table-header-bg` (also used for sticky headers, subtly tinted
 inside cards), `--vd-table-row-hover`, `--vd-table-row-selected`.
 
 A card whose only child is the table (or its scroll container) drops its padding and the

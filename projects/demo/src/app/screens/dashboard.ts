@@ -6,12 +6,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { VdAlert, VdAlertTitle } from '@vadem/ui/alert';
 import { VdAvatar } from '@vadem/ui/avatar';
 import { VdBadge, VdBadgeVariant } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_DIALOG, VdDialog } from '@vadem/ui/dialog';
 import { VdIcon, VdIconName } from '@vadem/ui/icon';
+import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
 import { VD_MENU } from '@vadem/ui/menu';
 import { VdStat } from '@vadem/ui/stat';
 import { VdBarChart } from '@vadem/ui/chart';
@@ -167,7 +169,10 @@ const DATA: Record<Period, { kpis: Kpi[]; bars: number[]; labels: string[] }> = 
 
 @Component({
   selector: 'demo-dashboard',
+  providers: [vdLocaleProvider(vdLocaleUk)],
   imports: [
+    VdAlert,
+    VdAlertTitle,
     VdAvatar,
     VD_CARD,
     VD_DIALOG,
@@ -184,125 +189,55 @@ const DATA: Record<Period, { kpis: Kpi[]; bars: number[]; labels: string[] }> = 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="dash-head">
-      <div class="dash-head__text">
-        <p class="vd-eyebrow">Огляд · 2 жовтня 2026</p>
-        <h1>Доброго ранку, Олено</h1>
-        <p class="dash-muted">
-          Усе стабільно: 3 сервіси працюють, одне розгортання потребує уваги.
-        </p>
-      </div>
-      <div class="dash-head__actions">
-        <!-- A filter, not tabs (no panels): a segmented radio group. -->
-        <vd-segmented
-          class="dash-period"
-          aria-label="Період"
-          [value]="period()"
-          (valueChange)="setPeriod($any($event))"
-        >
-          <vd-segment value="week">Тиждень</vd-segment>
-          <vd-segment value="month">Місяць</vd-segment>
-          <vd-segment value="quarter">Квартал</vd-segment>
-        </vd-segmented>
-        <button vdButton [vdMenuTrigger]="exportMenu">
-          <vd-icon name="download" slot="start" />Експорт
-        </button>
-        <div vdMenu #exportMenu="vdMenu">
-          <button vdMenuItem (click)="exportAs('CSV')">CSV для таблиць</button>
-          <button vdMenuItem (click)="exportAs('JSON')">JSON для API</button>
-          <button vdMenuItem (click)="exportAs('PDF')">PDF-звіт</button>
+      <h1>Огляд проєктів</h1>
+      @if (failedDeploy(); as failed) {
+        <div vdAlert variant="danger" class="dash-incident">
+          <p vdAlertTitle>Збій розгортання</p>
+          <p>{{ failed.project }} · {{ failed.branch }}</p>
+          <button vdButton slot="end" size="sm" (click)="openDetails(failed)">
+            Деталі й логи <vd-icon name="arrow-right" />
+          </button>
         </div>
-      </div>
-    </header>
-
-    <section class="dash-kpis" aria-label="Ключові показники" [attr.aria-busy]="loading()">
-      @for (k of data().kpis; track k.label) {
-        <article vdCard class="dash-kpi">
-          <vd-stat
-            [label]="k.label"
-            [value]="k.value"
-            [delta]="k.delta"
-            [trend]="k.trend"
-            [sentiment]="k.good ? 'positive' : 'negative'"
-            [caption]="k.caption"
-            [loading]="loading()"
-          />
-        </article>
+      } @else {
+        <p role="status" class="dash-muted">Розгортань зі збоями немає</p>
       }
-    </section>
-
-    <div class="dash-grid">
-      <article vdCard class="dash-chart-card">
-        <vd-bar-chart
-          title="Запити до API"
-          [description]="'Тисячі запитів · ' + periodLabel() + ' · демо-дані'"
-          categoryLabel="Період"
-          [categories]="data().labels"
-          [series]="[{ name: 'Запити, тис.', values: data().bars }]"
-          [height]="300"
-          [loading]="loading()"
-          highlight="max"
-        />
-      </article>
-
-      <article vdCard id="activity" class="dash-activity">
-        <header vdCardHeader>
-          <h2 vdCardTitle>Активність</h2>
-          <p vdCardDescription>Останні події команди</p>
-        </header>
-        <ol class="dash-feed" role="list">
-          @for (a of activity; track a.text) {
-            <li>
-              <span class="dash-feed__icon" [attr.data-tone]="a.tone"
-                ><vd-icon [name]="a.icon"
-              /></span>
-              <p>
-                <strong>{{ a.who }}</strong> {{ a.text }}
-                <span class="dash-feed__time">{{ a.time }}</span>
-              </p>
-            </li>
-          }
-        </ol>
-      </article>
-    </div>
+    </header>
 
     <section class="dash-section" aria-labelledby="deploys">
       <div class="dash-section__head">
         <h2 id="deploys">Останні розгортання</h2>
-        <button vdButton variant="ghost" size="sm">
-          Усі розгортання<vd-icon name="arrow-right" slot="end" />
-        </button>
       </div>
-      <div vdCard>
+      <div vdCard class="dash-deployments">
         <div vdTableScroll aria-label="Таблиця розгортань">
           <table vdTable>
             <thead>
               <tr>
                 <th scope="col">Проєкт</th>
-                <th scope="col">Гілка і коміт</th>
+                <th scope="col" class="dash-deploy-extra">Гілка і коміт</th>
                 <th scope="col">Статус</th>
-                <th scope="col">Автор</th>
-                <th scope="col">Час</th>
+                <th scope="col" class="dash-deploy-extra">Автор</th>
+                <th scope="col" class="dash-deploy-extra">Час</th>
                 <th scope="col"><span class="vd-visually-hidden">Дії</span></th>
               </tr>
             </thead>
             <tbody>
               @for (d of deploys(); track d.id) {
-                <tr>
+                <tr [class.dash-failed]="d === failedDeploy()">
                   <th scope="row" class="dash-nowrap">{{ d.project }}</th>
-                  <td>
+                  <td class="dash-deploy-extra">
                     <span class="dash-branch"><vd-icon name="git-branch" />{{ d.branch }}</span>
                     <span class="dash-commit">{{ d.message }}</span>
                   </td>
                   <td>
                     <span vdBadge [variant]="d.status.variant" dot>{{ d.status.label }}</span>
                   </td>
-                  <td>
+                  <td class="dash-deploy-extra">
                     <span class="dash-author">
                       <vd-avatar size="sm" [name]="d.author" decorative />
                       {{ d.author }}
                     </span>
                   </td>
-                  <td class="dash-time">{{ d.time }}</td>
+                  <td class="dash-time dash-deploy-extra">{{ d.time }}</td>
                   <td class="dash-table__actions">
                     <button
                       vdButton
@@ -343,6 +278,81 @@ const DATA: Record<Period, { kpis: Kpi[]; bars: number[]; labels: string[] }> = 
       </div>
     </section>
 
+    <header class="dash-metrics-head">
+      <h2>Показники за період</h2>
+      <div class="dash-head__actions">
+        <!-- A filter, not tabs (no panels): a segmented radio group. -->
+        <vd-segmented
+          class="dash-period"
+          aria-label="Період"
+          [value]="period()"
+          (valueChange)="setPeriod($any($event))"
+        >
+          <vd-segment value="week">Тиждень</vd-segment>
+          <vd-segment value="month">Місяць</vd-segment>
+          <vd-segment value="quarter">Квартал</vd-segment>
+        </vd-segmented>
+        <button vdButton [vdMenuTrigger]="exportMenu">
+          <vd-icon name="download" slot="start" />Експорт
+        </button>
+        <div vdMenu #exportMenu="vdMenu">
+          <button vdMenuItem (click)="exportAs('CSV')">CSV для таблиць</button>
+          <button vdMenuItem (click)="exportAs('JSON')">JSON для API</button>
+          <button vdMenuItem (click)="exportAs('PDF')">PDF-звіт</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="dash-kpis" aria-label="Ключові показники" [attr.aria-busy]="loading()">
+      @for (k of data().kpis; track k.label) {
+        <article class="dash-kpi">
+          <vd-stat
+            size="sm"
+            [label]="k.label"
+            [value]="k.value"
+            [delta]="k.delta"
+            [trend]="k.trend"
+            [sentiment]="k.good ? 'positive' : 'negative'"
+            [caption]="k.caption"
+            [loading]="loading()"
+          />
+        </article>
+      }
+    </section>
+
+    <div class="dash-grid">
+      <article vdCard class="dash-chart-card">
+        <vd-bar-chart
+          title="Запити до API"
+          [description]="'Тисячі запитів · ' + periodLabel() + ' · демо-дані'"
+          categoryLabel="Період"
+          [categories]="data().labels"
+          [series]="[{ name: 'Запити, тис.', values: data().bars }]"
+          [height]="300"
+          [loading]="loading()"
+          highlight="max"
+        />
+      </article>
+
+      <article vdCard id="activity" class="dash-activity">
+        <header vdCardHeader>
+          <h2 vdCardTitle>Активність</h2>
+          <p vdCardDescription>Останні події команди</p>
+        </header>
+        <ol class="dash-feed" role="list">
+          @for (a of activity; track a.text) {
+            <li>
+              <span class="dash-feed__marker" [attr.data-tone]="a.tone" aria-hidden="true"></span>
+              <p>
+                <strong>{{ a.who }}</strong> {{ a.text }}
+                <span class="dash-feed__time">{{ a.time }}</span>
+              </p>
+            </li>
+          }
+        </ol>
+      </article>
+    </div>
+
     <section class="dash-section" id="projects" aria-labelledby="projects-title">
       <div class="dash-section__head">
         <h2 id="projects-title">Проєкти</h2>
@@ -354,12 +364,11 @@ const DATA: Record<Period, { kpis: Kpi[]; bars: number[]; labels: string[] }> = 
               <h3 vdCardTitle>
                 <a vdCardLink href="#projects">{{ p.name }}</a>
               </h3>
-              <span vdBadge [variant]="p.status.variant" dot>{{ p.status.label }}</span>
             </header>
             <p class="dash-muted">{{ p.description }}</p>
             <footer vdCardFooter class="dash-project-meta">
-              <span class="vd-eyebrow">{{ p.region }}</span>
-              <span class="vd-eyebrow">· {{ p.updated }}</span>
+              <span vdBadge [variant]="p.status.variant" dot>{{ p.status.label }}</span>
+              <span class="vd-eyebrow">{{ p.region }} · {{ p.updated }}</span>
             </footer>
           </li>
         }
@@ -388,10 +397,9 @@ const DATA: Record<Period, { kpis: Kpi[]; bars: number[]; labels: string[] }> = 
               <vd-avatar size="sm" [name]="d.author" decorative />{{ d.author }}
             </dd>
           </dl>
-          <pre><code>[12:04:31] build  ✓ compiled in 2.4s
-[12:04:33] test   ✓ 214 passed
-[12:04:41] deploy ✓ eu-central-1
-[12:04:42] health ✓ 200 OK</code></pre>
+          <p class="dash-muted">Журнал розгортання · демо-дані</p>
+          <pre><code>{{ d.id }} · {{ d.branch }}
+{{ d.status.label }} · {{ d.time }}</code></pre>
         </div>
         <footer vdDialogFooter>
           <button vdButton variant="ghost" vdDialogClose>Закрити</button>
@@ -484,6 +492,10 @@ export default class DashboardScreen {
       time: '5 год тому',
     },
   ]);
+
+  protected readonly failedDeploy = computed(() =>
+    this.deploys().find((deploy) => deploy.status === STATUS.failed),
+  );
 
   protected readonly projects = [
     {

@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdIcon } from '@vadem/ui/icon';
@@ -29,7 +30,7 @@ import { VdToaster } from '@vadem/ui/toast';
         </button>
         <div vdMenu #project="vdMenu">
           <div vdMenuLabel>Проєкт</div>
-          <button vdMenuItem (click)="done('Відкрито редактор')">
+          <button vdMenuItem [disabled]="exampleDisabled()" (click)="done('Відкрито редактор')">
             <vd-icon name="info" />Редагувати<kbd slot="end">E</kbd>
           </button>
           <button vdMenuItem (click)="done('Скопійовано')">
@@ -209,4 +210,8 @@ export default class MenuPage {
   protected done(message: string): void {
     this.toaster.show({ title: message });
   }
+
+  protected readonly exampleDisabled = signal(false);
+
+  readonly workshopProperties = [workshopToggle('Вимкнути редагування', this.exampleDisabled)];
 }

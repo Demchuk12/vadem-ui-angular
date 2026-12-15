@@ -8,19 +8,21 @@
 }
 
 .mem-head {
-  display: grid;
-  gap: var(--vd-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-4);
 }
 
 .mem-head h1 {
-  font-size: var(--vd-text-3xl);
-}
-
-.mem-head p:not(.vd-eyebrow) {
-  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-2xl);
+  font-weight: var(--vd-weight-extrabold);
 }
 
 .mem-toolbar {
+  flex: 1 1 36rem;
+  max-inline-size: 42rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -29,7 +31,19 @@
 
 .mem-search {
   flex: 1 1 14rem;
-  max-inline-size: 22rem;
+  min-inline-size: 0;
+}
+
+.mem-demo {
+  border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+  padding-block-start: var(--vd-space-3);
+}
+
+.mem-table {
+  --vd-card-bg: transparent;
+  --vd-card-radius: 0;
+  --vd-card-shadow: none;
+  border-inline: 0;
 }
 
 .mem-person {
@@ -63,4 +77,76 @@
 
 .mem-skeleton__row [vdSkeleton][shape='text'] {
   flex: 1;
+}
+
+.mem-list {
+  display: none;
+}
+
+@container (width < 44rem) {
+  .mem-table {
+    display: none;
+  }
+
+  .mem-list {
+    display: grid;
+    gap: var(--vd-space-3);
+  }
+
+  .mem-list > vd-select {
+    max-inline-size: 12rem;
+  }
+
+  .mem-list__card {
+    --vd-card-radius: var(--vd-radius-lg);
+    padding: 0;
+  }
+
+  .mem-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mem-list__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--vd-space-3);
+    padding: var(--vd-space-3);
+  }
+
+  .mem-list__row + .mem-list__row {
+    border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+  }
+
+  .mem-list__details {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--vd-space-1);
+    font-size: var(--vd-text-sm);
+  }
+
+  .mem-list__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+    gap: var(--vd-space-1) var(--vd-space-2);
+  }
+
+  .mem-list__identity > strong {
+    overflow-wrap: anywhere;
+  }
+
+  .mem-list__identity > .vd-badge {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mem-list__email {
+    color: var(--vd-color-text-muted);
+    overflow-wrap: anywhere;
+  }
 }

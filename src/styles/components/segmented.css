@@ -128,6 +128,39 @@
     }
   }
 
+  /* Anchor to the checked item so variable widths, row wrapping and RTL use native layout. */
+  @supports (anchor-scope: --vd-segment) and (inset-inline-start: anchor(start)) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .vd-segmented {
+        position: relative;
+        isolation: isolate;
+        anchor-scope: --vd-segment;
+      }
+
+      .vd-segment[data-checked] {
+        anchor-name: --vd-segment;
+        background-color: transparent;
+        box-shadow: none;
+      }
+
+      .vd-segmented:has(> .vd-segment[data-checked])::after {
+        content: '';
+        position: absolute;
+        position-anchor: --vd-segment;
+        inset-inline: anchor(start) anchor(end);
+        inset-block: anchor(start) anchor(end);
+        z-index: -1;
+        pointer-events: none;
+        border-radius: calc(var(--vd-segmented-radius) - var(--vd-segmented-padding));
+        background-color: var(--vd-segment-bg-checked);
+        box-shadow: var(--vd-highlight-top), var(--vd-shadow-sm);
+        transition:
+          inset-inline var(--vd-duration-base) var(--vd-ease-out),
+          inset-block var(--vd-duration-base) var(--vd-ease-out);
+      }
+    }
+  }
+
   @media (forced-colors: active) {
     .vd-segment[data-checked] {
       outline: var(--vd-border-width) solid Highlight;

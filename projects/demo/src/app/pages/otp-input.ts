@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
@@ -157,4 +158,6 @@ export default class OtpInputPage {
     this.code.markAsTouched();
     this.submitted.set(this.code.enabled && this.code.valid);
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.code)];
 }

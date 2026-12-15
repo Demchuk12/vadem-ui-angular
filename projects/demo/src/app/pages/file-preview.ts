@@ -1,3 +1,4 @@
+import { workshopAction } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdFilePreview } from '@vadem/ui/file-preview';
@@ -127,6 +128,10 @@ export default class FilePreviewPage {
     this.open.set(true);
     input.value = '';
   }
+  readonly workshopProperties = [
+    workshopAction('Відкрити зображення', () => this.show('image')),
+    workshopAction('Відкрити PDF', () => this.show('pdf')),
+  ];
 }
 
 /** Minimal valid local fixture; no PDF runtime dependency or external asset. */

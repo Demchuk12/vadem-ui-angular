@@ -61,9 +61,7 @@
     border-radius: var(--vd-radius-full);
     background: var(--vd-slider-thumb-bg);
     box-shadow: var(--vd-shadow-sm);
-    transition:
-      scale var(--vd-duration-fast) var(--vd-ease-out),
-      box-shadow var(--vd-duration-fast) var(--vd-ease-out);
+    transition: scale var(--vd-duration-base) var(--vd-ease-out);
   }
 
   .vd-slider:focus-visible::-webkit-slider-thumb {
@@ -74,6 +72,7 @@
 
   .vd-slider:not(:disabled):active::-webkit-slider-thumb {
     scale: 1.1;
+    transition-duration: var(--vd-duration-fast);
   }
 
   /* -------------------------------------------------------------- Firefox */
@@ -98,7 +97,7 @@
     border-radius: var(--vd-radius-full);
     background: var(--vd-slider-thumb-bg);
     box-shadow: var(--vd-shadow-sm);
-    transition: scale var(--vd-duration-fast) var(--vd-ease-out);
+    transition: scale var(--vd-duration-base) var(--vd-ease-out);
   }
 
   .vd-slider:focus-visible::-moz-range-thumb {
@@ -109,16 +108,15 @@
 
   .vd-slider:not(:disabled):active::-moz-range-thumb {
     scale: 1.1;
+    transition-duration: var(--vd-duration-fast);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .vd-slider:active::-webkit-slider-thumb {
+    .vd-slider:not(:disabled):active::-webkit-slider-thumb {
       scale: none;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .vd-slider:active::-moz-range-thumb {
+    .vd-slider:not(:disabled):active::-moz-range-thumb {
       scale: none;
     }
   }

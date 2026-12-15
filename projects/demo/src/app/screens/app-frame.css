@@ -153,8 +153,11 @@
   margin-inline-start: auto;
 }
 
-.frame__new {
-  margin-inline-start: var(--vd-space-2);
+.frame__sidebar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--vd-sidebar-gap);
 }
 
 .frame__bell {
@@ -213,8 +216,7 @@
 /* --------------------------------------------------------------- phones */
 
 @media (width < 40rem) {
-  .frame__search,
-  .frame__new {
+  .frame__search {
     display: none;
   }
 

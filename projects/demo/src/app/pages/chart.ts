@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdBarChart, VdDonutChart, VdLineChart, VdSparkline } from '@vadem/ui/chart';
 import { VdStat } from '@vadem/ui/stat';
@@ -28,6 +29,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
       <div class="demo-chart-grid">
         <article vdCard>
           <vd-bar-chart
+            [orientation]="exampleOrientation()"
             title="Запити до API"
             description="Тисячі запитів за день, останні 7 днів"
             categoryLabel="День"
@@ -107,7 +109,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         <p>
           Part-to-whole of one total, read through its list: every part with value and share,
           largest first. The ring shows proportions only; hover a slice or a row to pair them. Past
-          six parts the smallest merge into a neutral "Other".
+          six parts the smallest merge into a neutral “Інше” category.
         </p>
       </div>
       <div class="demo-chart-grid">
@@ -116,6 +118,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
             title="Витрати за грудень"
             description="За категоріями, ₴"
             totalLabel="Витрачено"
+            otherLabel="Інше"
             [categories]="spendingCategories"
             [values]="spending"
             [format]="uah"
@@ -126,6 +129,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
             title="Витрати за листопад"
             description="Широка картка: кільце й список поруч"
             totalLabel="Витрачено"
+            otherLabel="Інше"
             [categories]="spendingCategories"
             [values]="spending"
             [format]="uah"
@@ -261,4 +265,10 @@ export default class ChartPage {
   protected readonly uah = (v: number) =>
     `${new Intl.NumberFormat('uk', { maximumFractionDigits: 0 }).format(v)} ₴`;
   protected readonly bpm = (v: number) => `${new Intl.NumberFormat('uk').format(v)} уд/хв`;
+
+  protected readonly exampleOrientation = signal<'vertical' | 'horizontal'>('vertical');
+
+  readonly workshopProperties = [
+    workshopChoice('Орієнтація графіка', this.exampleOrientation, ['vertical', 'horizontal']),
+  ];
 }

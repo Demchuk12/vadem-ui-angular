@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_ALERT, VdAlertVariant } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
@@ -229,4 +230,6 @@ export default class AlertPage {
       text: 'Збірка впала на кроці «test». Відкрийте логи, щоб побачити причину.',
     },
   ];
+
+  readonly workshopProperties = [workshopToggle('Показати повідомлення', this.shown)];
 }

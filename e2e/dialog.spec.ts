@@ -74,7 +74,7 @@ test.describe('dialog', () => {
 
   test('opening and closing does not shift the page (no flash)', async ({ page }) => {
     await openGallery(page, 'dialog');
-    const header = page.locator('.demo-controls');
+    const header = page.locator('.demo-header');
     const before = (await header.boundingBox())!.x;
     await page.getByRole('button', { name: 'Маленький діалог' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();

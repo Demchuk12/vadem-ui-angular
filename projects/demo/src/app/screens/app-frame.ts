@@ -68,59 +68,61 @@ interface FrameNavItem {
       [(collapsed)]="collapsed"
     >
       <ng-template vdSidebar>
-        <ng-container [ngTemplateOutlet]="brand" />
-        <nav vdNavigationList label="Основна навігація">
-          <ul role="list">
-            @for (item of nav; track item.label) {
+        <aside class="frame__sidebar" aria-label="Робочий простір">
+          <ng-container [ngTemplateOutlet]="brand" />
+          <nav vdNavigationList label="Основна навігація">
+            <ul role="list">
+              @for (item of nav; track item.label) {
+                <li>
+                  <!-- In-page section links never claim the current page. -->
+                  <a
+                    vdNavigationLink
+                    [routerLink]="item.link"
+                    [fragment]="item.fragment"
+                    routerLinkActive
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    [ariaCurrentWhenActive]="item.fragment ? undefined : 'page'"
+                  >
+                    <vd-icon slot="start" [name]="item.icon" />
+                    <span>{{ item.label }}</span>
+                    @if (item.count) {
+                      <span vdBadge slot="end"
+                        >{{ item.count
+                        }}<span class="vd-visually-hidden"> {{ item.countLabel }}</span></span
+                      >
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+            <ul role="list" class="frame__secondary">
               <li>
-                <!-- In-page section links never claim the current page. -->
-                <a
-                  vdNavigationLink
-                  [routerLink]="item.link"
-                  [fragment]="item.fragment"
-                  routerLinkActive
-                  [routerLinkActiveOptions]="{ exact: true }"
-                  [ariaCurrentWhenActive]="item.fragment ? undefined : 'page'"
+                <a vdNavigationLink routerLink="/colors"
+                  ><vd-icon slot="start" name="arrow-left" /><span>Галерея компонентів</span></a
                 >
-                  <vd-icon slot="start" [name]="item.icon" />
-                  <span>{{ item.label }}</span>
-                  @if (item.count) {
-                    <span vdBadge slot="end"
-                      >{{ item.count
-                      }}<span class="vd-visually-hidden"> {{ item.countLabel }}</span></span
-                    >
-                  }
-                </a>
               </li>
-            }
-          </ul>
-          <ul role="list" class="frame__secondary">
-            <li>
-              <a vdNavigationLink routerLink="/colors"
-                ><vd-icon slot="start" name="arrow-left" /><span>Галерея компонентів</span></a
-              >
-            </li>
-          </ul>
-        </nav>
-        <div class="frame__usage" data-rail="hidden">
-          <div class="frame__usage-head">
-            <span class="vd-eyebrow">План Team</span>
-            <span class="vd-tabular frame__usage-value">72%</span>
+            </ul>
+          </nav>
+          <div class="frame__usage" data-rail="hidden">
+            <div class="frame__usage-head">
+              <span class="vd-eyebrow">План Team</span>
+              <span class="vd-tabular frame__usage-value">72%</span>
+            </div>
+            <meter
+              vdMeter
+              size="sm"
+              aria-label="Використано місячної квоти"
+              min="0"
+              max="100"
+              low="80"
+              high="90"
+              optimum="0"
+              value="72"
+            ></meter>
+            <p>Квота оновиться 1 листопада.</p>
           </div>
-          <meter
-            vdMeter
-            size="sm"
-            aria-label="Використано місячної квоти"
-            min="0"
-            max="100"
-            low="70"
-            high="90"
-            optimum="0"
-            value="72"
-          ></meter>
-          <p>Квота оновиться 1 листопада.</p>
-        </div>
-        <ng-container [ngTemplateOutlet]="account" />
+          <ng-container [ngTemplateOutlet]="account" />
+        </aside>
       </ng-template>
 
       <div class="frame__body">
@@ -163,9 +165,6 @@ interface FrameNavItem {
             >
               <vd-icon name="bell" />
               <span class="frame__dot" aria-hidden="true"></span>
-            </button>
-            <button vdButton variant="primary" size="sm" class="frame__new">
-              <vd-icon name="plus" slot="start" />Новий проєкт
             </button>
           </div>
         </header>

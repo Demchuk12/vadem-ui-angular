@@ -12,9 +12,9 @@ import { VdChartFrame } from './chart-frame';
 
 export type VdBarOrientation = 'vertical' | 'horizontal';
 
-/** Mark specs (dataviz): bars at most 24px thick, 4px rounded data end, 2px surface gap. */
+/** Mark specs (dataviz): bars at most 24px thick, 2px rounded data end, 2px surface gap. */
 const MAX_THICKNESS = 24;
-const RADIUS = 4;
+const RADIUS = 2;
 const GAP = 2;
 const PAD = 8;
 const AXIS_BAND = 22;
@@ -101,7 +101,11 @@ interface Mark {
                 class="vd-chart__bar"
                 [attr.d]="m.d"
                 [attr.data-series]="slot(m.series)"
-                [attr.data-muted]="highlighted() >= 0 && m.category !== highlighted() ? '' : null"
+                [attr.data-muted]="
+                  highlighted() >= 0 && m.category !== highlighted() && m.category !== active()
+                    ? ''
+                    : null
+                "
               />
             }
           </g>

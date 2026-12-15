@@ -1,3 +1,4 @@
+import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdChoice } from '@vadem/ui/field';
@@ -178,5 +179,9 @@ export default class TabsPage {
     'Жовтень',
     'Листопад',
     'Грудень',
+  ];
+
+  readonly workshopProperties = [
+    workshopChoice('Вкладка', this.project, ['overview', 'deploys', 'logs', 'settings']),
   ];
 }

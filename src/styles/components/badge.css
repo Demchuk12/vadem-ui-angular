@@ -1,4 +1,4 @@
-/* Badge - spec: specs/badge.md. Signature: mono eyebrow label. */
+/* Badge - spec: specs/badge.md. Sans label in source casing (D140). */
 @layer vd.components {
   .vd-badge {
     --vd-badge-bg: var(--vd-color-fill);
@@ -10,6 +10,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--vd-space-1-5);
+    /* Preserve intrinsic column width in auto-layout tables, but respect a bounded host. */
+    inline-size: max-content;
     max-inline-size: 100%;
     min-block-size: var(--vd-space-6);
     padding-block: var(--vd-space-0-5);
@@ -18,30 +20,19 @@
     border-radius: var(--vd-badge-radius);
     background-color: var(--vd-badge-bg);
     color: var(--vd-badge-fg);
-    font-family: var(--vd-font-mono);
     font-size: var(--vd-text-xs);
-    font-weight: var(--vd-weight-medium);
+    font-weight: var(--vd-weight-semibold);
     font-variant-numeric: tabular-nums;
-    letter-spacing: var(--vd-tracking-caps);
     line-height: var(--vd-leading-snug);
-    text-transform: uppercase;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     vertical-align: middle;
   }
 
   .vd-badge > .vd-icon {
-    --vd-icon-size: 1.15em;
+    --vd-icon-size: var(--vd-space-4);
 
     margin-inline-start: calc(var(--vd-space-0-5) * -1);
-  }
-
-  .vd-badge[data-dot]::before {
-    content: '';
-    flex: none;
-    inline-size: var(--vd-space-1-5);
-    block-size: var(--vd-space-1-5);
-    border-radius: var(--vd-radius-full);
-    background-color: var(--vd-badge-dot);
   }
 
   .vd-badge[data-variant='accent'] {
@@ -55,7 +46,7 @@
     --vd-badge-bg: var(--vd-color-success-subtle);
     --vd-badge-fg: var(--vd-color-success-text);
     --vd-badge-border: var(--vd-color-success-border);
-    --vd-badge-dot: var(--vd-color-success);
+    --vd-badge-dot: light-dark(var(--vd-color-success), var(--vd-color-success-text));
   }
 
   .vd-badge[data-variant='warning'] {
@@ -77,6 +68,31 @@
     --vd-badge-fg: var(--vd-color-info-text);
     --vd-badge-border: var(--vd-color-info-border);
     --vd-badge-dot: var(--vd-color-info);
+  }
+
+  /* Status: the block marker plus plain text, no box (D141). Placed after the variants so it
+     wins; the variant colors the marker, the label stays in the text color. */
+  .vd-badge[data-dot] {
+    --vd-badge-bg: transparent;
+    --vd-badge-border: transparent;
+
+    gap: var(--vd-space-1-5);
+    padding-inline: 0;
+    color: var(--vd-color-text);
+    font-size: var(--vd-text-sm);
+    font-weight: var(--vd-weight-medium);
+  }
+
+  .vd-badge[data-dot]::before {
+    content: '';
+    flex: none;
+    /* Keep the marker with the first line when the status wraps. */
+    align-self: flex-start;
+    margin-block-start: calc((1lh - var(--vd-marker-size)) / 2);
+    inline-size: var(--vd-marker-size);
+    block-size: var(--vd-marker-size);
+    border-radius: var(--vd-marker-radius);
+    background-color: var(--vd-badge-dot);
   }
 
   @media (forced-colors: active) {

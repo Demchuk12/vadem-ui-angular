@@ -111,7 +111,10 @@ Field: shared `--vd-select-*` tokens. Chips: `--vd-multi-select-gap`,
 `--vd-multi-select-chip-bg`, `--vd-multi-select-chip-fg`, `--vd-multi-select-chip-radius`,
 `--vd-multi-select-remove-size`, `--vd-multi-select-input-width`. Popup: shared `--vd-listbox-*`.
 Themes, density, reduced motion, forced colors, and logical layout use the existing system.
-CSS anchor positioning is reused; a centered bounded popup is the fallback when unsupported.
+CSS anchor positioning is reused on viewports `>= 40rem`; a centered bounded popup is the
+fallback when unsupported. Below `40rem`, the listbox docks to the bottom edge as a
+non-modal sheet (`max-block-size: min(24rem, 55dvh)`) with medium-height touch targets and
+an undimmed backdrop so the search input and selected chips remain legible while filtering.
 
 ## Adapter notes
 

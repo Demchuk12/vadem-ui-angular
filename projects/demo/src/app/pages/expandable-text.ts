@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdExpandableText } from '@vadem/ui/expandable-text';
@@ -132,4 +133,6 @@ export default class ExpandableTextPage {
     'Документ_довгострокового_розвитку_виробничої_дільниці_їєіґ_2026_'.repeat(8);
   protected readonly arabic =
     'تساعد مكتبة المكونات الفريق على بناء واجهات واضحة وسهلة الاستخدام. يمكن الوصول إلى الأزرار باستخدام لوحة المفاتيح وقراءة الوصف في الوضعين الفاتح والداكن. تبقى جميع الكلمات وعلامات الترقيم محفوظة عند عرض النص الكامل ثم طيّه.';
+
+  readonly workshopProperties = [workshopToggle('Розгорнути опис', this.expanded)];
 }

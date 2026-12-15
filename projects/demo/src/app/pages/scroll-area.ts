@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VdInput } from '@vadem/ui/input';
@@ -283,4 +284,6 @@ export default class ScrollAreaPage {
     status: index % 2 ? 'Очікує перегляду' : 'Перевірено',
     updated: '8 жовтня, 10:30',
   }));
+
+  readonly workshopProperties = [workshopToggle('Позначити історію переглянутою', this.reviewed)];
 }

@@ -1,3 +1,4 @@
+import { workshopToggle } from './workshop-properties';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -105,6 +106,7 @@ type Uploads = WritableSignal<readonly VdUploadFile[]>;
         </p>
         <ul
           vdUploadList
+          [disabled]="exampleDisabled()"
           label="Файли проєкту"
           [files]="files()"
           [labels]="uk"
@@ -263,4 +265,8 @@ export default class UploadListPage {
     }, 300);
     this.timers.set(id, timer);
   }
+
+  protected readonly exampleDisabled = signal(false);
+
+  readonly workshopProperties = [workshopToggle('Заблокувати вкладення', this.exampleDisabled)];
 }

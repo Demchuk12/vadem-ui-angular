@@ -128,14 +128,20 @@ test.describe('schedule', () => {
     await expect(agenda.locator('.vd-schedule__resize')).toHaveCount(0);
   });
 
-  test('narrow month shows day dots instead of chips', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
+  test('narrow month shows event counts and keeps dates accessible', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
     await openGallery(page, 'schedule');
     await view(page, 'Month');
     await expect(schedule(page).locator('.vd-schedule__chips').first()).toBeHidden();
-    await expect(
-      schedule(page).locator('[data-date="2026-10-21"] .vd-schedule__dot'),
-    ).toBeVisible();
+    const day = schedule(page).locator('[data-date="2026-10-21"] .vd-schedule__day');
+    await expect(day.locator('.vd-schedule__day-count')).toBeVisible();
+    await expect(day.locator('.vd-schedule__day-count')).toHaveText('7');
+    await expect(day).toHaveAccessibleName(/7 events$/);
+    const empty = schedule(page).locator('[data-date="2026-10-19"] .vd-schedule__day');
+    await expect(empty.locator('.vd-schedule__day-count')).toHaveCount(0);
+    await expect(empty).toHaveAccessibleName(/0 events$/);
+    const results = await new AxeBuilder({ page }).include('vd-schedule').analyze();
+    expect(results.violations).toEqual([]);
   });
 
   for (const name of ['Month', 'Week', 'Day', 'Agenda']) {
@@ -146,4 +152,90 @@ test.describe('schedule', () => {
       expect(results.violations).toEqual([]);
     });
   }
+
+  test('workshop product: edits, validates and deletes an event with keyboard and axe', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openGallery(page, 'workshop/schedule', 'dark', 'rtl');
+    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+
+    const calendar = page.locator('.workshop-example-product vd-schedule:visible');
+    const event = calendar.getByRole('button', { name: /Дзвінок: Нова Логістика/ });
+    await event.press('Enter');
+
+    const details = page.getByRole('dialog', { name: 'Дзвінок: Нова Логістика', exact: true });
+    await expect(details).toBeVisible();
+    const viewAxe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    expect(viewAxe.violations).toEqual([]);
+
+    await details.getByRole('button', { name: 'Редагувати', exact: true }).click();
+    const editDialog = page.getByRole('dialog', { name: 'Редагувати подію', exact: true });
+    await expect(editDialog).toBeVisible();
+    const titleInput = editDialog.getByRole('textbox', { name: 'Назва', exact: true });
+    await expect(titleInput).toBeFocused();
+    const editAxe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    expect(editAxe.violations).toEqual([]);
+
+    // Validation keeps the dialog open and preserves the draft.
+    await titleInput.fill('   ');
+    await editDialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+    await expect(editDialog).toContainText('Введіть назву події.');
+
+    await titleInput.fill('Дзвінок: Нова Логістика (оновлено)');
+    await editDialog.getByLabel('Час початку').fill('11:00');
+    await editDialog.getByLabel('Час кінця').fill('10:00');
+    await editDialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+    await expect(editDialog).toContainText('Кінець має бути пізніше за початок.');
+
+    await editDialog.getByLabel('Час кінця').fill('11:45');
+    await editDialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+    await expect(editDialog).toBeHidden();
+    await expect(last(page)).toHaveText('Збережено: Дзвінок: Нова Логістика (оновлено)');
+
+    const updated = calendar.getByRole('button', { name: /Дзвінок: Нова Логістика \(оновлено\)/ });
+    await expect(updated).toContainText('11:00 – 11:45');
+
+    // Reopen and delete: focus recovers to the schedule period title and Undo Toast restores it.
+    await updated.press('Enter');
+    await page.getByRole('button', { name: 'Редагувати', exact: true }).click();
+    await page.getByRole('button', { name: 'Видалити', exact: true }).click();
+    await expect(updated).toHaveCount(0);
+    await expect(last(page)).toHaveText('Видалено: Дзвінок: Нова Логістика (оновлено)');
+    await expect(calendar.locator('.vd-schedule__title')).toBeFocused();
+
+    const undoToast = page.getByRole('region', { name: 'Сповіщення' });
+    await undoToast.getByRole('button', { name: 'Повернути', exact: true }).click();
+    await expect(updated).toBeVisible();
+    await expect(last(page)).toHaveText('Повернуто: Дзвінок: Нова Логістика (оновлено)');
+  });
+
+  test('workshop product: clicking an empty time slot opens the create event form', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openGallery(page, 'workshop/schedule', 'light');
+    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+
+    const calendar = page.locator('.workshop-example-product vd-schedule:visible');
+    await calendar.getByRole('button', { name: 'День', exact: true }).click();
+    const column = calendar.locator('.vd-schedule__column[data-date="2026-10-21"]');
+    await column.scrollIntoViewIfNeeded();
+    const box = (await column.boundingBox())!;
+    const hour = box.height / 24;
+    await page.mouse.click(box.x + box.width / 2, box.y + hour * 15 + hour / 4);
+
+    const createDialog = page.getByRole('dialog', { name: 'Нова подія', exact: true });
+    await expect(createDialog).toBeVisible();
+    await expect(createDialog.getByLabel('Час початку')).toHaveValue('15:00');
+    await expect(createDialog.getByLabel('Час кінця')).toHaveValue('15:30');
+    const createAxe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    expect(createAxe.violations).toEqual([]);
+
+    await createDialog.getByRole('textbox', { name: 'Назва', exact: true }).fill('Синк команди');
+    await createDialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+    await expect(createDialog).toBeHidden();
+    await expect(last(page)).toHaveText('Створено: Синк команди');
+    await expect(calendar.getByRole('button', { name: /^Синк команди,/ })).toBeVisible();
+  });
 });

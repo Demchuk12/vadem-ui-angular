@@ -1,3 +1,4 @@
+import { workshopFormDisabled } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -192,4 +193,6 @@ export default class CharacterCountPage {
         : 'Опис готовий. Це локальна перевірка — дані нікуди не надіслано.',
     );
   }
+
+  readonly workshopProperties = [workshopFormDisabled(this.details)];
 }

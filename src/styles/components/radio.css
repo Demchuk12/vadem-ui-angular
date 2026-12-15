@@ -28,15 +28,15 @@
 
   .vd-radio::before {
     content: '';
-    inline-size: calc(var(--vd-radio-size) * 0.4);
-    block-size: calc(var(--vd-radio-size) * 0.4);
+    inline-size: calc(var(--vd-radio-size) * 4 / 9);
+    block-size: calc(var(--vd-radio-size) * 4 / 9);
     border-radius: var(--vd-radius-full);
     background-color: var(--vd-radio-dot);
     opacity: 0;
     scale: 0.3;
     transition:
       opacity var(--vd-duration-fast) var(--vd-ease-out),
-      scale var(--vd-duration-base) var(--vd-ease-spring);
+      scale var(--vd-duration-fast) var(--vd-ease-out);
   }
 
   .vd-radio:checked {
@@ -50,6 +50,7 @@
   .vd-radio:checked::before {
     opacity: 1;
     scale: 1;
+    transition-duration: var(--vd-duration-fast), var(--vd-duration-base);
   }
 
   @media (hover: hover) {

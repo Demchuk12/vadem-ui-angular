@@ -5,13 +5,14 @@
     --vd-input-height: var(--vd-control-height-md);
     --vd-input-padding-inline: var(--vd-space-3);
     --vd-input-font-size: var(--vd-text-md);
-    --vd-input-radius: var(--vd-radius-md);
+    --vd-input-radius: var(--vd-radius-control);
     --vd-input-bg: var(--vd-color-field);
     --vd-input-fg: var(--vd-color-text);
     --vd-input-border: var(--vd-color-border-control);
     --vd-input-border-hover: var(--vd-color-border-control-hover);
     --vd-input-ring: var(--vd-color-focus);
     --vd-input-placeholder: var(--vd-color-text-subtle);
+    --vd-input-shadow: var(--vd-shadow-well);
   }
 
   /* Sizes: on the input itself, or on a group via the input inside it. */
@@ -20,14 +21,14 @@
     --vd-input-height: var(--vd-control-height-sm);
     --vd-input-padding-inline: var(--vd-space-2);
     --vd-input-font-size: var(--vd-text-sm);
-    --vd-input-radius: var(--vd-radius-sm);
+    --vd-input-radius: var(--vd-radius-xs);
   }
 
   .vd-input[data-size='lg'],
   .vd-input-group:has(> .vd-input[data-size='lg']) {
     --vd-input-height: var(--vd-control-height-lg);
     --vd-input-padding-inline: var(--vd-space-4);
-    --vd-input-radius: var(--vd-radius-lg);
+    --vd-input-radius: var(--vd-radius-surface);
   }
 
   /* Invalid: one switch for every boundary/ring color. */
@@ -47,6 +48,7 @@
     border: var(--vd-border-width) solid var(--vd-input-border);
     border-radius: var(--vd-input-radius);
     background-color: var(--vd-input-bg);
+    box-shadow: var(--vd-input-shadow);
     color: var(--vd-input-fg);
     font-family: inherit;
     font-size: var(--vd-input-font-size);
@@ -84,10 +86,12 @@
   .vd-input-group:has(> .vd-input:read-only:not(:disabled)) {
     --vd-input-bg: var(--vd-color-field-readonly);
     --vd-input-border: var(--vd-color-border-strong);
+    --vd-input-shadow: none;
   }
 
   .vd-input:disabled,
   .vd-input-group:has(> .vd-input:disabled) {
+    --vd-input-shadow: none;
     opacity: var(--vd-opacity-disabled);
     cursor: not-allowed;
   }
@@ -118,6 +122,9 @@
   /* ---------------------------------------------------------------- group */
 
   .vd-input-group {
+    /* Preserve a 24px action in compact fields while allowing narrow width caps. */
+    --vd-input-action-size: max(var(--vd-space-6), var(--vd-input-height) - var(--vd-space-2));
+
     display: flex;
     align-items: center;
     gap: var(--vd-space-2);
@@ -133,25 +140,42 @@
     border: 0;
     border-radius: 0;
     background: transparent;
+    box-shadow: none;
     outline: none;
     opacity: 1;
   }
 
   .vd-input-group > .vd-icon {
-    color: var(--vd-color-text-subtle);
+    color: var(--vd-color-text-muted);
+    transition: var(--vd-transition-colors);
   }
 
   .vd-input-group:has(> .vd-input:focus-visible) > .vd-icon[slot='start'] {
-    color: var(--vd-color-text-muted);
+    color: var(--vd-input-ring);
   }
 
-  /* Buttons inside sit 4px from the edge with a concentric radius. */
+  .vd-input-group:has(> .vd-input[data-size='sm']) {
+    gap: var(--vd-space-1-5);
+  }
+
+  .vd-input-group:has(> .vd-input:not([data-size='sm'], [data-size='lg'])) > .vd-icon {
+    --vd-icon-size: calc(var(--vd-space-4) + var(--vd-space-0-5));
+  }
+
+  .vd-input-group:has(> .vd-input[data-size='sm']) > .vd-icon {
+    --vd-icon-size: var(--vd-space-4);
+  }
+
+  /* Match the inline inset to the space above and below the button, including the border. */
   .vd-input-group > .vd-button {
-    --vd-button-height: calc(var(--vd-input-height) - var(--vd-space-2));
+    --vd-button-height: var(--vd-input-action-size);
     --vd-button-radius: max(var(--vd-radius-xs), calc(var(--vd-input-radius) - var(--vd-space-1)));
 
     flex: none;
-    margin-inline: calc(var(--vd-space-1) - var(--vd-input-padding-inline));
+    margin-inline: calc(
+      (var(--vd-input-height) - var(--vd-button-height)) / 2 - var(--vd-border-width) -
+        var(--vd-input-padding-inline)
+    );
   }
 
   .vd-input-group > .vd-button[slot='start'] {

@@ -3,13 +3,14 @@
   .vd-popover {
     --vd-popover-width: 20rem;
     --vd-popover-padding: var(--vd-space-4);
-    --vd-popover-radius: var(--vd-radius-lg);
+    --vd-popover-radius: var(--vd-radius-overlay);
     --vd-popover-offset: var(--vd-space-2);
 
     /* Geometry on the base rule (D45). */
     position: fixed;
     inset: auto;
-    margin: var(--vd-popover-offset);
+    margin: 0;
+    margin-block-start: var(--vd-popover-offset);
     position-area: block-end span-inline-end;
     position-try-fallbacks:
       flip-block,
@@ -23,27 +24,32 @@
     border: var(--vd-border-width) solid var(--vd-color-border-strong);
     border-radius: var(--vd-popover-radius);
     background-color: var(--vd-color-surface-overlay);
-    box-shadow: var(--vd-highlight-top), var(--vd-shadow-lg);
+    box-shadow: var(--vd-highlight-top), var(--vd-shadow-md);
     color: var(--vd-color-text);
     font-size: var(--vd-text-sm);
+    overflow-wrap: anywhere;
 
     opacity: 0;
-    scale: 0.97;
+    scale: 0.98;
     transform-origin: top;
     transition:
       opacity var(--vd-duration-fast) var(--vd-ease-out),
-      scale var(--vd-duration-base) var(--vd-ease-spring),
+      scale var(--vd-duration-fast) var(--vd-ease-out),
       display var(--vd-duration-fast) allow-discrete,
       overlay var(--vd-duration-fast) allow-discrete;
   }
 
   .vd-popover[data-placement='top'] {
     position-area: block-start span-inline-end;
+    margin-block: 0 var(--vd-popover-offset);
     transform-origin: bottom;
   }
 
   .vd-popover[data-placement='start'] {
     position-area: inline-start span-block-end;
+    margin: 0;
+    margin-inline-end: var(--vd-popover-offset);
+    transform-origin: 100% center;
     position-try-fallbacks:
       flip-inline,
       flip-block,
@@ -52,13 +58,36 @@
 
   .vd-popover[data-placement='end'] {
     position-area: inline-end span-block-end;
+    margin: 0;
+    margin-inline-start: var(--vd-popover-offset);
+    transform-origin: 0% center;
     position-try-fallbacks:
       flip-inline,
       flip-block,
       flip-block flip-inline;
   }
 
+  .vd-popover[data-placement='start']:dir(rtl) {
+    transform-origin: 0% center;
+  }
+
+  .vd-popover[data-placement='end']:dir(rtl) {
+    transform-origin: 100% center;
+  }
+
+  /* At phone widths the trigger may leave too little room on either side. */
+  @media (width < 24rem) {
+    .vd-popover:is([data-placement='top'], [data-placement='bottom']) {
+      margin-inline: var(--vd-space-2);
+    }
+  }
+
   .vd-popover:popover-open {
+    transition:
+      opacity var(--vd-duration-base) var(--vd-ease-out),
+      scale var(--vd-duration-base) var(--vd-ease-spring),
+      display var(--vd-duration-base) allow-discrete,
+      overlay var(--vd-duration-base) allow-discrete;
     opacity: 1;
     scale: 1;
   }
@@ -66,17 +95,7 @@
   @starting-style {
     .vd-popover:popover-open {
       opacity: 0;
-      scale: 0.97;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .vd-popover {
-      scale: 1;
-      transition:
-        opacity var(--vd-duration-fast) linear,
-        display var(--vd-duration-fast) allow-discrete,
-        overlay var(--vd-duration-fast) allow-discrete;
+      scale: 0.98;
     }
   }
 

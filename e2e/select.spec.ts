@@ -13,6 +13,19 @@ async function typeKey(page: Page, key: string) {
 }
 
 test.describe('select', () => {
+  test('a narrow trigger keeps keyboard focus when reopened by pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 960 });
+    await openGallery(page, 'select');
+    const select = page.getByRole('combobox', { name: 'Місто' });
+    await select.click();
+    await page.getByRole('option', { name: 'Львів' }).click();
+    await expect(select).toHaveAttribute('aria-expanded', 'false');
+    await select.click();
+    await expect(select).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(page.locator('[role=option][data-active]')).toHaveText('Київ');
+  });
+
   test('keyboard: open, move, typeahead, choose; focus stays on the trigger', async ({ page }) => {
     await openGallery(page, 'select');
     const select = page.getByRole('combobox', { name: 'Місто' });
@@ -130,6 +143,45 @@ test.describe('select', () => {
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
+
+  for (const theme of ['dark', 'light'] as const) {
+    test(`mobile (< 40rem) opens as a bottom sheet with light dismiss and axe (${theme})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openGallery(page, 'select', theme);
+      const select = page.getByRole('combobox', { name: 'Місто' });
+      await select.click();
+      const list = page.getByRole('listbox');
+      await expect(list).toBeVisible();
+      const box = await list.boundingBox();
+      const layoutWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeLessThanOrEqual(1);
+      expect(Math.abs(box!.width - layoutWidth)).toBeLessThanOrEqual(2);
+      expect(Math.abs(box!.y + box!.height - 900)).toBeLessThanOrEqual(2);
+
+      const results = await new AxeBuilder({ page })
+        .include('vd-select')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+
+      await page.screenshot({ path: `screenshots/select-mobile-sheet-${theme}.png` });
+
+      await page.mouse.click(20, 80);
+      await expect(list).toBeHidden();
+      await expect(select).toHaveAttribute('aria-expanded', 'false');
+
+      await select.click();
+      await expect(list).toBeVisible();
+      await page.getByRole('option', { name: 'Одеса' }).click();
+      await expect(select).toContainText('Одеса');
+      await expect(list).toBeHidden();
+      await expect(select).toBeFocused();
+    });
+  }
 });
 
 test.describe('menu', () => {

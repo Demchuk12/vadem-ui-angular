@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { workshopChoice } from './workshop-properties';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdAvatar, VdAvatarGroup, VdAvatarSize } from '@vadem/ui/avatar';
 import { VD_CARD } from '@vadem/ui/card';
 
@@ -65,7 +66,7 @@ const photo = (a: string, b: string) =>
             <p vdCardDescription>5 учасників · eu-central-1</p>
           </header>
           <div vdAvatarGroup aria-label="Учасники проєкту">
-            <vd-avatar size="sm" name="Олена Коваленко" [src]="photoB" />
+            <vd-avatar [size]="exampleSize()" name="Олена Коваленко" [src]="photoB" />
             <vd-avatar size="sm" name="Андрій Шевчук" />
             <vd-avatar size="sm" name="Тарас Мельник" [src]="photoA" />
             <vd-avatar size="sm" name="Ще 2 учасники" initials="+2" />
@@ -155,5 +156,11 @@ export default class AvatarPage {
       role: 'Продакт-менеджерка, платформа оплат',
       src: undefined,
     },
+  ];
+
+  protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('sm');
+
+  readonly workshopProperties = [
+    workshopChoice('Розмір аватара', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

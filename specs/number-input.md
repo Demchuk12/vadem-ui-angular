@@ -78,7 +78,7 @@ RTL mirrors geometry through logical CSS, while decrease/increase meaning stays 
 ## Component tokens
 
 The group reuses existing `--vd-input-*` and `--vd-button-*` tokens and concentric group
-geometry. `--vd-number-input-button-size` defaults to Input height minus space-2 and is capped
+geometry. `--vd-number-input-button-size` defaults to the shared input action size and is capped
 at 20% of the group width to preserve the editable area. `--vd-number-input-gap` and
 `--vd-number-input-padding` reuse space-1. Icons fit the resulting buttons. Input
 native spinner appearance is suppressed visually; native number editing/keyboard remain.
