@@ -5,9 +5,13 @@
   --site-gutter: clamp(var(--vd-space-4), 4vw, var(--vd-space-10));
   --site-display: clamp(2.75rem, 1.2rem + 5.2vw, 5.75rem);
   --site-section-gap: clamp(var(--vd-space-16), 10vw, 9rem);
-  /* The specimen stage is the one place the accent is allowed to fill a surface. */
-  --site-stage: color-mix(in oklch, var(--vd-color-action) 16%, var(--vd-color-bg));
-  --site-stage-line: color-mix(in oklch, var(--vd-color-action) 40%, transparent);
+  /* Subtle top accent wash on the recessed specimen stage; follows the hue slider. */
+  --site-stage-glow: color-mix(in oklch, var(--vd-color-action) 12%, transparent);
+  --site-stage-border: color-mix(
+    in oklch,
+    var(--vd-color-action) 26%,
+    var(--vd-color-border-strong)
+  );
 
   display: block;
   /* Manrope's space is 0.2em; small text reads as run-together words without a nudge. */
@@ -139,21 +143,18 @@ main:focus {
   margin-block-start: var(--vd-space-2);
 }
 
-/* Specimen: real components on an accent stage that follows the hue slider. */
+/* Specimen: real components on a recessed slate stage with a quiet accent wash. */
 .site-specimen {
   display: grid;
   gap: var(--vd-space-6);
   margin: 0;
-  padding: var(--vd-space-8);
-  border: var(--vd-border-width) solid var(--site-stage-line);
-  border-radius: calc(var(--vd-radius-surface) + var(--vd-space-8));
+  padding: var(--vd-space-6);
+  border: var(--vd-border-width) solid var(--site-stage-border);
+  border-radius: calc(var(--vd-radius-surface) + var(--vd-space-5));
   background:
-    linear-gradient(var(--site-stage-line) var(--vd-border-width), transparent 0) 0 0 / 100%
-      var(--vd-space-8),
-    linear-gradient(90deg, var(--site-stage-line) var(--vd-border-width), transparent 0) 0 0 /
-      var(--vd-space-8) 100%,
-    var(--site-stage);
-  background-blend-mode: normal;
+    radial-gradient(ellipse 85% 58% at 50% 0%, var(--site-stage-glow), transparent 72%),
+    var(--vd-color-surface-sunken);
+  box-shadow: var(--vd-shadow-well);
 }
 
 .site-specimen__card {
@@ -163,9 +164,13 @@ main:focus {
 }
 .site-specimen__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vd-space-3);
+  gap: var(--vd-space-2) var(--vd-space-3);
+}
+.site-specimen__head > [vdBadge] {
+  flex: none;
 }
 .site-specimen__head h2 {
   margin: 0;
@@ -279,9 +284,10 @@ main:focus {
 .site-code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: var(--vd-border-width) solid var(--vd-color-border);
+  border: var(--vd-border-width) solid var(--vd-color-border-strong);
   border-radius: var(--vd-radius-surface);
   background: var(--vd-color-surface-sunken);
+  box-shadow: var(--vd-shadow-well);
   overflow: hidden;
 }
 .site-code__pane {
@@ -394,11 +400,18 @@ main:focus {
   text-underline-offset: 0.2em;
 }
 
-/* Roadmap: an actual sequence, so it is an ordered list. */
+.site-catalog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-3);
+}
+
+/* Roadmap: an actual sequence, marked with Vadem's 2/7 block bar (D164). */
 .site-roadmap {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--vd-space-6);
+  gap: var(--vd-space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -408,10 +421,20 @@ main:focus {
   align-content: start;
   gap: var(--vd-space-2);
   padding-block-start: var(--vd-space-5);
-  border-block-start: calc(var(--vd-border-width) * 2) solid var(--vd-color-border-strong);
+  border-block-start: var(--vd-border-width) solid var(--vd-color-border);
 }
-.site-roadmap__step[data-current] {
-  border-block-start-color: var(--vd-color-action);
+.site-roadmap__step::before {
+  content: '';
+  display: block;
+  justify-self: start;
+  inline-size: var(--vd-space-6);
+  block-size: var(--vd-space-2);
+  margin-block-end: var(--vd-space-2);
+  border-radius: var(--vd-radius-2xs);
+  background-color: var(--vd-color-border-strong);
+}
+.site-roadmap__step[data-current]::before {
+  background-color: var(--vd-color-action);
 }
 .site-roadmap__state {
   color: var(--vd-color-text-muted);
@@ -486,8 +509,13 @@ main:focus {
 }
 
 @media (forced-colors: active) {
-  .site-specimen,
-  .site-roadmap__step[data-current] {
+  .site-specimen {
     border-color: CanvasText;
+  }
+  .site-roadmap__step::before {
+    background-color: CanvasText;
+  }
+  .site-roadmap__step[data-current]::before {
+    background-color: Highlight;
   }
 }

@@ -66,7 +66,25 @@
       <article vdCard class="site-specimen__card">
         <header class="site-specimen__head">
           <h2>{{ t().specimen.title }}</h2>
-          <span vdBadge variant="success" dot>{{ t().specimen.status }}</span>
+          <span
+            vdBadge
+            [variant]="deployState() === 'deploying' ? 'info' : 'success'"
+            dot
+            role="status"
+            aria-live="polite"
+          >
+            @switch (deployState()) {
+              @case ('deploying') {
+                {{ t().specimen.deploying }}
+              }
+              @case ('deployed') {
+                {{ t().specimen.deployed }}
+              }
+              @default {
+                {{ t().specimen.status }}
+              }
+            }
+          </span>
         </header>
         <div class="site-specimen__field">
           <span id="specimen-region">{{ t().specimen.region }}</span>
@@ -86,8 +104,18 @@
           {{ t().specimen.previews }}
         </label>
         <footer class="site-specimen__actions">
-          <button vdButton variant="ghost">{{ t().specimen.cancel }}</button>
-          <button vdButton variant="primary">{{ t().specimen.deploy }}</button>
+          <button vdButton type="button" variant="ghost" (click)="resetSpecimen()">
+            {{ deployState() === 'deployed' ? t().specimen.reset : t().specimen.cancel }}
+          </button>
+          <button
+            vdButton
+            type="button"
+            variant="primary"
+            [loading]="deployState() === 'deploying'"
+            (click)="deploy()"
+          >
+            {{ t().specimen.deploy }}
+          </button>
         </footer>
       </article>
 
@@ -170,7 +198,10 @@
         </section>
       }
     </div>
-    <a vdButton variant="secondary" [href]="galleryUrl">{{ t().catalog.open }}</a>
+    <div class="site-catalog__actions">
+      <a vdButton variant="secondary" [href]="galleryUrl">{{ t().catalog.open }}</a>
+      <a vdButton variant="ghost" [href]="galleryLink('workshop')">{{ t().catalog.workshop }}</a>
+    </div>
   </section>
 
   <section id="roadmap" class="site-section" aria-labelledby="roadmap-title">

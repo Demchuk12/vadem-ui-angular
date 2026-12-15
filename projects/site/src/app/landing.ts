@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -22,7 +23,7 @@ import { VdSwitch } from '@vadem/ui/switch';
 import { CATALOG, COPY, type Lang } from './copy';
 import { highlight } from './highlight';
 
-const DEFAULT_HUE = 285;
+const DEFAULT_HUE = 151;
 
 const TEMPLATE_SAMPLE = `<button vdButton variant="primary"
         [loading]="saving()">
@@ -92,6 +93,9 @@ export default class Landing {
   protected readonly theme = signal<'dark' | 'light'>('dark');
   protected readonly region = signal<string | null>('eu');
   protected readonly previews = signal(true);
+  protected readonly deployState = signal<'ready' | 'deploying' | 'deployed'>('ready');
+  private readonly destroyRef = inject(DestroyRef);
+  private deployTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const doc = inject(DOCUMENT);
@@ -103,6 +107,30 @@ export default class Landing {
       root.style.setProperty('--vd-hue-accent', String(this.hue()));
       title.setTitle(this.t().htmlTitle);
     });
+    this.destroyRef.onDestroy(() => {
+      if (this.deployTimer) clearTimeout(this.deployTimer);
+    });
+  }
+
+  protected deploy(): void {
+    if (this.deployState() === 'deploying') return;
+    this.deployState.set('deploying');
+    if (this.deployTimer) clearTimeout(this.deployTimer);
+    this.deployTimer = setTimeout(() => {
+      this.deployState.set('deployed');
+      this.deployTimer = null;
+    }, 650);
+  }
+
+  protected resetSpecimen(): void {
+    if (this.deployTimer) {
+      clearTimeout(this.deployTimer);
+      this.deployTimer = null;
+    }
+    this.region.set('eu');
+    this.previews.set(true);
+    this.hue.set(DEFAULT_HUE);
+    this.deployState.set('ready');
   }
 
   protected setHue(event: Event): void {

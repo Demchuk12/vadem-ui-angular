@@ -18,7 +18,7 @@ const en = {
   hero: {
     status: `Pre-release ${VD_VERSION}`,
     title: 'Components that stay native.',
-    lead: 'Vadem is an Angular component library built on real buttons, inputs and dialogs, plain layered CSS, and one accent hue that themes everything.',
+    lead: 'Vadem is an Angular component library built on real buttons, inputs and dialogs, plain layered CSS, and an adjustable accent colour.',
     primary: 'Browse components',
     secondary: 'See the code',
   },
@@ -30,9 +30,12 @@ const en = {
     regions: { eu: 'Europe', us: 'US East', asia: 'Asia' },
     previews: 'Preview deployments for every branch',
     deploy: 'Deploy',
+    deploying: 'Deploying…',
+    deployed: 'Deployed',
     cancel: 'Cancel',
+    reset: 'Reset',
     hue: 'Accent hue',
-    hueHint: 'Drag to retheme this whole page. It changes one CSS variable.',
+    hueHint: 'Drag to change the accent colour.',
   },
   principles: {
     title: 'What it is built on',
@@ -48,9 +51,9 @@ const en = {
           'Every component follows a WAI-ARIA pattern, works from the keyboard, passes axe in both themes, and keeps its focus ring in forced-colors mode.',
       },
       {
-        claim: 'One hue, two themes',
+        claim: 'Independent accents and surfaces',
         proof:
-          'Colours are OKLCH tokens derived from --vd-hue-accent. Dark and light come from light-dark(), on the page or on any single element.',
+          'Set --vd-hue-accent for actions and focus and --vd-hue-neutral for surfaces. Dark and light work on the whole page or any themed subtree.',
       },
       {
         claim: 'CSS you can override',
@@ -69,6 +72,7 @@ const en = {
     title: 'Components',
     lead: 'Each one has a spec, keyboard tests and an axe check, in dark and light, LTR and RTL.',
     open: 'Open in the gallery',
+    workshop: 'Open the Workshop',
     groups: {
       forms: 'Forms and input',
       choice: 'Selection',
@@ -120,7 +124,7 @@ const uk: Copy = {
   hero: {
     status: `Попередній випуск ${VD_VERSION}`,
     title: 'Компоненти, що лишаються нативними.',
-    lead: 'Vadem — бібліотека компонентів для Angular на справжніх кнопках, полях і діалогах, зі звичайним CSS у шарах і одним відтінком акценту, що задає всю тему.',
+    lead: 'Vadem — бібліотека компонентів для Angular на справжніх кнопках, полях і діалогах, зі звичайним CSS у шарах і налаштовуваним кольором акценту.',
     primary: 'Переглянути компоненти',
     secondary: 'Подивитися код',
   },
@@ -132,9 +136,12 @@ const uk: Copy = {
     regions: { eu: 'Європа', us: 'США Схід', asia: 'Азія' },
     previews: 'Попередні розгортання для кожної гілки',
     deploy: 'Розгорнути',
+    deploying: 'Розгортання…',
+    deployed: 'Розгорнуто',
     cancel: 'Скасувати',
+    reset: 'Скинути',
     hue: 'Відтінок акценту',
-    hueHint: 'Потягніть, щоб перефарбувати всю сторінку. Змінюється одна CSS-змінна.',
+    hueHint: 'Потягніть, щоб змінити колір акценту.',
   },
   principles: {
     title: 'На чому це побудовано',
@@ -150,9 +157,9 @@ const uk: Copy = {
           'Кожен компонент іде за патерном WAI-ARIA, працює з клавіатури, проходить axe в обох темах і зберігає фокус у режимі forced-colors.',
       },
       {
-        claim: 'Один відтінок, дві теми',
+        claim: 'Окремі кольори для акцентів і поверхонь',
         proof:
-          'Кольори — це OKLCH-токени, похідні від --vd-hue-accent. Темна й світла теми йдуть з light-dark(), для сторінки чи окремого елемента.',
+          'Задайте --vd-hue-accent для дій і фокуса, а --vd-hue-neutral для поверхонь. Світлу або темну тему можна вибрати для сторінки чи окремої області.',
       },
       {
         claim: 'CSS, який легко перевизначити',
@@ -171,6 +178,7 @@ const uk: Copy = {
     title: 'Компоненти',
     lead: 'У кожного є специфікація, тести клавіатури й перевірка axe — у темній і світлій темах, LTR і RTL.',
     open: 'Відкрити в галереї',
+    workshop: 'Відкрити Майстерню',
     groups: {
       forms: 'Форми та введення',
       choice: 'Вибір',
@@ -209,16 +217,20 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
   forms: [
     { name: 'Button', route: 'button' },
     { name: 'Input', route: 'input' },
+    { name: 'Search input', route: 'search-input' },
     { name: 'Password input', route: 'password-input' },
     { name: 'Number input', route: 'number-input' },
     { name: 'OTP input', route: 'otp-input' },
     { name: 'Time input', route: 'time-input' },
     { name: 'Tag input', route: 'tag-input' },
+    { name: 'Editable text', route: 'editable-text' },
     { name: 'Color picker', route: 'color-picker' },
     { name: 'Date picker', route: 'calendar' },
     { name: 'Date range picker', route: 'date-range-picker' },
     { name: 'File upload', route: 'dropzone' },
     { name: 'Rating', route: 'rating' },
+    { name: 'Character count', route: 'character-count' },
+    { name: 'Form error summary', route: 'form-error-summary' },
   ],
   choice: [
     { name: 'Checkbox & Switch', route: 'choice' },
@@ -229,9 +241,11 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
     { name: 'Segmented', route: 'segmented' },
     { name: 'Slider', route: 'slider' },
     { name: 'Range slider', route: 'range-slider' },
+    { name: 'Active filters', route: 'active-filters' },
   ],
   overlays: [
     { name: 'Dialog', route: 'dialog' },
+    { name: 'Alert dialog', route: 'alert-dialog' },
     { name: 'Popover', route: 'popover' },
     { name: 'Tooltip', route: 'tooltip' },
     { name: 'Menu', route: 'menu' },
@@ -251,9 +265,14 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
     { name: 'Accordion', route: 'accordion' },
     { name: 'Splitter', route: 'splitter' },
     { name: 'Scroll area', route: 'scroll-area' },
+    { name: 'Reorder list', route: 'reorder-list' },
   ],
   data: [
     { name: 'Table', route: 'table' },
+    { name: 'Schedule', route: 'schedule' },
+    { name: 'Kanban', route: 'kanban' },
+    { name: 'Charts', route: 'chart' },
+    { name: 'Stat', route: 'stat' },
     { name: 'Tree view', route: 'tree' },
     { name: 'Timeline', route: 'timeline' },
     { name: 'Description list', route: 'description-list' },
@@ -263,5 +282,14 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
     { name: 'Skeleton', route: 'skeleton' },
     { name: 'Empty state', route: 'empty-state' },
     { name: 'Upload list', route: 'upload-list' },
+    { name: 'File preview', route: 'file-preview' },
+    { name: 'File size', route: 'file-size' },
+    { name: 'Relative time', route: 'relative-time' },
+    { name: 'Text highlight', route: 'text-highlight' },
+    { name: 'Expandable text', route: 'expandable-text' },
+    { name: 'Kbd', route: 'kbd' },
+    { name: 'Buzzer', route: 'buzzer' },
+    { name: 'Board', route: 'board' },
+    { name: 'Leaderboard', route: 'leaderboard' },
   ],
 };
