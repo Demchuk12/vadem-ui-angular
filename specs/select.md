@@ -145,12 +145,14 @@ List: `--vd-listbox-padding`, `--vd-listbox-radius` (options are concentric),
 
 ## Adapter notes
 
-Angular imports `VdSelect`, `VdCombobox`, and `VdOption` from `@vadem/ui/select`;
+Angular imports `VdSelect`, `VdCombobox`, `VdOption`, and `VdOptionGroup` from `@vadem/ui/select`;
 there is no separate `@vadem/ui/combobox` entry point. Both controls expose `focus()`.
+`<vd-option-group label="...">` renders `role="group"` with `aria-labelledby`, separates visible
+groups with a hairline, and hides automatically when every option inside it is filtered out.
 
 `showPopover({ source })` ties the list to its field so clicks on the field don't light-dismiss
-it (ignored where unsupported; select falls back to a pressed-while-open flag). Not yet: multiple
-selection, option groups, async loading, virtual scrolling.
+it (ignored where unsupported; select falls back to a pressed-while-open flag). Not yet:
+async loading, virtual scrolling.
 
 ## Related free-text input
 

@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "VademNgAdd",
+  "title": "Add @vadem/ui",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "Name of the Angular project to configure."
+    },
+    "accent": {
+      "type": "string",
+      "description": "Default brand accent hue.",
+      "default": "forest",
+      "enum": ["forest", "teal", "cobalt", "amber", "crimson"],
+      "x-prompt": {
+        "message": "Choose a default Vadem accent colour:",
+        "type": "list",
+        "items": [
+          { "value": "forest", "label": "Forest (151°, default)" },
+          { "value": "teal", "label": "Teal (182°)" },
+          { "value": "cobalt", "label": "Cobalt (252°)" },
+          { "value": "amber", "label": "Amber (68°)" },
+          { "value": "crimson", "label": "Crimson (19°)" }
+        ]
+      }
+    },
+    "locale": {
+      "type": "string",
+      "description": "Preferred UI locale.",
+      "default": "uk",
+      "enum": ["uk", "en"],
+      "x-prompt": {
+        "message": "Choose default UI locale:",
+        "type": "list",
+        "items": [
+          { "value": "uk", "label": "Ukrainian (VD_LOCALE_UK)" },
+          { "value": "en", "label": "English (built-in default)" }
+        ]
+      }
+    }
+  }
+}

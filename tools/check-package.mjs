@@ -1,6 +1,7 @@
 // Validate the built or installed package, including the files actually copied into it.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -60,8 +61,40 @@ export async function checkPackage(packageDir = join(root, 'dist/ui')) {
     assert.deepEqual(readFileSync(join(packageDir, target)), readFileSync(join(root, source)));
   }
   assert.equal(manifest.exports['./styles.css'].default, './styles/index.css');
+  assert.equal(manifest.schematics, './schematics/collection.json');
+  assert(
+    existsSync(join(packageDir, 'schematics/collection.json')),
+    'Missing schematics/collection.json',
+  );
+  const { ngAdd } = createRequire(import.meta.url)(join(packageDir, 'schematics/ng-add/index.cjs'));
+  const mem = new Map([
+    [
+      'angular.json',
+      JSON.stringify({
+        projects: {
+          app: {
+            projectType: 'application',
+            architect: { build: { options: { styles: ['src/styles.css'] } } },
+          },
+        },
+      }),
+    ],
+    ['src/styles.css', 'body { margin: 0; }\n'],
+  ]);
+  const tree = {
+    exists: (p) => mem.has(p),
+    read: (p) => Buffer.from(mem.get(p) ?? '', 'utf8'),
+    overwrite: (p, c) => mem.set(p, c),
+  };
+  ngAdd({ accent: 'cobalt', locale: 'uk' })(tree, { logger: { info: () => {}, warn: () => {} } });
+  const updatedWs = JSON.parse(mem.get('angular.json'));
+  assert.deepEqual(updatedWs.projects.app.architect.build.options.styles, [
+    '@vadem/ui/styles.css',
+    'src/styles.css',
+  ]);
+  assert(mem.get('src/styles.css').includes('--vd-hue-accent: 252;'));
   console.log(
-    `Package ${manifest.name}@${manifest.version}: ${entries.length} secondary exports and assets verified.`,
+    `Package ${manifest.name}@${manifest.version}: ${entries.length} secondary exports, schematics and assets verified.`,
   );
   return manifest;
 }

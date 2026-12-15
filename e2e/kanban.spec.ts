@@ -178,7 +178,7 @@ test.describe('kanban motion', () => {
     await board(page).getByRole('button', { name: 'Move Аудит безпеки' }).click();
     await page.getByRole('menu').getByRole('menuitem', { name: 'Переговори' }).click();
     await expect(board(page).getByRole('button', { name: 'Move Аудит безпеки' })).toBeFocused();
-    expect((await started(page)).length).toBeGreaterThan(0);
+    await expect.poll(async () => (await started(page)).length).toBeGreaterThan(0);
   });
 
   test('reduced motion: cards just change places', async ({ page }) => {

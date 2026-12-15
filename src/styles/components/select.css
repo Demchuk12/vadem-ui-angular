@@ -232,6 +232,32 @@
     text-align: center;
   }
 
+  .vd-option-group {
+    display: block;
+  }
+
+  .vd-option-group[hidden] {
+    display: none;
+  }
+
+  .vd-option-group:not([hidden]) ~ .vd-option-group:not([hidden]) {
+    margin-block-start: var(--vd-space-1);
+    padding-block-start: var(--vd-space-1);
+    border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+  }
+
+  .vd-option-group__label {
+    display: block;
+    padding-block: var(--vd-space-1-5) var(--vd-space-1);
+    padding-inline: var(--vd-space-3) var(--vd-space-2);
+    color: var(--vd-color-text-muted);
+    font-size: var(--vd-text-xs);
+    font-weight: var(--vd-weight-semibold);
+    letter-spacing: var(--vd-tracking-wide);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
   /* ---------------------------------------------------------------- option */
 
   .vd-option {

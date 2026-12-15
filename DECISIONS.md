@@ -2171,3 +2171,21 @@ dismiss, and the full APG keyboard/focus contract intact with zero API changes:
 - The unanchored `@supports not (position-area: block-end)` fallback in
   `multi-select.css` is scoped to `width >= 40rem` so it never overrides the
   mobile sheet.
+
+### D169 — Option groups, Bulk bar entry point and `ng add @vadem/ui` schematic (2026-12-16)
+
+Three additions requested to close remaining real-product gaps before 1.0:
+- `VdOptionGroup` (`@vadem/ui/select`): renders `role="group"` with
+  `aria-labelledby`, hairline separators between visible groups, and automatic
+  `[hidden]` when filtering hides every child `VdOption` in Combobox or
+  Multi-select. Keyboard navigation stays unchanged because `VdListboxBase`
+  orders registered options by document position.
+- `VdBulkBar` (`@vadem/ui/bulk-bar`, spec `specs/bulk-bar.md`): promotes the
+  Phase 5 table bulk-action pattern into a standalone library entry point with
+  `role="region"`, polite live selection count, built-in clear button, `Escape`
+  clear shortcut, optional `sticky` bottom-docking with safe-area padding, and
+  `@starting-style` motion.
+- `ng add @vadem/ui` (`projects/ui/schematics/`): zero-dependency CommonJS
+  schematic copied into `dist/ui/schematics/` that adds `@vadem/ui/styles.css`
+  to `angular.json`, writes the chosen `--vd-hue-accent` preset into the app's
+  global stylesheet, and prints the `provideVdLocale(VD_LOCALE_UK)` tip.

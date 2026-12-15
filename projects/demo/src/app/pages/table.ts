@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { VdActiveFilters, type VdActiveFilter } from '@vadem/ui/active-filters';
 import { VdAvatar } from '@vadem/ui/avatar';
 import { VdBadge, VdBadgeVariant } from '@vadem/ui/badge';
+import { VdBulkBar } from '@vadem/ui/bulk-bar';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdCheckbox } from '@vadem/ui/checkbox';
@@ -107,6 +108,7 @@ const INVOICES: Invoice[] = [
     VD_TABLE,
     VdAvatar,
     VdBadge,
+    VdBulkBar,
     VdButton,
     VdCheckbox,
     VdIcon,
@@ -227,40 +229,32 @@ const INVOICES: Invoice[] = [
             Скинути фільтри
           </button>
         </div>
-        @if (selected().size) {
-          <div class="demo-bulk-bar" role="region" aria-label="Дії з вибраними рахунками">
-            <span class="demo-selection" aria-live="polite">Вибрано: {{ selected().size }}</span>
-            <div class="demo-bulk-bar__actions">
-              <button
-                vdButton
-                size="sm"
-                variant="secondary"
-                type="button"
-                (click)="markSelectedPaid(data)"
-              >
-                Позначити оплаченим
-              </button>
-              <button
-                vdButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                (click)="archiveSelected(data)"
-              >
-                Архівувати
-              </button>
-              <button
-                vdButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                (click)="data.clearSelection(); filterSearch.focus()"
-              >
-                Скасувати вибір
-              </button>
-            </div>
-          </div>
-        }
+        <vd-bulk-bar
+          [count]="selected().size"
+          label="Дії з вибраними рахунками"
+          [selectionLabel]="formatSelection"
+          clearLabel="Скасувати вибір"
+          (clear)="data.clearSelection(); filterSearch.focus()"
+        >
+          <button
+            vdButton
+            size="sm"
+            variant="secondary"
+            type="button"
+            (click)="markSelectedPaid(data)"
+          >
+            Позначити оплаченим
+          </button>
+          <button
+            vdButton
+            size="sm"
+            variant="ghost"
+            type="button"
+            (click)="archiveSelected(data)"
+          >
+            Архівувати
+          </button>
+        </vd-bulk-bar>
       </div>
       <div vdCard class="demo-invoices">
         <div vdTableScroll aria-label="Таблиця рахунків">
@@ -601,6 +595,7 @@ const INVOICES: Invoice[] = [
 })
 export default class TablePage {
   private readonly toaster = inject(VdToaster);
+  protected readonly formatSelection = (count: number): string => `Вибрано: ${count}`;
   protected readonly invoices = signal<readonly Invoice[]>(INVOICES);
   protected readonly sort = signal<VdSort | null>({ key: 'due', direction: 'descending' });
   protected readonly query = signal('');

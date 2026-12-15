@@ -19,4 +19,5 @@ cpSync(resolve(root, 'src/fonts'), resolve(dist, 'fonts'), {
 });
 cpSync(resolve(root, 'projects/ui/icon/LICENSE-lucide.txt'), resolve(dist, 'LICENSE-lucide.txt'));
 cpSync(resolve(root, 'LICENSE'), resolve(dist, 'LICENSE'));
-console.log('Copied styles/, fonts/ and project/third-party licenses into dist/ui');
+cpSync(resolve(root, 'projects/ui/schematics'), resolve(dist, 'schematics'), { recursive: true });
+console.log('Copied styles/, fonts/, schematics/ and project/third-party licenses into dist/ui');

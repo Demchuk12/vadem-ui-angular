@@ -245,6 +245,28 @@
       }
     }
   },
+  "@vadem/ui/bulk-bar": {
+    "exports": [
+      "VdBulkBar"
+    ],
+    "classes": {
+      "VdBulkBar": {
+        "kind": "component",
+        "selector": "vd-bulk-bar",
+        "inputs": [
+          "clearLabel",
+          "count",
+          "label",
+          "selectionLabel",
+          "showClear",
+          "sticky"
+        ],
+        "outputs": [
+          "clear"
+        ]
+      }
+    }
+  },
   "@vadem/ui/button": {
     "exports": [
       "VdButton",
@@ -1702,6 +1724,7 @@
       "VdCombobox",
       "VdMultiSelect",
       "VdOption",
+      "VdOptionGroup",
       "VdSelect",
       "VdSelectSize (type)"
     ],
@@ -1735,6 +1758,14 @@
           "disabled",
           "label",
           "value"
+        ],
+        "outputs": []
+      },
+      "VdOptionGroup": {
+        "kind": "component",
+        "selector": "vd-option-group",
+        "inputs": [
+          "label"
         ],
         "outputs": []
       },

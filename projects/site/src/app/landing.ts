@@ -164,10 +164,9 @@ export default class Landing {
     { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
   ]);
 
-  protected readonly installCmd = 'npm install @vadem/ui';
+  protected readonly installCmd = 'ng add @vadem/ui';
   protected readonly stylesSnippet = computed(
-    () =>
-      `@import '@vadem/ui/styles/vadem.css';\n\n:root {\n  --vd-hue-accent: ${this.hue()};\n}`,
+    () => `@import '@vadem/ui/styles.css';\n\n:root {\n  --vd-hue-accent: ${this.hue()};\n}`,
   );
   protected readonly localeSnippet =
     `import { provideVdLocale, VD_LOCALE_UK } from '@vadem/ui/locale';\n\nproviders: [provideVdLocale(VD_LOCALE_UK)]`;
