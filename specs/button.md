@@ -28,6 +28,7 @@ preserved; the library adds styling, loading, and consistent disabled behavior.
 | `disabled` | `boolean`                                         | `false`     | `<button>`: native `disabled`. `<a>`: `aria-disabled="true"`, `tabindex="-1"`, clicks blocked.                                                                                |
 | `loading`  | `boolean`                                         | `false`     | Keeps width and focus; blocks activation; `aria-busy` + `aria-disabled`.                                                                                                      |
 | `iconOnly` | `boolean`                                         | `false`     | Square button. Requires an accessible name (`aria-label`), warned in dev.                                                                                                     |
+| `pressed`  | `boolean \| null`                                 | `null`      | `<button>` only. Sets `aria-pressed="true" \| "false"` for toggle/filter buttons; omit or pass `null` for regular push buttons.                                               |
 | `type`     | `'button' \| 'submit' \| 'reset'`                 | `button`    | `<button>` only. Defaults to `button` (not the native `submit`) to avoid accidental submits.                                                                                  |
 
 ## Events
@@ -53,6 +54,7 @@ any consumer listener runs and its default action (navigation, form submit) is p
 | active         | `:active` - press scale (`--vd-press-scale`)                                                            |
 | disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                          |
 | loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered |
+| pressed        | `aria-pressed="true"` — accent subtle fill, accent text and tinted border on `secondary`/`ghost`        |
 | icon only      | `data-icon-only`                                                                                        |
 
 ## Keyboard
@@ -67,7 +69,8 @@ leave the tab order. Loading buttons stay focusable (focus is not lost) but don'
 - Loading: `aria-busy="true"` and `aria-disabled="true"` (set by the component). The label stays
   in the accessibility tree (hidden with `opacity`, not `visibility`), so the name is unchanged.
   Announcing completion is the consumer's job (e.g. a toast or live region).
-- Toggle buttons: consumer sets `aria-pressed`; styling is the same.
+- Toggle buttons: pass `[pressed]="boolean"` (or set native `aria-pressed` directly); both receive
+  the pressed styling (`secondary` and `ghost` shift to accent subtle fill and border).
 
 Slot spacing compensates for icon whitespace only on labelled buttons. Icon-only controls
 stay square in flex layouts, including when their icon uses an edge slot.

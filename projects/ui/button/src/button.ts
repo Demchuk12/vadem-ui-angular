@@ -6,6 +6,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  effect,
   inject,
   input,
   isDevMode,
@@ -53,6 +54,8 @@ export class VdButton {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly iconOnly = input(false, { transform: booleanAttribute });
+  /** Toggle state for `<button vdButton>`. Omit or pass `null` for regular push buttons. */
+  readonly pressed = input<boolean | null>(null);
   readonly type = input<'button' | 'submit' | 'reset'>('button');
 
   private readonly el: HTMLElement = inject(ElementRef).nativeElement;
@@ -71,6 +74,23 @@ export class VdButton {
     inject(DestroyRef).onDestroy(() =>
       this.el.removeEventListener('click', block, { capture: true }),
     );
+
+    // Sync `aria-pressed` only when `[pressed]` is used so consumer `[attr.aria-pressed]` bindings
+    // on native `<button vdButton>` are never cleared by a `null` host binding.
+    let ownedPressed = false;
+    effect(() => {
+      const value = this.pressed();
+      if (!this.isButton) return;
+      if (value === null) {
+        if (ownedPressed) {
+          this.el.removeAttribute('aria-pressed');
+          ownedPressed = false;
+        }
+        return;
+      }
+      ownedPressed = true;
+      this.el.setAttribute('aria-pressed', value ? 'true' : 'false');
+    });
 
     if (isDevMode()) {
       // Checked after the render pass settles: sibling directives (e.g. vdTooltip) may add the

@@ -97,6 +97,32 @@ import { VdIcon } from '@vadem/ui/icon';
       </div>
     </section>
 
+    <section class="demo-section" aria-labelledby="toggle">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">pressed · aria-pressed</p>
+        <h2 id="toggle">Pressed / toggle state</h2>
+        <p>Use <code>[pressed]</code> for filter pills, toolbar toggles and view switchers.</p>
+      </div>
+      <div class="demo-panel demo-row">
+        <button vdButton [pressed]="pinned()" (click)="pinned.set(!pinned())">
+          <vd-icon name="star" slot="start" />Закріплено
+        </button>
+        <button vdButton variant="ghost" [pressed]="compact()" (click)="compact.set(!compact())">
+          Компактний вигляд
+        </button>
+        <button
+          vdButton
+          variant="ghost"
+          iconOnly
+          [pressed]="muted()"
+          aria-label="Сповіщення"
+          (click)="muted.set(!muted())"
+        >
+          <vd-icon name="bell" />
+        </button>
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="content">
       <div class="demo-section__head">
         <p class="vd-eyebrow">realistic content</p>
@@ -254,6 +280,9 @@ export default class ButtonPage {
 
   protected readonly saving = signal(false);
   protected readonly status = signal('');
+  protected readonly pinned = signal(true);
+  protected readonly compact = signal(false);
+  protected readonly muted = signal(true);
 
   protected save(): void {
     this.saving.set(true);

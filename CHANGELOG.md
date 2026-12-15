@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.10.0 - Unreleased
+
+### Added
+
+- Button (`@vadem/ui/button`): `pressed` input (`boolean | null`) reflecting `aria-pressed` and
+  accent-subtle pressed styling for toggle, filter and view-switcher buttons (also applies when
+  `aria-pressed="true"` is set directly).
+- Bulk bar (`@vadem/ui/bulk-bar`): standalone contextual selection bar (`VdBulkBar`) with live
+  selection count, built-in clear button, `Escape` shortcut, optional sticky bottom docking and
+  `@starting-style` entrance.
+- Select (`@vadem/ui/select`): `VdOptionGroup` for grouped options in Select, Autocomplete and
+  Multi-select, automatically hidden when filtering hides all child options.
+- Select & Multi-select: CSS-only mobile bottom-sheet presentation below `40rem` while keeping
+  native `popover="auto"` and full keyboard/focus contracts intact.
+- Schematics: `ng add @vadem/ui` registers `@vadem/ui/styles.css`, configures the chosen accent
+  preset and guides `provideVdLocale`.
+
+### Changed
+
+- Visual direction: monochrome ink primary buttons (`--vd-color-primary` defaults to
+  `--vd-color-ink` — near-black in light mode, crisp white in dark mode; opt-in
+  `data-primary="accent"` restores accent-filled primary buttons) paired with Forest green
+  (`--vd-hue-accent: 151`) as the default accent and slate-neutral surfaces (D141–D160).
+- Charts: harmonized `--vd-color-chart-1` (indigo-violet) and `--vd-color-chart-2` (warm
+  terracotta) with the Forest/slate palette while preserving contrast and CVD separation.
+- Segmented control: increased active segment contrast in dark mode (`--vd-color-surface-overlay`
+  plus a subtle inset border ring).
+- Base typography: added `word-spacing: 0.09em` on `html` (reset on monospace) so `12px` Manrope
+  text keeps clear word separation.
+
+### Fixed
+
+- Kanban: eliminated the FLIP animation race on menu moves by capturing card coordinates
+  synchronously before emitting `cardMove`.
+- Schedule: placed the current-time line behind event blocks, disabled mid-word hyphenation and
+  clamped event titles to block height via container queries so titles never clip mid-line.
+- Bar chart: truncated long horizontal category labels to stay within the chart card while keeping
+  full labels in ARIA and tooltips.
+
 ## 0.9.0 - 2026-12-08
 
 ### Changed

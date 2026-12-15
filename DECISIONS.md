@@ -2213,3 +2213,18 @@ Targeted fixes addressing functional defects and visual details before 0.10:
   `0.135/0.13`) to harmonize with the Forest/slate palette while keeping contrast and CVD separation.
 - Demo copy (`projects/demo/`): localizes mixed EN/UK descriptions in `chart.ts`, `schedule.ts`,
   and Workshop property choice labels in `workshop-example-panel.ts`.
+
+### D171 — Button pressed state (`[pressed]`), 0.10 changelog and cross-browser CI (2026-12-16)
+
+Approved pre-0.10 additions:
+- `Button` (`projects/ui/button/src/button.ts`, `src/styles/components/button.css`,
+  `specs/button.md`): adds optional `pressed = input<boolean | null>(null)` on `<button vdButton>`,
+  reflecting `aria-pressed="true" | "false"` when non-null while preserving direct
+  `[attr.aria-pressed]` bindings. Styles `.vd-button[aria-pressed='true']` with accent-subtle fill,
+  accent text and tinted border on `secondary`/`ghost` (and active fill on `primary`/`danger`),
+  with `Highlight`/`HighlightText` under `forced-colors: active`.
+- `CHANGELOG.md`: adds the `0.10.0 - Unreleased` section documenting the monochrome ink primary
+  buttons, Forest green default accent, new components/schematics and recent fixes.
+- Cross-browser CI (`playwright.config.ts`, `.github/workflows/ci.yml`, `package.json`): adds
+  `chromium`, `firefox` and `webkit` Playwright projects and runs all three in parallel in the CI
+  `e2e` matrix using the existing `mcr.microsoft.com/playwright:v1.63.0-noble` image.

@@ -13,8 +13,12 @@ export default defineConfig({
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: process.env['DEMO_URL'] ?? 'http://localhost:4200',
-    ...devices['Desktop Chrome'],
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: {
     command: 'npm start',
     url: 'http://localhost:4200',

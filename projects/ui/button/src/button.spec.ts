@@ -19,12 +19,16 @@ import { VdButton } from './button';
       >Link</a
     >
     <button vdButton type="submit" disabled>Static</button>
+    <button vdButton [pressed]="pressed()">Toggle</button>
+    <button vdButton [attr.aria-pressed]="manualPressed()">Manual toggle</button>
   `,
 })
 class Host {
   readonly variant = signal<'primary' | 'secondary'>('primary');
   readonly disabled = signal(false);
   readonly loading = signal(false);
+  readonly pressed = signal<boolean | null>(null);
+  readonly manualPressed = signal(true);
   readonly clicks = signal(0);
   readonly linkClicks = signal(0);
 }
@@ -34,9 +38,19 @@ describe('VdButton', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const [button, , staticButton] = Array.from(root.querySelectorAll<HTMLElement>('.vd-button'));
+    const [button, , staticButton, toggleButton, manualToggle] = Array.from(
+      root.querySelectorAll<HTMLElement>('.vd-button'),
+    );
     const link = root.querySelector<HTMLAnchorElement>('a')!;
-    return { fixture, host: fixture.componentInstance, button, link, staticButton };
+    return {
+      fixture,
+      host: fixture.componentInstance,
+      button,
+      link,
+      staticButton,
+      toggleButton,
+      manualToggle,
+    };
   }
 
   it('reflects variant and size to data attributes and defaults type to button', () => {
@@ -92,5 +106,23 @@ describe('VdButton', () => {
     link.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(host.linkClicks()).toBe(0);
+  });
+
+  it('reflects pressed state to aria-pressed and preserves manual aria-pressed bindings', () => {
+    const { fixture, host, toggleButton, manualToggle } = setup();
+    expect(toggleButton.getAttribute('aria-pressed')).toBeNull();
+    expect(manualToggle.getAttribute('aria-pressed')).toBe('true');
+
+    host.pressed.set(true);
+    fixture.detectChanges();
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+
+    host.pressed.set(false);
+    fixture.detectChanges();
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+
+    host.pressed.set(null);
+    fixture.detectChanges();
+    expect(toggleButton.getAttribute('aria-pressed')).toBeNull();
   });
 });

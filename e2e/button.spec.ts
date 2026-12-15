@@ -34,6 +34,17 @@ test.describe('button', () => {
     expect(outline).toBe('solid');
   });
 
+  test('pressed toggle reflects aria-pressed and changes styling', async ({ page }) => {
+    await openGallery(page, 'button');
+    const pin = page.getByRole('button', { name: 'Закріплено' });
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    const pressedBg = await pin.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+    const unpressedBg = await pin.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(unpressedBg).not.toBe(pressedBg);
+  });
+
   test('forced colors keeps a visible boundary', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openGallery(page, 'button');

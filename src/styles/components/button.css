@@ -152,6 +152,24 @@
     scale: var(--vd-press-scale);
   }
 
+  .vd-button[aria-pressed='true']:where(:not([data-variant='primary'], [data-variant='danger'])) {
+    --vd-button-bg: var(--vd-color-action-subtle);
+    --vd-button-bg-hover: color-mix(
+      in oklch,
+      var(--vd-color-action-subtle) 80%,
+      var(--vd-color-action) 20%
+    );
+    --vd-button-fg: var(--vd-color-action-text);
+    --vd-button-fg-hover: var(--vd-color-action-text);
+    --vd-button-border: color-mix(in oklch, var(--vd-color-action) 42%, transparent);
+    --vd-button-shadow: none;
+  }
+
+  .vd-button[aria-pressed='true']:where([data-variant='primary'], [data-variant='danger']) {
+    --vd-button-bg: var(--vd-button-bg-active);
+    --vd-button-shadow: none;
+  }
+
   .vd-button:is(:disabled, [aria-disabled='true']):not([data-loading]) {
     opacity: var(--vd-opacity-disabled);
     box-shadow: none;
@@ -177,6 +195,12 @@
   @media (forced-colors: active) {
     .vd-button {
       border-color: ButtonText;
+    }
+
+    .vd-button[aria-pressed='true'] {
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
     }
 
     .vd-button:is(:disabled, [aria-disabled='true']) {
