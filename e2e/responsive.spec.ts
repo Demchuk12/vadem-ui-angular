@@ -76,7 +76,9 @@ for (const dir of ['ltr', 'rtl']) {
     await expect(toggle).toBeFocused();
     await expect(nav).toBeHidden();
     await page.keyboard.press('Enter');
+    await expect(search).toBeFocused();
     await search.fill('command palette');
+    await expect(nav.getByRole('link')).toHaveCount(1);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/command$/);
     await expect(nav).toBeHidden();
