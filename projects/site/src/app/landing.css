@@ -483,6 +483,57 @@ main:focus {
   line-height: var(--vd-leading-relaxed);
 }
 
+/* Quick Start: 3 concise copyable snippets following the active hue. */
+.site-install {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--vd-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-install__step {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  border: var(--vd-border-width) solid var(--vd-color-border-strong);
+  border-radius: var(--vd-radius-surface);
+  background: var(--vd-color-surface-sunken);
+  box-shadow: var(--vd-shadow-well);
+  overflow: hidden;
+}
+
+.site-install__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-2);
+  padding: var(--vd-space-2) var(--vd-space-3) var(--vd-space-2) var(--vd-space-4);
+  border-block-end: var(--vd-border-width) solid var(--vd-color-border);
+}
+
+.site-install__label {
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-xs);
+  font-weight: var(--vd-weight-semibold);
+}
+
+.site-install__step pre {
+  margin: 0;
+  padding: var(--vd-space-4);
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--vd-color-text);
+  font-family: var(--vd-font-mono);
+  font-size: var(--vd-text-xs);
+  line-height: var(--vd-leading-relaxed);
+  direction: ltr;
+  text-align: left;
+}
+
 /* Code: what you write next to what ships. */
 .site-code {
   display: grid;
@@ -700,6 +751,7 @@ main:focus {
     padding-block: var(--vd-space-6);
   }
   .site-code,
+  .site-install,
   .site-roadmap {
     grid-template-columns: minmax(0, 1fr);
   }

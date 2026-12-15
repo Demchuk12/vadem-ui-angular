@@ -16,6 +16,7 @@ import { VdBadge } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
 import { VdCard } from '@vadem/ui/card';
 import { VdBarChart } from '@vadem/ui/chart';
+import { VdCopyButton } from '@vadem/ui/copy-button';
 import { VD_DIALOG } from '@vadem/ui/dialog';
 import { VdChoice, VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
@@ -94,6 +95,7 @@ const DOM_SAMPLE = `<button class="vd-button" type="button"
     VdButton,
     VdCard,
     VdChoice,
+    VdCopyButton,
     VD_DIALOG,
     VdField,
     VdIcon,
@@ -161,6 +163,14 @@ export default class Landing {
   protected readonly chartSeries = computed(() => [
     { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
   ]);
+
+  protected readonly installCmd = 'npm install @vadem/ui';
+  protected readonly stylesSnippet = computed(
+    () =>
+      `@import '@vadem/ui/styles/vadem.css';\n\n:root {\n  --vd-hue-accent: ${this.hue()};\n}`,
+  );
+  protected readonly localeSnippet =
+    `import { provideVdLocale, VD_LOCALE_UK } from '@vadem/ui/locale';\n\nproviders: [provideVdLocale(VD_LOCALE_UK)]`;
 
   constructor() {
     const doc = inject(DOCUMENT);

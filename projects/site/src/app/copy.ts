@@ -152,6 +152,17 @@ const en = {
       },
     ],
   },
+  install: {
+    title: 'Start in three lines',
+    lead: 'Install the package, load the layered stylesheet once, and tune your brand hue with one CSS variable.',
+    copy: 'Copy',
+    copied: 'Copied',
+    steps: {
+      pkg: '1. Install package',
+      styles: '2. Load styles & accent hue',
+      locale: '3. Optional Ukrainian locale',
+    },
+  },
   usage: {
     title: 'Import a directive. Keep the element.',
     lead: 'Most components are attribute directives on native elements, so forms, routing and the DOM behave the way you expect.',
@@ -347,6 +358,17 @@ const uk: Copy = {
           'Стилі — звичайний глобальний CSS у @layer vd. Будь-яке ваше правило поза шаром перемагає без !important і глибоких селекторів.',
       },
     ],
+  },
+  install: {
+    title: 'Старт за три рядки',
+    lead: 'Встановіть пакет, підключіть глобальний CSS у шарах один раз і налаштуйте колір акценту однією CSS-змінною.',
+    copy: 'Копіювати',
+    copied: 'Скопійовано',
+    steps: {
+      pkg: '1. Встановіть пакет',
+      styles: '2. Підключіть стилі та відтінок акценту',
+      locale: '3. Опціональна українська локаль',
+    },
   },
   usage: {
     title: 'Імпортуйте директиву. Елемент лишається.',
