@@ -36,7 +36,9 @@ const VALUES = [200, 400, 600, 800, 1000];
               <button
                 vdBoardCell
                 [state]="stateOf(category, value)"
-                [attr.aria-label]="category + ', ' + value + ' балів'"
+                [attr.aria-label]="
+                  stateOf(category, value) === 'played' ? null : category + ', ' + value + ' балів'
+                "
                 (click)="pick(category, value)"
               >
                 {{ value }}

@@ -76,7 +76,7 @@ test('disabled excludes native submission, readonly resists editing and reset re
   await expect(meeting(page)).toBeDisabled();
   expect(
     await page
-      .locator('form')
+      .locator('main form')
       .evaluate((el: HTMLFormElement) => new FormData(el).has('meeting-time')),
   ).toBe(false);
   await page.getByRole('button', { name: 'Перемкнути доступність', exact: true }).click();

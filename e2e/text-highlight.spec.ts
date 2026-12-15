@@ -133,6 +133,6 @@ test('forced colors retains a non-color mark cue and reduced motion is static', 
     'underline',
   );
   expect(await mark.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
-  await page.getByRole('searchbox').focus();
-  await expect(page.getByRole('searchbox')).toBeFocused();
+  await page.locator('main').getByRole('searchbox').focus();
+  await expect(page.locator('main').getByRole('searchbox')).toBeFocused();
 });

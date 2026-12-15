@@ -66,7 +66,7 @@ test('table removal updates only its condition, preserves selection and returns 
   page,
 }) => {
   await openGallery(page, 'table');
-  const search = page.getByRole('searchbox');
+  const search = page.locator('main').getByRole('searchbox');
   await search.fill('Іскра');
   const status = page.getByRole('combobox', { name: 'Статус рахунку' });
   await status.click();

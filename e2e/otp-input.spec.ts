@@ -69,7 +69,7 @@ test('nondigits remain editable and fail form validation; reset and disabled pre
   await expect(code(page)).toBeDisabled();
   expect(
     await page
-      .locator('form')
+      .locator('main form')
       .evaluate((el: HTMLFormElement) => new FormData(el).has('verification-code')),
   ).toBe(false);
   await page.getByRole('button', { name: 'Перемкнути доступність', exact: true }).click();

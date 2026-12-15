@@ -139,6 +139,7 @@
     <demo-workshop-example-panel
       id="workshop-example-properties"
       [class.workshop-properties-open]="mobilePropertiesOpen()"
+      [example]="activeExample() ?? ''"
       [product]="product()"
       [properties]="exampleProperties()"
       [sections]="exampleSections()"
