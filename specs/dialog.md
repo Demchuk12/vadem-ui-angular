@@ -40,14 +40,16 @@ A `<form>` may wrap the parts (header, body, footer) as the dialog's only child:
 
 `closed(returnValue: string)` after closing; `''` when dismissed (Escape, backdrop, close
 button without value). Each opening resets the previous return value to `''`.
-`dismissible=false` blocks Escape, backdrop, and swipe dismissal; explicit `close()`
-and close-button actions still work.
+`dismissible=false` blocks Escape (repeated presses too, via `closedby="none"`), backdrop, and
+swipe dismissal; explicit `close()` and close-button actions still work. It can change while the
+dialog is open, for example to keep a form with unsaved input. A static
+`closedby` attribute on the dialog wins, for hosts that handle the native `cancel` event.
 
 ## States
 
 | State    | Reflected as                                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| open     | `[open]` - fade + eased scale-in from 98%; backdrop fades in (blurred where supported)                                                                                                 |
+| open     | `[open]` - fade + eased scale-in from 98%; backdrop fades in (blurred where supported)                                                                                                  |
 | closing  | transitions back (Chromium animates the exit via `overlay`; elsewhere it closes instantly)                                                                                              |
 | dragging | `data-dragging` while swiping a sheet; `--vd-sheet-offset` / `--vd-sheet-progress` follow the pointer, transitions off, backdrop fades                                                  |
 | phone    | < 40rem: bottom sheet - full width, attached to the bottom edge, top corners rounded, slides up (ease-out, no spring), footer stacked with the primary action on top, safe-area padding |

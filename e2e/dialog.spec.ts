@@ -52,7 +52,7 @@ test.describe('dialog', () => {
     await page.getByRole('button', { name: 'Видалити проєкт' }).click();
     const confirm = page.getByRole('alertdialog');
     await expect(confirm).toBeVisible();
-    await page.keyboard.press('Escape');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
     await page.mouse.click(5, 5);
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: 'Залишити' }).click();

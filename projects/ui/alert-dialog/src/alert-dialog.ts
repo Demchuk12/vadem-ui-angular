@@ -30,6 +30,7 @@ export type VdAlertDialogAction = () => void | Promise<void>;
       [open]="open()"
       (openChange)="open.set($event)"
       [dismissible]="false"
+      closedby="closerequest"
       [attr.data-state]="state()"
       (cancel)="escape($event)"
     >

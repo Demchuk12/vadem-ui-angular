@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Dialog: `dismissible=false` now holds against repeated `Escape` presses; Chromium used to
+  force-close the dialog on the third one.
+
 ## 0.10.1 - 2026-12-16
 
 ### Fixed

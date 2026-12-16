@@ -2,6 +2,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  HostAttributeToken,
   afterRenderEffect,
   booleanAttribute,
   inject,
@@ -30,6 +31,8 @@ export type VdDialogPlacement = 'center' | 'start' | 'end';
     '[attr.data-size]': 'size()',
     '[attr.data-placement]': 'placement() === "center" ? null : placement()',
     '[attr.data-dismissible]': 'dismissible() ? "" : null',
+    // Chromium force-closes on a repeated Escape even when `cancel` is prevented.
+    '[attr.closedby]': 'closedBy ?? (dismissible() ? null : "none")',
     '[attr.aria-labelledby]': 'titleId()',
     '[attr.aria-describedby]': 'descriptionId()',
   },
@@ -44,6 +47,9 @@ export class VdDialog {
   readonly dismissible = input(true, { transform: booleanAttribute });
   /** Emits the dialog's `returnValue` ('' when dismissed) after it closes. */
   readonly closed = output<string>();
+
+  /** A static `closedby` attribute wins, for hosts that handle the `cancel` event themselves. */
+  protected readonly closedBy = inject(new HostAttributeToken('closedby'), { optional: true });
 
   readonly titleId = signal<string | null>(null);
   readonly descriptionId = signal<string | null>(null);
