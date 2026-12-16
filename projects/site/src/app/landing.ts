@@ -158,7 +158,7 @@ export default class Landing {
   protected readonly showcaseTab = signal('forms');
   protected readonly showcaseEnv = signal<string | null>('prod');
   protected readonly showcaseCities = signal<string[]>(['kyiv', 'lviv']);
-  protected readonly showcaseTag = signal('v0.11.0');
+  protected readonly showcaseTag = signal('v0.11.1');
 
   protected readonly chartSeries = computed(() => [
     { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
