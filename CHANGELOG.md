@@ -8,6 +8,8 @@
   (`bulkBar` section) instead of fixed English strings. A custom `VdLocale` written from scratch
   needs the new section; one that spreads `vdLocaleEn` or `vdLocaleUk` does not.
 - `ng add @vadem/ui`: the Ukrainian locale tip names the real export, `vdLocaleUk`.
+- Table: `.vd-table-scroll` is now a positioned container, so visually hidden labels in clipped
+  columns no longer add horizontal scrolling to the page on narrow screens.
 
 ## 0.10.0 - 2026-12-16
 

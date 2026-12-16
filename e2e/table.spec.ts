@@ -212,3 +212,24 @@ test('phone filters have a single clear action that restores keyboard focus', as
   await expect(search).toHaveValue('');
   await expect(page.getByText('Вибрано: 1')).toBeVisible();
 });
+
+test('a visually hidden label in a clipped column does not widen the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGallery(page, 'table');
+  const region = page.getByRole('region', { name: 'Таблиця рахунків' });
+  const overflow = await region.evaluate((el) => {
+    el.querySelector('table')!.style.minInlineSize = '60rem';
+    const label = document.createElement('span');
+    label.className = 'vd-visually-hidden';
+    label.textContent = 'Дії';
+    el.querySelector('thead th:last-child')!.append(label);
+    // Out of the gallery frame, which clips on its own.
+    document.body.append(el);
+    return {
+      region: el.scrollWidth - el.clientWidth,
+      page: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  expect(overflow.region).toBeGreaterThan(0);
+  expect(overflow.page).toBeLessThanOrEqual(0);
+});

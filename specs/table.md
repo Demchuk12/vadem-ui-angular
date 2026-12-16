@@ -79,6 +79,8 @@ Enter/Space on a sort button sorts.
 - Selection: a labelled checkbox per row (`aria-label="Вибрати <row name>"`) and a select-all
   checkbox with the mixed state. `aria-selected` is not used (only valid in grids).
 - The scroll region needs `aria-label`/`aria-labelledby` (e.g. the caption id).
+- The scroll region is a positioned container (`position: relative`), so visually hidden labels in
+  clipped columns scroll with the table instead of widening the page.
 - Announcing re-sorts is optional; `aria-sort` changes are exposed to AT.
 
 ## Component tokens

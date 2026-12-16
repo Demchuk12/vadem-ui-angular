@@ -159,6 +159,7 @@
   /* -------------------------------------------------------------- scroll */
 
   .vd-table-scroll {
+    position: relative; /* clips absolutely positioned content, e.g. visually hidden labels */
     max-inline-size: 100%;
     overflow: auto;
     overscroll-behavior-inline: contain;
