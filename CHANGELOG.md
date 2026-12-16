@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Button: the 44px touch area of an icon-only button no longer covers the edge of the button or
+  input next to it.
+- Button: the label of a hovered pressed button keeps 4.5:1 contrast on the page background too,
+  not only on a card.
+
 ## 0.11.0 - 2026-12-16
 
 ### Added

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openGallery } from './fixtures';
 
@@ -45,6 +46,26 @@ test.describe('button', () => {
     expect(unpressedBg).not.toBe(pressedBg);
   });
 
+  for (const theme of ['light', 'dark'] as const) {
+    test(`a hovered pressed toggle keeps label contrast on the page background (${theme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openGallery(page, 'button', theme);
+      const pin = page.getByRole('button', { name: 'Закріплено' });
+      // The page background is the darkest place for the translucent fill.
+      await pin.evaluate((el) => {
+        el.parentElement!.style.background = 'var(--vd-color-bg)';
+      });
+      await pin.hover();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.vd-button[aria-pressed="true"]')
+        .withRules('color-contrast')
+        .analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+    });
+  }
+
   test('forced colors keeps a visible boundary', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openGallery(page, 'button');
@@ -52,4 +73,34 @@ test.describe('button', () => {
     const border = await primary.evaluate((el) => getComputedStyle(el).borderTopStyle);
     expect(border).toBe('solid');
   });
+});
+
+test.describe('Touch area of icon-only buttons', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  for (const dir of ['ltr', 'rtl']) {
+    test(`grows to 44px, never over a neighbouring control (${dir})`, async ({ page }) => {
+      await openGallery(page, 'schedule', 'dark', dir);
+      test.skip(
+        !(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)),
+        'the browser does not emulate a coarse pointer',
+      );
+      const buttons = page.locator('.vd-schedule__nav').first().getByRole('button');
+      await buttons.first().scrollIntoViewIfNeeded();
+      const result = await buttons.evaluateAll((all) => ({
+        edgesKept: all.every((el) => {
+          const { left, right, top, height } = el.getBoundingClientRect();
+          return [left + 1, right - 1].every((x) =>
+            el.contains(document.elementFromPoint(x, top + height / 2)),
+          );
+        }),
+        heights: all
+          .filter((el) => el.hasAttribute('data-icon-only'))
+          .map((el) => parseFloat(getComputedStyle(el, '::after').height)),
+      }));
+      expect(result.edgesKept).toBe(true);
+      expect(result.heights.length).toBeGreaterThan(0);
+      for (const height of result.heights) expect(height).toBeGreaterThanOrEqual(44);
+    });
+  }
 });

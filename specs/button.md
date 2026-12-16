@@ -46,16 +46,16 @@ any consumer listener runs and its default action (navigation, form submit) is p
 
 ## States
 
-| State          | Reflected as                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------- |
-| variant / size | `data-variant`, `data-size`                                                                             |
-| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading)                                  |
-| focus-visible  | `:focus-visible` - accent outline with offset                                                           |
-| active         | `:active` - press scale (`--vd-press-scale`)                                                            |
-| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                          |
-| loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered |
-| pressed        | `aria-pressed="true"` — accent subtle fill, accent text and tinted border on `secondary`/`ghost`        |
-| icon only      | `data-icon-only`                                                                                        |
+| State          | Reflected as                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| variant / size | `data-variant`, `data-size`                                                                                                                                  |
+| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading)                                                                                       |
+| focus-visible  | `:focus-visible` - accent outline with offset                                                                                                                |
+| active         | `:active` - press scale (`--vd-press-scale`)                                                                                                                 |
+| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                                                                               |
+| loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered                                                      |
+| pressed        | `aria-pressed="true"` — accent subtle fill, accent text and tinted border on `secondary`/`ghost`; on hover the text darkens (lightens in dark) with the fill |
+| icon only      | `data-icon-only`                                                                                                                                             |
 
 ## Keyboard
 
@@ -74,6 +74,10 @@ leave the tab order. Loading buttons stay focusable (focus is not lost) but don'
 
 Slot spacing compensates for icon whitespace only on labelled buttons. Icon-only controls
 stay square in flex layouts, including when their icon uses an edge slot.
+
+On touch screens (`pointer: coarse`) an icon-only button takes taps in a 44px area around it while
+its size stays the same. The area does not grow towards an adjacent sibling `.vd-button` or
+`.vd-input`, so it never covers a neighbour's edge; it still grows on the other sides.
 
 ## Component tokens
 
