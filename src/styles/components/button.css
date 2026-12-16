@@ -129,6 +129,15 @@
     flex-shrink: 0;
   }
 
+  /* A finger needs 44px: the hit area grows, the button does not. */
+  @media (pointer: coarse) {
+    .vd-button[data-icon-only]::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+  }
+
   .vd-button:where(:not([data-size='sm'], [data-size='lg'])) .vd-icon {
     --vd-icon-size: calc(var(--vd-space-4) + var(--vd-space-0-5));
   }
@@ -156,8 +165,8 @@
     --vd-button-bg: var(--vd-color-action-subtle);
     --vd-button-bg-hover: color-mix(
       in oklch,
-      var(--vd-color-action-subtle) 80%,
-      var(--vd-color-action) 20%
+      var(--vd-color-action-subtle) 92%,
+      var(--vd-color-action) 8%
     );
     --vd-button-fg: var(--vd-color-action-text);
     --vd-button-fg-hover: var(--vd-color-action-text);
