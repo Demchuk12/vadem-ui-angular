@@ -71,7 +71,7 @@ const en = {
       regionsEmpty: 'No matching cities',
       regionsOptions: { kyiv: 'Kyiv', lviv: 'Lviv', odesa: 'Odesa', kharkiv: 'Kharkiv' },
       tagLabel: 'Release tag',
-      tagPlaceholder: 'v0.10.0',
+      tagPlaceholder: 'v0.10.1',
       tagHint: 'Native <input> with recessed well relief.',
     },
     data: {
@@ -109,7 +109,7 @@ const en = {
     },
     overlays: {
       dialogBtn: 'Open native dialog',
-      dialogTitle: 'Publish release v0.10.0?',
+      dialogTitle: 'Publish release v0.10.1?',
       dialogDesc:
         'Built on <dialog>. Centered with damped-spring motion on desktop, swipeable bottom sheet on phones.',
       dialogBody:
@@ -278,7 +278,7 @@ const uk: Copy = {
       regionsEmpty: 'Міст не знайдено',
       regionsOptions: { kyiv: 'Київ', lviv: 'Львів', odesa: 'Одеса', kharkiv: 'Харків' },
       tagLabel: 'Тег релізу',
-      tagPlaceholder: 'v0.10.0',
+      tagPlaceholder: 'v0.10.1',
       tagHint: 'Нативний <input> із тактильною заглибленою поверхнею.',
     },
     data: {
@@ -316,7 +316,7 @@ const uk: Copy = {
     },
     overlays: {
       dialogBtn: 'Відкрити нативний діалог',
-      dialogTitle: 'Опублікувати реліз v0.10.0?',
+      dialogTitle: 'Опублікувати реліз v0.10.1?',
       dialogDesc:
         'Нативний <dialog>. По центру з пружинною анімацією на десктопі, нижній аркуш зі свайпом на телефонах.',
       dialogBody:

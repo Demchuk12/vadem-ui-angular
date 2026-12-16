@@ -65,7 +65,7 @@ function ngAdd(options = {}) {
 
     if (locale === 'uk') {
       logger?.info(
-        'Tip: enable Ukrainian component labels with provideVdLocale(VD_LOCALE_UK) in app.config.ts.',
+        'Tip: enable Ukrainian component labels with provideVdLocale(vdLocaleUk) in app.config.ts.',
       );
     }
     return tree;

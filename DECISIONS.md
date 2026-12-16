@@ -2188,7 +2188,7 @@ Three additions requested to close remaining real-product gaps before 1.0:
 - `ng add @vadem/ui` (`projects/ui/schematics/`): zero-dependency CommonJS
   schematic copied into `dist/ui/schematics/` that adds `@vadem/ui/styles.css`
   to `angular.json`, writes the chosen `--vd-hue-accent` preset into the app's
-  global stylesheet, and prints the `provideVdLocale(VD_LOCALE_UK)` tip.
+  global stylesheet, and prints the `provideVdLocale(vdLocaleUk)` tip.
 
 ### D170 — Defect fixes and visual polish (Kanban FLIP, Schedule blocks, Chart labels, 12px spacing, dark Segmented, Chart palette) (2026-12-16)
 

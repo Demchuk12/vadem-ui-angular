@@ -158,7 +158,7 @@ export default class Landing {
   protected readonly showcaseTab = signal('forms');
   protected readonly showcaseEnv = signal<string | null>('prod');
   protected readonly showcaseCities = signal<string[]>(['kyiv', 'lviv']);
-  protected readonly showcaseTag = signal('v0.10.0');
+  protected readonly showcaseTag = signal('v0.10.1');
 
   protected readonly chartSeries = computed(() => [
     { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
@@ -168,8 +168,7 @@ export default class Landing {
   protected readonly stylesSnippet = computed(
     () => `@import '@vadem/ui/styles.css';\n\n:root {\n  --vd-hue-accent: ${this.hue()};\n}`,
   );
-  protected readonly localeSnippet =
-    `import { provideVdLocale, VD_LOCALE_UK } from '@vadem/ui/locale';\n\nproviders: [provideVdLocale(VD_LOCALE_UK)]`;
+  protected readonly localeSnippet = `import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';\n\nproviders: [provideVdLocale(vdLocaleUk)]`;
 
   constructor() {
     const doc = inject(DOCUMENT);

@@ -34,7 +34,7 @@
         "message": "Choose default UI locale:",
         "type": "list",
         "items": [
-          { "value": "uk", "label": "Ukrainian (VD_LOCALE_UK)" },
+          { "value": "uk", "label": "Ukrainian (vdLocaleUk)" },
           { "value": "en", "label": "English (built-in default)" }
         ]
       }

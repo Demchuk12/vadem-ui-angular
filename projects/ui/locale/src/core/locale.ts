@@ -27,6 +27,11 @@ export interface VdLocale {
     resultsText: (count: number) => string;
   };
   breadcrumbs: { label: string };
+  bulkBar: {
+    label: string;
+    selectionLabel: (count: number) => string;
+    clearLabel: string;
+  };
   calendar: { previousLabel: string; nextLabel: string };
   characterCount: {
     countText: (used: number, limit: number | null) => string;
@@ -218,6 +223,11 @@ export const vdLocaleEn: VdLocale = {
       }),
   },
   breadcrumbs: { label: 'Breadcrumb' },
+  bulkBar: {
+    label: 'Bulk actions',
+    selectionLabel: (count) => `${count} selected`,
+    clearLabel: 'Clear selection',
+  },
   calendar: { previousLabel: 'Previous month', nextLabel: 'Next month' },
   characterCount: {
     countText: (used, limit) =>
@@ -432,6 +442,11 @@ export const vdLocaleUk: VdLocale = {
       }),
   },
   breadcrumbs: { label: 'Навігаційний ланцюжок' },
+  bulkBar: {
+    label: 'Масові дії',
+    selectionLabel: (count) => `Обрано: ${count}`,
+    clearLabel: 'Скасувати вибір',
+  },
   calendar: { previousLabel: 'Попередній місяць', nextLabel: 'Наступний місяць' },
   characterCount: {
     countText: (used, limit) =>

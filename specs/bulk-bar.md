@@ -24,14 +24,14 @@ the built-in clear button or `Escape`.
 
 ## Props
 
-| Name             | Type                       | Default               | Notes                                                |
-| ---------------- | -------------------------- | --------------------- | ---------------------------------------------------- |
-| `count`          | `number` (required)        | —                     | Hides the bar when `<= 0`.                           |
-| `label`          | `string`                   | `'Bulk actions'`      | `aria-label` of the landmark region; localize.       |
-| `selectionLabel` | `(count: number) => string`| `` `${n} selected` `` | Live status formatter; localize.                     |
-| `clearLabel`     | `string`                   | `'Clear selection'`   | Text of the built-in clear button; localize.         |
-| `showClear`      | `boolean`                  | `true`                | Hide if the consumer renders its own clear control.  |
-| `sticky`         | `boolean`                  | `false`               | Docks to the bottom edge with safe-area bottom inset.|
+| Name             | Type                        | Default                          | Notes                                                 |
+| ---------------- | --------------------------- | -------------------------------- | ----------------------------------------------------- |
+| `count`          | `number` (required)         | —                                | Hides the bar when `<= 0`.                            |
+| `label`          | `string`                    | locale: `bulkBar.label`          | `aria-label` of the landmark region.                  |
+| `selectionLabel` | `(count: number) => string` | locale: `bulkBar.selectionLabel` | Live status formatter.                                |
+| `clearLabel`     | `string`                    | locale: `bulkBar.clearLabel`     | Text of the built-in clear button.                    |
+| `showClear`      | `boolean`                   | `true`                           | Hide if the consumer renders its own clear control.   |
+| `sticky`         | `boolean`                   | `false`                          | Docks to the bottom edge with safe-area bottom inset. |
 
 ## Events
 

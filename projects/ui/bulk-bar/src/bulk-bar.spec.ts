@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 import { VdBulkBar } from './bulk-bar';
 
 describe('VdBulkBar', () => {
@@ -42,5 +43,24 @@ describe('VdBulkBar', () => {
 
     bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(fixture.componentInstance.cleared()).toBe(2);
+  });
+
+  it('takes default strings from the active locale', async () => {
+    const texts = async () => {
+      const fixture = TestBed.createComponent(VdBulkBar);
+      fixture.componentRef.setInput('count', 2);
+      await fixture.whenStable();
+      const bar = fixture.nativeElement as HTMLElement;
+      return [
+        bar.getAttribute('aria-label'),
+        bar.querySelector('[role="status"]')?.textContent?.trim(),
+        bar.querySelector('.vd-bulk-bar__clear')?.textContent?.trim(),
+      ];
+    };
+    expect(await texts()).toEqual(['Bulk actions', '2 selected', 'Clear selection']);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+    expect(await texts()).toEqual(['Масові дії', 'Обрано: 2', 'Скасувати вибір']);
   });
 });

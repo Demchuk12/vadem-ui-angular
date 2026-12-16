@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.1 - 2026-12-16
+
+### Fixed
+
+- Bulk bar: `label`, `selectionLabel` and `clearLabel` defaults now come from the active locale
+  (`bulkBar` section) instead of fixed English strings. A custom `VdLocale` written from scratch
+  needs the new section; one that spreads `vdLocaleEn` or `vdLocaleUk` does not.
+- `ng add @vadem/ui`: the Ukrainian locale tip names the real export, `vdLocaleUk`.
+
 ## 0.10.0 - 2026-12-16
 
 ### Added
