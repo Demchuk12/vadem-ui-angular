@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 - Unreleased
+
+### Added
+
+- Donut chart: `colors` input, parallel to `categories`, for parts that already have a color in
+  the application. The merged remainder stays neutral.
+- Icons: `car`, `coffee`, `house`, `message-circle`.
+
 ## 0.10.2 - 2026-12-16
 
 ### Fixed

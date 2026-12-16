@@ -88,6 +88,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
                   vector-effect="non-scaling-stroke"
                   [attr.d]="arc.d"
                   [attr.data-series]="arc.slot"
+                  [style.--vd-chart-series]="color($index)"
                   [attr.data-active]="active() === $index ? '' : null"
                   [attr.data-muted]="active() >= 0 && active() !== $index ? '' : null"
                   [style.--vd-donut-dx.px]="arc.dx"
@@ -115,7 +116,11 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
               [style.--vd-donut-tip-cos]="tip.cos"
             >
               <span class="vd-chart__tooltip-row">
-                <span class="vd-chart__key" [attr.data-series]="slot(active())"></span>
+                <span
+                  class="vd-chart__key"
+                  [attr.data-series]="slot(active())"
+                  [style.--vd-chart-series]="color(active())"
+                ></span>
                 <span class="vd-chart__tooltip-category" dir="auto">{{ tip.slice.label }}</span>
               </span>
               <span class="vd-donut__tooltip-figures">
@@ -136,7 +141,12 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
                 (pointerenter)="active.set(i)"
                 (pointerleave)="active.set(-1)"
               >
-                <span class="vd-chart__key" aria-hidden="true" [attr.data-series]="slot(i)"></span>
+                <span
+                  class="vd-chart__key"
+                  aria-hidden="true"
+                  [attr.data-series]="slot(i)"
+                  [style.--vd-chart-series]="color(i)"
+                ></span>
                 <span class="vd-donut__name" dir="auto">{{ s.label }}</span>
                 <span class="vd-visually-hidden">: </span>
                 <span class="vd-donut__value">{{ valueText(s.value) }}</span>
@@ -157,6 +167,11 @@ export class VdDonutChart {
   readonly categories = input<readonly string[]>([]);
   /** Part sizes. Zero, negative and missing values are left out. */
   readonly values = input<readonly (number | null)[]>([]);
+  /**
+   * CSS colors the parts already have elsewhere in the application, parallel to `categories`.
+   * A part without one takes its palette slot; the merged remainder always stays neutral.
+   */
+  readonly colors = input<readonly (string | null)[]>([]);
   /** Most slices drawn (2..8); past it the smallest parts merge into one "Other" slice. */
   readonly maxSlices = input(6, { transform: numberAttribute });
   /** Value text for the centre and the list. Defaults to Intl in the locale. */
@@ -311,6 +326,11 @@ export class VdDonutChart {
   private readonly percentFormat = computed(
     () => new Intl.NumberFormat(this.locale.code, { style: 'percent', maximumFractionDigits: 0 }),
   );
+
+  protected color(index: number): string | null {
+    const slice = this.slices()[index];
+    return slice ? (this.colors()[slice.index] ?? null) : null;
+  }
 
   protected slot(index: number): string {
     const slices = this.slices();

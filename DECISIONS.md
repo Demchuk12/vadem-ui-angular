@@ -2228,3 +2228,11 @@ Approved pre-0.10 additions:
 - Cross-browser CI (`playwright.config.ts`, `.github/workflows/ci.yml`, `package.json`): adds
   `chromium`, `firefox` and `webkit` Playwright projects and runs all three in parallel in the CI
   `e2e` matrix using the existing `mcr.microsoft.com/playwright:v1.63.0-noble` image.
+
+### D172 — Donut parts may bring their own colors (2026-12-16)
+
+`VdDonutChart` takes `colors`, parallel to `categories`. The palette goes by size, so a category
+changes color from month to month and never matches the color the application shows it in
+elsewhere. Colors are matched by input position, so sorting does not move them; a part without
+one keeps its palette slot and the merged remainder stays neutral. Contrast is the application's
+job and the list always names every part.

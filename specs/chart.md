@@ -101,6 +101,7 @@ Donut (no data-table toggle: the list is the data):
 | rangeLabel (line) | string | locale: `chart.rangeLabel` | Header of the ranges column in the data table |
 | zero (line) | boolean | true | `false` fits the value axis to the data (heart rate, weight); the area rests on the plot floor. Bars always start at zero |
 | categories, values (donut) | `string[]`, `(number \| null)[]` | `[]` | Parallel; zero, negative and missing parts are left out |
+| colors (donut) | `(string \| null)[]` | `[]` | CSS colors the parts already have in the application, parallel to `categories`; a part without one takes its palette slot |
 | maxSlices (donut) | number | 6 | 2..8 slices; past it the smallest parts merge into one neutral slice |
 | totalLabel (donut) | string | locale: `chart.totalLabel` | Caption of the centre total |
 | otherLabel (donut) | string | locale: `chart.otherLabel` | Name of the merged slice |
@@ -111,7 +112,9 @@ Donut (no data-table toggle: the list is the data):
 One series uses the accent. Several use `--vd-color-chart-1..8` in order, never cycled; an
 entity keeps its slot when others are filtered out (pass series in a stable order). The palette
 is validated for color-vision deficiency in both themes (D106). A donut takes slots in order of size
-(largest first) and gives its merged remainder the neutral `data-series="rest"`. Slot 4 is 2.3:1 on the light
+(largest first) and gives its merged remainder the neutral `data-series="rest"`. When the parts already have colors elsewhere in the application
+(a budget's envelopes), pass them as `colors`, so one thing has one color on every screen; they need
+3:1 against the surface, and the remainder stays neutral. Slot 4 is 2.3:1 on the light
 surface, which the always-present legend and data table relieve. Text never takes a series
 color: values, labels and legends use text tokens; identity sits in the key beside the text.
 

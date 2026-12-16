@@ -44,11 +44,13 @@ class RangesHost {}
       [maxSlices]="3"
       [categories]="['Кава', 'Їжа', 'Таксі', 'Кіно', 'Нуль']"
       [values]="values()"
+      [colors]="colors()"
     />
   `,
 })
 class DonutHost {
   readonly values = signal<(number | null)[]>([10, 50, 25, 15, 0]);
+  readonly colors = signal<(string | null)[]>([]);
 }
 
 describe('Charts', () => {
@@ -151,5 +153,18 @@ describe('Charts', () => {
     await fixture.whenStable();
     expect(chart.querySelector('.vd-donut__list')).toBeNull();
     expect(chart.querySelector('.vd-donut__track')).not.toBeNull();
+  });
+
+  it('donut: a part keeps its own color after sorting; the rest and parts without one do not', async () => {
+    const fixture = TestBed.createComponent(DonutHost);
+    fixture.componentInstance.colors.set(['brown', 'green', null, 'red', 'blue']);
+    await fixture.whenStable();
+    const chart = (fixture.nativeElement as HTMLElement).querySelector('vd-donut-chart')!;
+    for (const marks of ['.vd-donut__slice', '.vd-donut__item .vd-chart__key']) {
+      const colors = [...chart.querySelectorAll<HTMLElement>(marks)].map((el) =>
+        el.style.getPropertyValue('--vd-chart-series'),
+      );
+      expect(colors).toEqual(['green', '', '']);
+    }
   });
 });
