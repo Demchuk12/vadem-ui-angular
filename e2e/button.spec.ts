@@ -53,3 +53,33 @@ test.describe('button', () => {
     expect(border).toBe('solid');
   });
 });
+
+test.describe('Touch area of icon-only buttons', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  for (const dir of ['ltr', 'rtl']) {
+    test(`grows to 44px, never over a neighbouring control (${dir})`, async ({ page }) => {
+      await openGallery(page, 'schedule', 'dark', dir);
+      test.skip(
+        !(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)),
+        'the browser does not emulate a coarse pointer',
+      );
+      const buttons = page.locator('.vd-schedule__nav').first().getByRole('button');
+      await buttons.first().scrollIntoViewIfNeeded();
+      const result = await buttons.evaluateAll((all) => ({
+        edgesKept: all.every((el) => {
+          const { left, right, top, height } = el.getBoundingClientRect();
+          return [left + 1, right - 1].every((x) =>
+            el.contains(document.elementFromPoint(x, top + height / 2)),
+          );
+        }),
+        heights: all
+          .filter((el) => el.hasAttribute('data-icon-only'))
+          .map((el) => parseFloat(getComputedStyle(el, '::after').height)),
+      }));
+      expect(result.edgesKept).toBe(true);
+      expect(result.heights.length).toBeGreaterThan(0);
+      for (const height of result.heights) expect(height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});

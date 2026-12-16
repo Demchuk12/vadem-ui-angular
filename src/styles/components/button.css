@@ -136,6 +136,15 @@
       position: absolute;
       inset: min(0px, calc((100% - 2.75rem) / 2));
     }
+
+    /* Not towards a neighbouring control: the later one would take the taps on its edge. */
+    :is(.vd-button, .vd-input) + .vd-button[data-icon-only]::after {
+      inset-inline-start: 0;
+    }
+
+    .vd-button[data-icon-only]:has(+ :is(.vd-button, .vd-input))::after {
+      inset-inline-end: 0;
+    }
   }
 
   .vd-button:where(:not([data-size='sm'], [data-size='lg'])) .vd-icon {

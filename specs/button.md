@@ -75,6 +75,10 @@ leave the tab order. Loading buttons stay focusable (focus is not lost) but don'
 Slot spacing compensates for icon whitespace only on labelled buttons. Icon-only controls
 stay square in flex layouts, including when their icon uses an edge slot.
 
+On touch screens (`pointer: coarse`) an icon-only button takes taps in a 44px area around it while
+its size stays the same. The area does not grow towards an adjacent sibling `.vd-button` or
+`.vd-input`, so it never covers a neighbour's edge; it still grows on the other sides.
+
 ## Component tokens
 
 | Token                                   | Default (secondary)        |

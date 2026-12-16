@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Button: the 44px touch area of an icon-only button no longer covers the edge of the button or
+  input next to it.
+
 ## 0.11.0 - 2026-12-16
 
 ### Added
