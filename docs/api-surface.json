@@ -522,6 +522,7 @@
         "selector": "vd-donut-chart",
         "inputs": [
           "categories",
+          "colors",
           "description",
           "format",
           "loading",

@@ -231,6 +231,8 @@ export interface VdDonutSlice {
   label: string;
   value: number;
   share: number;
+  /** Position of the part in the input; -1 for the merged remainder. */
+  index: number;
   /** The merged remainder ("Other") when there are more parts than slices. */
   rest: boolean;
 }
@@ -246,7 +248,7 @@ export function vdDonutSlices(
   otherLabel: string,
 ): VdDonutSlice[] {
   const parts = labels
-    .map((label, i) => ({ label, value: values[i] ?? 0 }))
+    .map((label, i) => ({ label, value: values[i] ?? 0, index: i }))
     .filter((p) => Number.isFinite(p.value) && p.value > 0)
     .sort((a, b) => b.value - a.value);
   const total = parts.reduce((sum, p) => sum + p.value, 0);
@@ -255,7 +257,7 @@ export function vdDonutSlices(
   const slices = kept.map((p) => ({ ...p, share: p.value / total, rest: false }));
   if (parts.length > limit) {
     const value = parts.slice(limit - 1).reduce((sum, p) => sum + p.value, 0);
-    slices.push({ label: otherLabel, value, share: value / total, rest: true });
+    slices.push({ label: otherLabel, value, share: value / total, index: -1, rest: true });
   }
   return slices;
 }

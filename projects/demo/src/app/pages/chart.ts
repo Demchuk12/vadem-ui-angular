@@ -137,6 +137,20 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         </article>
         <article vdCard>
           <vd-donut-chart
+            title="Конверти"
+            description="Кольори частин — ті самі, що на картках"
+            [categories]="['Продукти', 'Комуналка', 'Транспорт']"
+            [values]="[6200, 4100, 1800]"
+            [colors]="[
+              'var(--vd-color-chart-6)',
+              'var(--vd-color-chart-7)',
+              'var(--vd-color-chart-4)',
+            ]"
+            [format]="uah"
+          />
+        </article>
+        <article vdCard>
+          <vd-donut-chart
             title="Надходження"
             description="Одна частина займає все коло"
             [categories]="['Зарплата']"
