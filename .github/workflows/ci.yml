@@ -34,7 +34,7 @@ jobs:
       - run: npm run build:site
 
   e2e:
-    name: Browser tests (${{ matrix.browser }})
+    name: Browser tests (${{ matrix.browser }}, ${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     continue-on-error: ${{ matrix.browser != 'chromium' }}
@@ -42,6 +42,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3, 4]
     # Same image as local visual baselines, so fonts and rendering match.
     container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
@@ -51,14 +52,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright test --project=${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/4
         env:
           CI: 'true'
           HOME: /root
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
 
