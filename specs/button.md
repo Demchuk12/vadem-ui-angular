@@ -46,16 +46,16 @@ any consumer listener runs and its default action (navigation, form submit) is p
 
 ## States
 
-| State          | Reflected as                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------- |
-| variant / size | `data-variant`, `data-size`                                                                             |
-| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading)                                  |
-| focus-visible  | `:focus-visible` - accent outline with offset                                                           |
-| active         | `:active` - press scale (`--vd-press-scale`)                                                            |
-| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                          |
-| loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered |
-| pressed        | `aria-pressed="true"` — accent subtle fill, accent text and tinted border on `secondary`/`ghost`        |
-| icon only      | `data-icon-only`                                                                                        |
+| State          | Reflected as                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| variant / size | `data-variant`, `data-size`                                                                                                                                  |
+| hover          | `:hover` (only on `(hover: hover)` devices, not when disabled/loading)                                                                                       |
+| focus-visible  | `:focus-visible` - accent outline with offset                                                                                                                |
+| active         | `:active` - press scale (`--vd-press-scale`)                                                                                                                 |
+| disabled       | `:disabled` or `[aria-disabled="true"]` without `data-loading`                                                                                               |
+| loading        | `data-loading`, `aria-busy="true"`, `aria-disabled="true"`; label invisible (opacity), spinner centered                                                      |
+| pressed        | `aria-pressed="true"` — accent subtle fill, accent text and tinted border on `secondary`/`ghost`; on hover the text darkens (lightens in dark) with the fill |
+| icon only      | `data-icon-only`                                                                                                                                             |
 
 ## Keyboard
 

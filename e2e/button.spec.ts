@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openGallery } from './fixtures';
 
@@ -44,6 +45,26 @@ test.describe('button', () => {
     const unpressedBg = await pin.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(unpressedBg).not.toBe(pressedBg);
   });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`a hovered pressed toggle keeps label contrast on the page background (${theme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openGallery(page, 'button', theme);
+      const pin = page.getByRole('button', { name: 'Закріплено' });
+      // The page background is the darkest place for the translucent fill.
+      await pin.evaluate((el) => {
+        el.parentElement!.style.background = 'var(--vd-color-bg)';
+      });
+      await pin.hover();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.vd-button[aria-pressed="true"]')
+        .withRules('color-contrast')
+        .analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+    });
+  }
 
   test('forced colors keeps a visible boundary', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
