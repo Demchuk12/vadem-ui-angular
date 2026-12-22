@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Line chart: long category labels at the edges stay inside the chart and clear of their neighbours.
+- Copy button: the label stays next to the icon instead of floating in the space kept for the
+  longest state.
+
 ## 0.11.1 - 2026-12-17
 
 ### Fixed

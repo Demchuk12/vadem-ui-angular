@@ -39,6 +39,20 @@ async function mocked(
   await expect(page.getByRole('heading', { name: 'Copy button', exact: true })).toBeVisible();
 }
 
+test('the visible label stays next to the icon', async ({ page }) => {
+  await mocked(page);
+  // "Copied" is shorter than the resting label, whose width the slot keeps.
+  await command(page).getByRole('button').click();
+  await expect(command(page)).toHaveAttribute('data-state', 'copied');
+  const gap = await command(page).evaluate((host) => {
+    const icon = host.querySelector('.vd-copy-button__icon')!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(host.querySelector('[data-visible]')!);
+    return range.getBoundingClientRect().left - icon.right;
+  });
+  expect(gap).toBeLessThanOrEqual(12);
+});
+
 test('real Chromium clipboard receives the command and exact table identifier', async ({
   page,
   context,

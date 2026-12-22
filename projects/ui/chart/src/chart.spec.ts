@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
 import { VdBarChart } from './bar-chart';
@@ -34,6 +34,15 @@ class Host {
   `,
 })
 class RangesHost {}
+
+@Component({
+  imports: [VdLineChart],
+  template: `<vd-line-chart title="Load" [categories]="categories()" [series]="series()" />`,
+})
+class TimeHost {
+  readonly categories = signal<string[]>([]);
+  readonly series = computed(() => [{ name: 'Load', values: this.categories().map((_, i) => i) }]);
+}
 
 @Component({
   imports: [VdDonutChart],
@@ -154,6 +163,36 @@ describe('Charts', () => {
     expect(chart.querySelector('.vd-donut__list')).toBeNull();
     expect(chart.querySelector('.vd-donut__track')).not.toBeNull();
   });
+
+  it.each([
+    { px: 360, count: 24, label: (i: number) => `01:17:${10 + i} PM` },
+    // The first label moves far enough here to reach the second one.
+    { px: 800, count: 100, label: (i: number) => `2026-12-22 13:${10 + (i % 50)}:00` },
+  ])(
+    'line: long edge labels stay inside a $px px chart and clear of their neighbours',
+    async ({ px, count, label }) => {
+      const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+      try {
+        const fixture = TestBed.createComponent(TimeHost);
+        const names = Array.from({ length: count }, (_, i) => label(i));
+        fixture.componentInstance.categories.set(names);
+        await fixture.whenStable();
+        const labels = [
+          ...(fixture.nativeElement as HTMLElement).querySelectorAll('.vd-chart__axis text'),
+        ].filter((el) => el.textContent?.includes(':'));
+        const half = (names[0].length * 7.4) / 2;
+        const xs = labels.map((el) => Number(el.getAttribute('x')));
+        expect(labels[0].textContent?.trim()).toBe(names[0]);
+        expect(labels.at(-1)!.textContent?.trim()).toBe(names.at(-1));
+        expect(xs.length).toBeGreaterThan(2);
+        expect(xs[0]).toBeGreaterThanOrEqual(half);
+        expect(xs.at(-1)).toBeLessThanOrEqual(px - half);
+        xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThanOrEqual(half * 2));
+      } finally {
+        width.mockRestore();
+      }
+    },
+  );
 
   it('donut: a part keeps its own color after sorting; the rest and parts without one do not', async () => {
     const fixture = TestBed.createComponent(DonutHost);

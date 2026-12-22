@@ -106,6 +106,12 @@ export abstract class VdChartBase {
     return `${this.categories()[index]}: ${values}${note ? `; ${note}` : ''}`;
   }
 
+  /** Centre of a label near `x`, moved inwards just enough to stay inside the chart. */
+  protected keepInside(x: number, text: string): number {
+    const half = (text.length * CHAR_PX) / 2;
+    return Math.max(half, Math.min(x, this.width() - half));
+  }
+
   /** Trim an axis label to fit `maxPx` so long categories never spill outside the SVG box. */
   protected truncateLabel(text: string, maxPx: number): string {
     const maxChars = Math.max(1, Math.floor(maxPx / CHAR_PX));

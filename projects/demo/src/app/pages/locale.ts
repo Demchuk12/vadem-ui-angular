@@ -96,7 +96,7 @@ class UkrainianPanel {}
       <div class="demo-section__head">
         <h2 id="locale-setup">Setup</h2>
       </div>
-      <pre><code>{{ setup }}</code></pre>
+      <pre tabindex="0"><code>{{ setup }}</code></pre>
     </section>
   `,
   styles: `

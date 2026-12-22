@@ -23,7 +23,7 @@ from assistive technology. Button has a persistent action-name prefix and type=b
 | errorLabel   | string         | Try again                                             | Visible retry label after failure                                       |
 | errorMessage | string         | Could not copy. Select the text and copy it manually. | Polite error announcement and icon-only title                           |
 
-No projected content. Visible state labels reserve shared geometry; icon-only has fixed Button
+No projected content. Visible state labels reserve shared geometry and start next to the icon; icon-only has fixed Button
 geometry. Long localized text wraps within the available width. Consumers keep the source text
 selectable when possible, especially if Clipboard API is unavailable or denied.
 
