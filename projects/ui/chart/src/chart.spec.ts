@@ -36,6 +36,15 @@ class Host {
 class RangesHost {}
 
 @Component({
+  imports: [VdLineChart],
+  template: `<vd-line-chart title="Load" [categories]="categories" [series]="series" />`,
+})
+class TimeHost {
+  readonly categories = Array.from({ length: 24 }, (_, i) => `01:17:${10 + i} PM`);
+  readonly series = [{ name: 'Load', values: this.categories.map((_, i) => i) }];
+}
+
+@Component({
   imports: [VdDonutChart],
   providers: [vdLocaleProvider(vdLocaleUk)],
   template: `
@@ -153,6 +162,26 @@ describe('Charts', () => {
     await fixture.whenStable();
     expect(chart.querySelector('.vd-donut__list')).toBeNull();
     expect(chart.querySelector('.vd-donut__track')).not.toBeNull();
+  });
+
+  it('line: long labels at the edges stay inside the chart and clear of their neighbours', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360);
+    try {
+      const fixture = TestBed.createComponent(TimeHost);
+      await fixture.whenStable();
+      const labels = [
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll('.vd-chart__axis text'),
+      ].filter((el) => el.textContent?.includes('PM'));
+      const half = (11 * 7.4) / 2;
+      const xs = labels.map((el) => Number(el.getAttribute('x')));
+      expect(labels.at(-1)!.textContent?.trim()).toBe('01:17:33 PM');
+      expect(xs.length).toBeGreaterThan(2);
+      expect(xs[0]).toBeGreaterThanOrEqual(half);
+      expect(xs.at(-1)).toBeLessThanOrEqual(360 - half);
+      xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThanOrEqual(half * 2));
+    } finally {
+      width.mockRestore();
+    }
   });
 
   it('donut: a part keeps its own color after sorting; the rest and parts without one do not', async () => {

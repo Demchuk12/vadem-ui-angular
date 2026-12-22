@@ -16,6 +16,8 @@
     display: grid;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+    /* The slot is as wide as the longest state; the text stays next to the icon. */
+    text-align: start;
   }
   .vd-copy-button__labels > span {
     grid-area: 1 / 1;

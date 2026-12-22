@@ -263,9 +263,15 @@ export class VdLineChart extends VdChartBase {
   protected readonly categoryTicks = computed(() => {
     const every = this.labelEvery(this.box().x1 - this.box().x0);
     return this.xs()
-      .map((x, index) => ({ index, x }))
+      .map((x, index) => ({ index, x: this.keepInside(x, this.categories()[index] ?? '') }))
       .filter((c) => c.index % every === 0 || c.index === this.count() - 1)
-      .filter((c, i, all) => i === all.length - 1 || all[all.length - 1].index - c.index >= every);
+      .filter((c, i, all) => {
+        const last = all[all.length - 1];
+        // The last label may have moved inwards, so check the pixels too, not only the index.
+        return (
+          c === last || (last.index - c.index >= every && last.x - c.x >= this.categoryWidth())
+        );
+      });
   });
 
   /** Active point of every series, else the last point (current period). */

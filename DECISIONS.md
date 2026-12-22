@@ -2096,6 +2096,7 @@ pressable controls read as distinct tactile surfaces.
 
 Approved Phase 2 removes generic circle-badge and washed-accent chart motifs in
 favor of Vadem's geometric block language:
+
 - `VdEmptyState` (and the Card empty specimen) replaces its accent-tinted circle
   with a raised rounded-square tile (`--vd-radius-surface`,
   `--vd-color-surface-raised`, `--vd-color-border-strong`, `--vd-highlight-top`).
@@ -2111,6 +2112,7 @@ favor of Vadem's geometric block language:
 
 Approved Phase 3 reduces nested "box in a box" composition in the demo screens
 without touching library components:
+
 - Dashboard: the chart and the activity feed sit on the page itself (card chrome
   neutralised through `--vd-card-*` tokens) and are separated by one hairline
   (inline-start on wide containers, block-start under 52rem). The feed replaces
@@ -2143,6 +2145,7 @@ cross-fade. Under `prefers-reduced-motion: reduce`, all motion tokens resolve to
 
 Approved Phase 5 adds three everyday product patterns composed strictly from
 existing Vadem components without expanding library public APIs:
+
 - `Table`: selecting one or more rows reveals a contextual bulk action region
   (`Позначити оплаченим`, `Архівувати` with Undo Toast, `Скасувати вибір`) with
   `@starting-style` entrance.
@@ -2161,6 +2164,7 @@ Below `40rem` (matching `dialog.css`'s sheet breakpoint), `Select` and
 `max-block-size: min(24rem, 55dvh)`, top-only radius, safe-area bottom padding,
 and medium-height touch targets) while keeping native `popover="auto"`, light
 dismiss, and the full APG keyboard/focus contract intact with zero API changes:
+
 - Motion uses plain `--vd-duration-slow var(--vd-ease-out)` slide-up from
   `translate: 0 100%` (no spring overshoot so the bottom edge never detaches),
   and snaps statically under `prefers-reduced-motion: reduce`.
@@ -2175,6 +2179,7 @@ dismiss, and the full APG keyboard/focus contract intact with zero API changes:
 ### D169 — Option groups, Bulk bar entry point and `ng add @vadem/ui` schematic (2026-12-16)
 
 Three additions requested to close remaining real-product gaps before 1.0:
+
 - `VdOptionGroup` (`@vadem/ui/select`): renders `role="group"` with
   `aria-labelledby`, hairline separators between visible groups, and automatic
   `[hidden]` when filtering hides every child `VdOption` in Combobox or
@@ -2193,6 +2198,7 @@ Three additions requested to close remaining real-product gaps before 1.0:
 ### D170 — Defect fixes and visual polish (Kanban FLIP, Schedule blocks, Chart labels, 12px spacing, dark Segmented, Chart palette) (2026-12-16)
 
 Targeted fixes addressing functional defects and visual details before 0.10:
+
 - `Kanban` (`projects/ui/kanban/src/kanban.ts`): captures `this.places = this.takePlaces()`
   synchronously inside `request()` before emitting `cardMove` (with the `effect()` kept as a
   fallback when `columns` changes externally), eliminating the FLIP animation race on menu moves.
@@ -2217,6 +2223,7 @@ Targeted fixes addressing functional defects and visual details before 0.10:
 ### D171 — Button pressed state (`[pressed]`), 0.10 changelog and cross-browser CI (2026-12-16)
 
 Approved pre-0.10 additions:
+
 - `Button` (`projects/ui/button/src/button.ts`, `src/styles/components/button.css`,
   `specs/button.md`): adds optional `pressed = input<boolean | null>(null)` on `<button vdButton>`,
   reflecting `aria-pressed="true" | "false"` when non-null while preserving direct
@@ -2236,3 +2243,14 @@ changes color from month to month and never matches the color the application sh
 elsewhere. Colors are matched by input position, so sorting does not move them; a part without
 one keeps its palette slot and the merged remainder stays neutral. Contrast is the application's
 job and the list always names every part.
+
+### D173 — Line chart edge labels move inwards; copy labels start at the icon (2026-12-22)
+
+From the design audit of 2026-12-22:
+
+- `LineChart`: the first and last points sit on the plot edges, so a centred label such as
+  `01:17:46 PM` spilled out of the card. The label moves inwards only by the overflow and stays
+  centred otherwise; switching to `text-anchor: start/end` would also shift short labels that fit.
+  A neighbour closer than one label width is dropped.
+- `CopyButton`: the label slot keeps the width of the longest state so the button does not jump.
+  Centring in that slot left about 32px between the icon and "Copy", so the text aligns to the start.

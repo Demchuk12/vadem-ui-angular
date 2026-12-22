@@ -123,7 +123,8 @@ color: values, labels and legends use text tokens; identity sits in the key besi
 Bars at most 24px thick with a 2px rounded data end and a square baseline; 2px surface gaps
 between grouped bars and stacked segments. Lines 2px with round joins; dots 8px with a 2px
 surface ring. Non-zero grid lines are 1px dashed (`2 3`) in the border color; zero is 1px solid and a step stronger. Category
-labels are thinned so they never overlap; horizontal bars reserve up to 40% for names.
+labels are thinned so they never overlap; horizontal bars reserve up to 40% for names. An edge label
+of a line chart moves inwards just enough to stay inside the chart.
 Lines get direct end labels for 2–4 series; labels that would collide are dropped (the legend
 still names every series).
 
