@@ -28,7 +28,7 @@ import { VdToaster } from '@vadem/ui/toast';
         <p class="vd-eyebrow">[vdPopoverTrigger] · [vdPopover]</p>
         <h2 id="examples">Examples</h2>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton [vdPopoverTrigger]="share">
           <vd-icon name="external-link" slot="start" />Поділитися
         </button>
@@ -102,7 +102,7 @@ import { VdToaster } from '@vadem/ui/toast';
         <p class="vd-eyebrow">form inside · RTL</p>
         <h2 id="content">Form, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <button vdButton [vdPopoverTrigger]="rename">Перейменувати</button>
           <div vdPopover #rename="vdPopover" aria-label="Перейменувати проєкт" class="demo-pop">
@@ -199,6 +199,6 @@ export default class PopoverPage {
   protected readonly examplePlacement = signal<'bottom' | 'top' | 'start' | 'end'>('bottom');
 
   readonly workshopProperties = [
-    workshopChoice('Позиція вікна', this.examplePlacement, ['bottom', 'top', 'start', 'end']),
+    workshopChoice('Popover position', this.examplePlacement, ['bottom', 'top', 'start', 'end']),
   ];
 }

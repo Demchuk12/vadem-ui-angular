@@ -150,9 +150,14 @@ export default class ElevationPage {
       surface: '--vd-color-surface-raised',
       inset: false,
     },
-    { label: 'Large', token: '--vd-shadow-lg', surface: '--vd-color-surface-overlay', inset: false },
+    {
+      label: 'Large',
+      token: '--vd-shadow-lg',
+      surface: '--vd-color-surface-overlay',
+      inset: false,
+    },
   ];
   protected readonly showHighlight = signal(true);
 
-  readonly workshopProperties = [workshopToggle('Внутрішнє підсвічування', this.showHighlight)];
+  readonly workshopProperties = [workshopToggle('Inner highlight', this.showHighlight)];
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Copy button: a one-line label stays level with the icon when another state wraps to two lines.
+
 ## 0.11.2 - 2026-12-22
 
 ### Fixed

@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdBarChart, VdDonutChart, VdLineChart, VdSparkline } from '@vadem/ui/chart';
 import { VdStat } from '@vadem/ui/stat';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
 
 @Component({
   selector: 'demo-chart',
-  imports: [VD_CARD, VdBarChart, VdDonutChart, VdLineChart, VdSparkline, VdStat],
+  imports: [DemoUkrainian, VD_CARD, VdBarChart, VdDonutChart, VdLineChart, VdSparkline, VdStat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -26,7 +27,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
       <div class="demo-section__head">
         <h2 id="chart-bars">Bars</h2>
       </div>
-      <div class="demo-chart-grid">
+      <div lang="uk" class="demo-chart-grid">
         <article vdCard>
           <vd-bar-chart
             [orientation]="exampleOrientation()"
@@ -71,7 +72,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
       <div class="demo-section__head">
         <h2 id="chart-lines">Lines</h2>
       </div>
-      <div class="demo-chart-grid">
+      <div lang="uk" class="demo-chart-grid">
         <article vdCard>
           <vd-line-chart
             title="Активні користувачі"
@@ -112,7 +113,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
           six parts the smallest merge into a neutral “Інше” category.
         </p>
       </div>
-      <div class="demo-chart-grid">
+      <div lang="uk" class="demo-chart-grid">
         <article vdCard>
           <vd-donut-chart
             title="Витрати за грудень"
@@ -168,7 +169,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
           Trend in muted ink, the current period in the accent. Read as one image with a summary.
         </p>
       </div>
-      <div class="demo-chart-stats">
+      <div lang="uk" class="demo-chart-stats">
         <article vdCard>
           <vd-stat label="Дохід" value="₴ 48 920" delta="+12,4%" caption="за тиждень">
             <vd-sparkline label="Дохід за 12 тижнів, ₴ тис." [values]="revenue" />
@@ -283,6 +284,6 @@ export default class ChartPage {
   protected readonly exampleOrientation = signal<'vertical' | 'horizontal'>('vertical');
 
   readonly workshopProperties = [
-    workshopChoice('Орієнтація графіка', this.exampleOrientation, ['vertical', 'horizontal']),
+    workshopChoice('Chart orientation', this.exampleOrientation, ['vertical', 'horizontal']),
   ];
 }

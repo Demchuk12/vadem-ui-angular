@@ -31,7 +31,7 @@ import { VdOtpInput } from '@vadem/ui/otp-input';
         <h2 id="otp-confirmation">Enter the code in one step</h2>
         <p>Leading zeros stay intact. Enter the full code, then confirm when you are ready.</p>
       </div>
-      <form class="demo-panel demo-otp-stack" (submit)="confirm($event)">
+      <form lang="uk" class="demo-panel demo-otp-stack" (submit)="confirm($event)">
         <vd-field
           label="Код підтвердження"
           hint="Уведіть 6 цифр із повідомлення. Можна вставити весь код."
@@ -68,7 +68,7 @@ import { VdOtpInput } from '@vadem/ui/otp-input';
         <p class="vd-eyebrow">Sizes and states</p>
         <h2 id="otp-states">Short codes, clear feedback</h2>
       </div>
-      <div class="demo-grid demo-otp-stack" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid demo-otp-stack" style="--demo-min: 20rem">
         <div class="demo-panel">
           <vd-field label="Код із 4 цифр" hint="Компактний розмір">
             <input vdOtpInput length="4" size="sm" value="0042" />
@@ -104,7 +104,7 @@ import { VdOtpInput } from '@vadem/ui/otp-input';
         <p class="vd-eyebrow">Signal Forms</p>
         <h2 id="otp-signal">Keep validation with your form</h2>
       </div>
-      <div class="demo-panel demo-otp-stack">
+      <div lang="uk" class="demo-panel demo-otp-stack">
         <vd-field label="Код запрошення" hint="4 цифри" error="Укажіть рівно 4 цифри">
           <input vdOtpInput length="4" [formField]="invitationForm.code" />
         </vd-field>
@@ -123,7 +123,7 @@ import { VdOtpInput } from '@vadem/ui/otp-input';
         <p class="vd-eyebrow">Real content</p>
         <h2 id="otp-content">A stable digit order in either direction</h2>
       </div>
-      <div class="demo-grid demo-otp-stack" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid demo-otp-stack" style="--demo-min: 22rem">
         <div class="demo-panel">
           <vd-field
             label="Код для підтвердження доступу до спільного простору української команди"

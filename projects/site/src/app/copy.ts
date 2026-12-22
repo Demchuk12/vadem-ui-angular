@@ -1,17 +1,19 @@
-/** All page copy. `uk` must satisfy the same shape as `en`, so no key can be left untranslated. */
+/** All page copy; `backticks` mark code. `uk` must satisfy the same shape as `en`, so no key can be left untranslated. */
 
 import { VD_VERSION } from '@vadem/ui';
+import meta from '../meta.json';
 
 export type Lang = 'en' | 'uk';
 
 const en = {
-  htmlTitle: 'Vadem: accessible Angular components on native elements',
+  ...meta.en,
   skip: 'Skip to content',
   nav: {
     label: 'Site',
     components: 'Components',
     usage: 'Usage',
     roadmap: 'Roadmap',
+    menu: 'Menu',
     langSwitch: 'Українською',
     theme: { dark: 'Theme: dark', light: 'Theme: light' },
   },
@@ -38,7 +40,7 @@ const en = {
     cancel: 'Cancel',
     reset: 'Reset',
     hue: 'Accent hue',
-    hueHint: 'Pick a preset or drag to tune --vd-hue-accent live.',
+    hueHint: 'Pick a preset or drag to tune `--vd-hue-accent` live.',
     presetsLabel: 'Accent presets',
     presets: {
       forest: 'Forest',
@@ -58,9 +60,9 @@ const en = {
     lead: 'Switch tabs, filter options, open the native dialog or trigger a toast. Everything below uses the same tokens and accent hue you choose above.',
     tabsLabel: 'Component categories',
     tabs: {
-      forms: 'Forms & choice',
-      data: 'Data & charts',
-      overlays: 'Overlays & feedback',
+      forms: 'Forms',
+      data: 'Data',
+      overlays: 'Overlays',
     },
     forms: {
       envLabel: 'Environment',
@@ -71,8 +73,8 @@ const en = {
       regionsEmpty: 'No matching cities',
       regionsOptions: { kyiv: 'Kyiv', lviv: 'Lviv', odesa: 'Odesa', kharkiv: 'Kharkiv' },
       tagLabel: 'Release tag',
-      tagPlaceholder: 'v0.10.1',
-      tagHint: 'Native <input> with recessed well relief.',
+      tagPlaceholder: `v${VD_VERSION}`,
+      tagHint: 'A native <input>, styled as a recessed field.',
     },
     data: {
       stats: [
@@ -109,7 +111,7 @@ const en = {
     },
     overlays: {
       dialogBtn: 'Open native dialog',
-      dialogTitle: 'Publish release v0.10.1?',
+      dialogTitle: `Publish release v${VD_VERSION}?`,
       dialogDesc:
         'Built on <dialog>. Centered with damped-spring motion on desktop, swipeable bottom sheet on phones.',
       dialogBody:
@@ -133,7 +135,7 @@ const en = {
       {
         claim: 'Native elements first',
         proof:
-          'A Vadem button is a <button>, a dialog is a <dialog>, tooltips use the Popover API. Behaviour you would otherwise reimplement comes from the browser.',
+          'A Vadem button is a `<button>`, a dialog is a `<dialog>`, tooltips use the Popover API. Behaviour you would otherwise reimplement comes from the browser.',
       },
       {
         claim: 'Accessibility is a requirement',
@@ -143,23 +145,24 @@ const en = {
       {
         claim: 'Independent accents and surfaces',
         proof:
-          'Set --vd-hue-accent for actions and focus and --vd-hue-neutral for surfaces. Dark and light work on the whole page or any themed subtree.',
+          'Set `--vd-hue-accent` for actions and focus and `--vd-hue-neutral` for surfaces. Dark and light work on the whole page or any themed subtree.',
       },
       {
         claim: 'CSS you can override',
         proof:
-          'Styles are plain global CSS inside @layer vd. Any unlayered rule you write wins, without !important or deep selectors.',
+          'Styles are plain global CSS inside `@layer vd`. Any unlayered rule you write wins, without `!important` or deep selectors.',
       },
     ],
   },
   install: {
-    title: 'Start in three lines',
-    lead: 'Install the package, load the layered stylesheet once, and tune your brand hue with one CSS variable.',
+    title: 'Start with one command',
+    lead: '`ng add` installs the package and adds its stylesheet. After that, one CSS variable sets your brand hue.',
     copy: 'Copy',
     copied: 'Copied',
+    failed: 'Failed',
     steps: {
-      pkg: '1. Install package',
-      styles: '2. Load styles & accent hue',
+      pkg: '1. Package and styles',
+      styles: '2. Accent hue',
       locale: '3. Optional Ukrainian locale',
     },
   },
@@ -172,8 +175,7 @@ const en = {
   catalog: {
     title: 'Components',
     lead: 'Each one has a spec, keyboard tests and an axe check, in dark and light, LTR and RTL.',
-    open: 'Open in the gallery',
-    workshop: 'Open the Workshop',
+    open: 'Open the gallery',
     groups: {
       forms: 'Forms and input',
       choice: 'Selection',
@@ -206,24 +208,28 @@ const en = {
     made: 'Made in Ukraine by Vasyl Demchuk.',
     fonts: 'Manrope and JetBrains Mono under the OFL. Icons from Lucide (ISC).',
     gallery: 'Component gallery',
+    label: 'Links',
+    portfolio: 'Author’s portfolio',
+    portfolioUrl: 'https://vadem-portfolio.vercel.app/',
   },
 };
 
 export type Copy = typeof en;
 
 const uk: Copy = {
-  htmlTitle: 'Vadem: доступні Angular-компоненти на нативних елементах',
+  ...meta.uk,
   skip: 'Перейти до вмісту',
   nav: {
     label: 'Сайт',
     components: 'Компоненти',
     usage: 'Використання',
     roadmap: 'План',
+    menu: 'Меню',
     langSwitch: 'English',
     theme: { dark: 'Тема: темна', light: 'Тема: світла' },
   },
   hero: {
-    status: `Попередній випуск ${VD_VERSION}`,
+    status: `Передреліз ${VD_VERSION}`,
     title: 'Компоненти, що лишаються нативними.',
     lead: 'Vadem — бібліотека компонентів для Angular на справжніх кнопках, полях і діалогах, зі звичайним CSS у шарах і налаштовуваним кольором акценту.',
     primary: 'Переглянути компоненти',
@@ -235,17 +241,17 @@ const uk: Copy = {
     status: 'Готово',
     region: 'Регіон',
     regions: { eu: 'Європа', us: 'США Схід', asia: 'Азія' },
-    previews: 'Попередні розгортання для кожної гілки',
+    previews: 'Прев’ю-розгортання для кожної гілки',
     deploy: 'Розгорнути',
     deploying: 'Розгортання…',
     deployed: 'Розгорнуто',
     deployedToast: 'Розгортання поставлено в чергу',
-    deployedToastDesc: 'Попередня збірка виконується для обраного регіону.',
+    deployedToastDesc: 'Збирається прев’ю для обраного регіону.',
     undo: 'Повернути',
     cancel: 'Скасувати',
     reset: 'Скинути',
     hue: 'Відтінок акценту',
-    hueHint: 'Оберіть пресет або потягніть повзунок --vd-hue-accent.',
+    hueHint: 'Оберіть пресет або змініть `--vd-hue-accent` повзунком.',
     presetsLabel: 'Пресети акценту',
     presets: {
       forest: 'Ліс',
@@ -262,24 +268,24 @@ const uk: Copy = {
   },
   showcase: {
     title: 'Реальні компоненти — просто на цій сторінці',
-    lead: 'Перемикайте вкладки, фільтруйте опції, відкривайте нативний діалог чи тост. Усе нижче працює на тих самих токенах і кольорі акценту, що ви обрали вище.',
+    lead: 'Перемикайте вкладки, фільтруйте опції, відкривайте нативний діалог чи сповіщення. Усе нижче працює на тих самих токенах і кольорі акценту, що ви обрали вище.',
     tabsLabel: 'Категорії компонентів',
     tabs: {
-      forms: 'Форми та вибір',
-      data: 'Дані та графіки',
-      overlays: 'Оверлеї та відгук',
+      forms: 'Форми',
+      data: 'Дані',
+      overlays: 'Оверлеї',
     },
     forms: {
       envLabel: 'Середовище',
-      envHint: 'На вузьких екранах відкривається як нижній аркуш.',
+      envHint: 'На вузьких екранах відкривається як панель знизу.',
       envOptions: { prod: 'Продакшн', staging: 'Стейджинг', preview: 'Прев’ю' },
       regionsLabel: 'Міста доставки',
       regionsPlaceholder: 'Знайти місто…',
       regionsEmpty: 'Міст не знайдено',
       regionsOptions: { kyiv: 'Київ', lviv: 'Львів', odesa: 'Одеса', kharkiv: 'Харків' },
       tagLabel: 'Тег релізу',
-      tagPlaceholder: 'v0.10.1',
-      tagHint: 'Нативний <input> із тактильною заглибленою поверхнею.',
+      tagPlaceholder: `v${VD_VERSION}`,
+      tagHint: 'Нативний <input> із заглибленим полем.',
     },
     data: {
       stats: [
@@ -316,14 +322,14 @@ const uk: Copy = {
     },
     overlays: {
       dialogBtn: 'Відкрити нативний діалог',
-      dialogTitle: 'Опублікувати реліз v0.10.1?',
+      dialogTitle: `Опублікувати реліз v${VD_VERSION}?`,
       dialogDesc:
-        'Нативний <dialog>. По центру з пружинною анімацією на десктопі, нижній аркуш зі свайпом на телефонах.',
+        'Нативний <dialog>. По центру з пружинною анімацією на десктопі, панель знизу зі свайпом на телефонах.',
       dialogBody:
         'Фокус утримується всередині автоматично, Escape закриває вікно й повертає фокус на кнопку.',
       dialogCancel: 'Скасувати',
       dialogConfirm: 'Опублікувати',
-      toastBtn: 'Показати Undo-тост',
+      toastBtn: 'Показати сповіщення зі скасуванням',
       toastTitle: 'Реліз архівовано',
       toastDesc: 'Дію можна миттєво скасувати.',
       toastRestored: 'Реліз відновлено',
@@ -340,7 +346,7 @@ const uk: Copy = {
       {
         claim: 'Спершу нативні елементи',
         proof:
-          'Кнопка Vadem — це <button>, діалог — <dialog>, підказки працюють на Popover API. Поведінку, яку довелося б писати самому, дає браузер.',
+          'Кнопка Vadem — це `<button>`, діалог — `<dialog>`, підказки працюють на Popover API. Поведінку, яку довелося б писати самому, дає браузер.',
       },
       {
         claim: 'Доступність — це вимога',
@@ -350,24 +356,25 @@ const uk: Copy = {
       {
         claim: 'Окремі кольори для акцентів і поверхонь',
         proof:
-          'Задайте --vd-hue-accent для дій і фокуса, а --vd-hue-neutral для поверхонь. Світлу або темну тему можна вибрати для сторінки чи окремої області.',
+          'Задайте `--vd-hue-accent` для дій і фокуса, а `--vd-hue-neutral` для поверхонь. Світлу або темну тему можна вибрати для сторінки чи окремої області.',
       },
       {
         claim: 'CSS, який легко перевизначити',
         proof:
-          'Стилі — звичайний глобальний CSS у @layer vd. Будь-яке ваше правило поза шаром перемагає без !important і глибоких селекторів.',
+          'Стилі — звичайний глобальний CSS у `@layer vd`. Будь-яке ваше правило поза шаром перемагає без `!important` і глибоких селекторів.',
       },
     ],
   },
   install: {
-    title: 'Старт за три рядки',
-    lead: 'Встановіть пакет, підключіть глобальний CSS у шарах один раз і налаштуйте колір акценту однією CSS-змінною.',
+    title: 'Старт з однієї команди',
+    lead: '`ng add` встановлює пакет і підключає його стилі. Далі одна CSS-змінна задає колір вашого бренду.',
     copy: 'Копіювати',
     copied: 'Скопійовано',
+    failed: 'Помилка',
     steps: {
-      pkg: '1. Встановіть пакет',
-      styles: '2. Підключіть стилі та відтінок акценту',
-      locale: '3. Опціональна українська локаль',
+      pkg: '1. Пакет і стилі',
+      styles: '2. Відтінок акценту',
+      locale: '3. Українська локаль, за потреби',
     },
   },
   usage: {
@@ -379,12 +386,11 @@ const uk: Copy = {
   catalog: {
     title: 'Компоненти',
     lead: 'У кожного є специфікація, тести клавіатури й перевірка axe — у темній і світлій темах, LTR і RTL.',
-    open: 'Відкрити в галереї',
-    workshop: 'Відкрити Майстерню',
+    open: 'Відкрити галерею',
     groups: {
       forms: 'Форми та введення',
       choice: 'Вибір',
-      overlays: 'Оверлеї та відгук',
+      overlays: 'Оверлеї та сповіщення',
       navigation: 'Навігація та макет',
       data: 'Відображення даних',
     },
@@ -409,6 +415,9 @@ const uk: Copy = {
     made: 'Зроблено в Україні. Автор — Василь Демчук.',
     fonts: 'Manrope і JetBrains Mono за ліцензією OFL. Іконки Lucide (ISC).',
     gallery: 'Галерея компонентів',
+    label: 'Посилання',
+    portfolio: 'Портфоліо автора',
+    portfolioUrl: 'https://vadem-portfolio.vercel.app/uk',
   },
 };
 
@@ -470,7 +479,7 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
     { name: 'Reorder list', route: 'reorder-list' },
   ],
   data: [
-    { name: 'Table', route: 'table' },
+    { name: 'Table & Bulk bar', route: 'table' },
     { name: 'Schedule', route: 'schedule' },
     { name: 'Kanban', route: 'kanban' },
     { name: 'Charts', route: 'chart' },

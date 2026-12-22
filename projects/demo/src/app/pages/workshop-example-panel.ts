@@ -61,35 +61,35 @@ const ENTRY_OVERRIDES: Record<string, { entry: string; symbols: string; tag: str
 };
 
 const CHOICE_LABELS: Readonly<Record<string, string>> = {
-  all: 'Усі',
-  paid: 'Оплачено',
-  due: 'Очікує',
-  overdue: 'Прострочено',
-  draft: 'Чернетка',
-  day: 'День',
-  week: 'Тиждень',
-  month: 'Місяць',
-  agenda: 'Список',
-  vertical: 'Вертикально',
-  horizontal: 'Горизонтально',
-  sm: 'Малий',
-  md: 'Середній',
-  lg: 'Великий',
-  top: 'Згори',
-  bottom: 'Знизу',
-  start: 'На початку',
-  end: 'У кінці',
-  auto: 'Авто',
+  all: 'All',
+  paid: 'Paid',
+  due: 'Due',
+  overdue: 'Overdue',
+  draft: 'Draft',
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  agenda: 'Agenda',
+  vertical: 'Vertical',
+  horizontal: 'Horizontal',
+  sm: 'Small',
+  md: 'Medium',
+  lg: 'Large',
+  top: 'Top',
+  bottom: 'Bottom',
+  start: 'Start',
+  end: 'End',
+  auto: 'Auto',
   apple: 'Apple',
-  other: 'Інші',
-  overview: 'Огляд',
-  deploys: 'Розгортання',
-  logs: 'Логи',
-  settings: 'Налаштування',
-  locked: 'Заблоковано',
-  ready: 'Готово',
-  won: 'Перемога',
-  spent: 'Використано',
+  other: 'Other',
+  overview: 'Overview',
+  deploys: 'Deployments',
+  logs: 'Logs',
+  settings: 'Settings',
+  locked: 'Locked',
+  ready: 'Ready',
+  won: 'Won',
+  spent: 'Spent',
 };
 
 function pascalCase(slug: string): string {
@@ -105,13 +105,13 @@ function pascalCase(slug: string): string {
   imports: [VdButton, VdCopyButton, VdChoice, VdField, VdSelect, VdOption, VdInput, VdSwitch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="demo-panel" aria-label="Властивості прикладу">
-      <h2>Властивості</h2>
+    <aside class="demo-panel" aria-label="Example properties">
+      <h2>Properties</h2>
       @if (sections().length) {
-        <vd-field label="Стан прикладу">
+        <vd-field label="Example state">
           <vd-select size="sm" [value]="section()" (valueChange)="section.set($event ?? '')">
             @if (!product()) {
-              <vd-option value="">Усі стани</vd-option>
+              <vd-option value="">All states</vd-option>
             }
             @for (entry of sections(); track entry.key) {
               <vd-option [value]="entry.key">{{ entry.title }}</vd-option>
@@ -178,13 +178,13 @@ function pascalCase(slug: string): string {
           }
         }
       }
-      <h3>Полотно</h3>
-      <vd-field label="Щільність">
+      <h3>Canvas</h3>
+      <vd-field label="Density">
         <vd-select size="sm" [value]="density()" (valueChange)="density.set($event ?? '')">
-          <vd-option value="">Як у галереї</vd-option>
-          <vd-option value="compact">Компактна</vd-option>
-          <vd-option value="default">Звичайна</vd-option>
-          <vd-option value="comfortable">Простора</vd-option>
+          <vd-option value="">Same as the gallery</vd-option>
+          <vd-option value="compact">Compact</vd-option>
+          <vd-option value="default">Default</vd-option>
+          <vd-option value="comfortable">Comfortable</vd-option>
         </vd-select>
       </vd-field>
       <label vdChoice
@@ -194,7 +194,7 @@ function pascalCase(slug: string): string {
           #rtl
           [checked]="rightToLeft()"
           (change)="rightToLeft.set(rtl.checked)"
-        />Напрямок RTL</label
+        />Right to left</label
       >
       <label vdChoice
         ><input
@@ -203,23 +203,16 @@ function pascalCase(slug: string): string {
           #narrow
           [checked]="narrowCanvas()"
           (change)="narrowCanvas.set(narrow.checked)"
-        />Вузьке полотно</label
+        />Narrow canvas</label
       >
       @if (example()) {
         <div class="workshop-code">
           <div class="workshop-code__head">
-            <h3>Код</h3>
-            <vd-copy-button
-              size="sm"
-              [value]="snippet()"
-              label="Копіювати"
-              copyingLabel="Копіювання"
-              copiedLabel="Скопійовано"
-              errorLabel="Повторити"
-            />
+            <h3>Code</h3>
+            <vd-copy-button size="sm" [value]="snippet()" />
           </div>
           <details class="workshop-code__details">
-            <summary>Angular-шаблон</summary>
+            <summary>Angular template</summary>
             <pre dir="ltr"><code>{{ snippet() }}</code></pre>
           </details>
         </div>

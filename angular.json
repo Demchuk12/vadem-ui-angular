@@ -122,6 +122,11 @@
                 "glob": "favicon.ico",
                 "input": "brand/logo/export",
                 "output": "/"
+              },
+              {
+                "glob": "vadem-social-1200x630.png",
+                "input": "brand/logo/export",
+                "output": "brand"
               }
             ],
             "styles": ["src/styles/index.css", "projects/site/src/styles.css"]

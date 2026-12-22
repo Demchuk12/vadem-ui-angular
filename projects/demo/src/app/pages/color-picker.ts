@@ -5,10 +5,11 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { VdColorPicker } from '@vadem/ui/color-picker';
 import { VdField } from '@vadem/ui/field';
 import { VdButton } from '@vadem/ui/button';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-color-picker',
-  imports: [VdColorPicker, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VdColorPicker, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .demo-color-stack {
@@ -34,7 +35,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="color-main-title">Give your workspace a color</h2>
         <p>Choose a swatch or enter a HEX value. Confirm to save your choice.</p>
       </div>
-      <form class="demo-panel demo-color-stack" (submit)="save($event)">
+      <form lang="uk" class="demo-panel demo-color-stack" (submit)="save($event)">
         <vd-field
           label="Колір робочого простору"
           hint="Оберіть із палітри або введіть HEX"
@@ -76,7 +77,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Sizes and states</p>
         <h2 id="color-states-title">Small choices, consistent controls</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 20rem">
         @for (size of sizes; track size) {
           <div class="demo-panel">
             <vd-field [label]="'Розмір ' + size"
@@ -106,7 +107,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Signal Forms</p>
         <h2 id="color-signal-title">An exact shade without a palette</h2>
       </div>
-      <div class="demo-panel demo-color-stack">
+      <div lang="uk" class="demo-panel demo-color-stack">
         <vd-field label="Колір категорії" error="Укажіть колір"
           ><vd-color-picker
             [formField]="categoryForm.color"
@@ -130,7 +131,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Real content</p>
         <h2 id="color-content-title">Readable in every language</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 22rem">
         <div class="demo-panel">
           <vd-field
             label="Колір категорії українськомовних матеріалів для співпраці з командою"

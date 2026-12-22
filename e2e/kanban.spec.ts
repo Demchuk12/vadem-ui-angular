@@ -19,7 +19,7 @@ test.describe('kanban', () => {
     page,
   }) => {
     await openGallery(page, 'kanban');
-    const trigger = board(page).getByRole('button', { name: 'Move Аудит безпеки' });
+    const trigger = board(page).getByRole('button', { name: 'Перемістити Аудит безпеки' });
     await trigger.focus();
     await page.keyboard.press('Enter');
     const menu = page.getByRole('menu');
@@ -27,22 +27,24 @@ test.describe('kanban', () => {
     await menu.getByRole('menuitem', { name: 'Переговори' }).click();
     await expect(cardIn(page, 'Переговори', 'Аудит безпеки')).toBeVisible();
     await expect(cardIn(page, 'Новий лід', 'Аудит безпеки')).toHaveCount(0);
-    await expect(board(page).getByRole('button', { name: 'Move Аудит безпеки' })).toBeFocused();
+    await expect(
+      board(page).getByRole('button', { name: 'Перемістити Аудит безпеки' }),
+    ).toBeFocused();
     await expect(board(page).getByRole('status')).toContainText(
-      'Аудит безпеки moved to Переговори. Position 1 of 1.',
+      'Аудит безпеки переміщено в «Переговори». Позиція 1 з 1.',
     );
     await expect(page.getByTestId('kanban-last')).toContainText('(menu)');
   });
 
   test('Move up and down reorder inside a column; boundaries are disabled', async ({ page }) => {
     await openGallery(page, 'kanban');
-    await board(page).getByRole('button', { name: 'Move Впровадження CRM' }).click();
+    await board(page).getByRole('button', { name: 'Перемістити Впровадження CRM' }).click();
     const menu = page.getByRole('menu');
-    await expect(menu.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute(
+    await expect(menu.getByRole('menuitem', { name: 'Вище' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    await menu.getByRole('menuitem', { name: 'Move down' }).click();
+    await menu.getByRole('menuitem', { name: 'Нижче' }).click();
     const titles = column(page, 'Новий лід').locator('.demo-deal__title');
     await expect(titles.first()).toHaveText('Аудит безпеки');
     await expect(titles.nth(1)).toHaveText('Впровадження CRM');
@@ -63,7 +65,7 @@ test.describe('kanban', () => {
     await page.keyboard.press('Escape');
     await page.mouse.up();
     await expect(cardIn(page, 'Новий лід', 'Впровадження CRM')).toBeVisible();
-    await expect(board(page).getByRole('status')).toContainText('Move canceled');
+    await expect(board(page).getByRole('status')).toContainText('Переміщення скасовано');
 
     // Drop below the existing card of "Виграно".
     await page.mouse.move(from.x + 5, from.y + 5);
@@ -80,12 +82,14 @@ test.describe('kanban', () => {
     await openGallery(page, 'kanban');
     await page.getByRole('switch', { name: 'Заблокувати переміщення' }).check();
     await expect(board(page)).toHaveAttribute('data-state', 'disabled');
-    await expect(board(page).getByRole('button', { name: 'Move Аудит безпеки' })).toBeDisabled();
+    await expect(
+      board(page).getByRole('button', { name: 'Перемістити Аудит безпеки' }),
+    ).toBeDisabled();
   });
 
   test('axe passes with a move menu open', async ({ page }) => {
     await openGallery(page, 'kanban');
-    await board(page).getByRole('button', { name: 'Move Річна підтримка' }).click();
+    await board(page).getByRole('button', { name: 'Перемістити Річна підтримка' }).click();
     await expect(page.getByRole('menu')).toBeVisible();
     const results = await new AxeBuilder({ page }).include('vd-kanban').analyze();
     expect(results.violations).toEqual([]);
@@ -175,9 +179,11 @@ test.describe('kanban motion', () => {
   test('a menu move slides from the old column and keeps focus', async ({ page }) => {
     await record(page);
     await openGallery(page, 'kanban');
-    await board(page).getByRole('button', { name: 'Move Аудит безпеки' }).click();
+    await board(page).getByRole('button', { name: 'Перемістити Аудит безпеки' }).click();
     await page.getByRole('menu').getByRole('menuitem', { name: 'Переговори' }).click();
-    await expect(board(page).getByRole('button', { name: 'Move Аудит безпеки' })).toBeFocused();
+    await expect(
+      board(page).getByRole('button', { name: 'Перемістити Аудит безпеки' }),
+    ).toBeFocused();
     await expect.poll(async () => (await started(page)).length).toBeGreaterThan(0);
   });
 

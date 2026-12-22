@@ -39,14 +39,15 @@ interface DemoAction {
         <h2 id="palette">Quick actions</h2>
         <p>The app owns its shortcut and actions. Search aliases also work: try “settings”.</p>
       </div>
-      <div class="demo-command-launch">
+      <div lang="uk" class="demo-command-launch">
         <button vdButton variant="primary" (click)="openPalette()">
           <vd-icon name="search" slot="start" />Відкрити палітру
         </button>
         <span class="demo-command-muted">або <kbd>Ctrl / Cmd K</kbd></span>
       </div>
-      <p class="demo-command-feedback" role="status">{{ result() }}</p>
+      <p lang="uk" class="demo-command-feedback" role="status">{{ result() }}</p>
       <dialog
+        lang="uk"
         vdDialog
         #paletteDialog="vdDialog"
         class="demo-command-dialog"
@@ -89,6 +90,7 @@ interface DemoAction {
         <p>Options are not Tab stops. Editing the text, Tab and Escape never run an action.</p>
       </div>
       <vd-command
+        lang="uk"
         class="demo-command-inline"
         [(query)]="inlineQuery"
         label="Пошук дій у списку"
@@ -108,7 +110,7 @@ interface DemoAction {
           </vd-command-item>
         }
       </vd-command>
-      <p class="demo-command-feedback" role="status">{{ inlineResult() }}</p>
+      <p lang="uk" class="demo-command-feedback" role="status">{{ inlineResult() }}</p>
     </section>
 
     <section class="demo-section" aria-labelledby="states">
@@ -117,7 +119,7 @@ interface DemoAction {
         <h2 id="states">Availability states</h2>
         <p>Loading pauses activation while keeping the search editable.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-command-stack">
           <h3 class="demo-command-caption">No results</h3>
           <vd-command
@@ -150,6 +152,7 @@ interface DemoAction {
         <p>Only the results scroll when the active action moves out of view.</p>
       </div>
       <vd-command
+        lang="uk"
         class="demo-command-inline"
         [(query)]="inlineQuery"
         label="Пошук проєкту"
@@ -170,7 +173,7 @@ interface DemoAction {
         <p class="vd-eyebrow">long labels · shortcut hints · RTL</p>
         <h2 id="content">Real content</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 20rem">
         <vd-command
           label="Пошук українських дій"
           placeholder="Що потрібно зробити?"
@@ -358,5 +361,5 @@ export default class CommandPage {
   }
   protected readonly inlineQuery = signal('');
 
-  readonly workshopProperties = [workshopText('Запит палітри', this.inlineQuery)];
+  readonly workshopProperties = [workshopText('Palette query', this.inlineQuery)];
 }

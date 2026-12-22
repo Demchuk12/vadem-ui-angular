@@ -2254,3 +2254,18 @@ From the design audit of 2026-12-22:
   A neighbour closer than one label width is dropped.
 - `CopyButton`: the label slot keeps the width of the longest state so the button does not jump.
   Centring in that slot left about 32px between the icon and "Copy", so the text aligns to the start.
+
+### D174 — One language per surface: English gallery, marked Ukrainian examples (2026-12-22)
+
+From the second design audit of 2026-12-22, approved by the owner:
+
+- The gallery and the Workshop controls are English, like the rest of the gallery. Example content
+  stays Ukrainian, because it tests real long words, and carries `lang="uk"`. The `/screens/*` apps
+  are Ukrainian as a whole, so they set `<html lang="uk">`.
+- `DemoUkrainian` (`projects/demo/src/app/shell/ukrainian.ts`) matches `[lang="uk"]` and provides
+  `vdLocaleUk` to that subtree, so built-in names ("Previous month") follow the example. Import it
+  in pages whose examples show such names. On the site, `/uk` provides the same locale by route.
+- `projects/site/src/meta.json` is the one source of the site title and description.
+  `tools/build-pages.mjs` writes the Ukrainian head into `uk/index.html`, because link previews and
+  crawlers do not wait for the application.
+- The site catalog counts components, not rows: `Badge & Card` is two.

@@ -267,7 +267,7 @@ const greeting = 'Привіт, світе'; // => 0O 1lI {}[] != === ->`;
   protected readonly showReleaseDate = signal(true);
 
   readonly workshopProperties = [
-    workshopToggle('Назви токенів у шкалі', this.showTokenNames),
-    workshopToggle('Дата релізу в публікації', this.showReleaseDate),
+    workshopToggle('Token names in the scale', this.showTokenNames),
+    workshopToggle('Release date in the article', this.showReleaseDate),
   ];
 }

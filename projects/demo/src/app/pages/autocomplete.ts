@@ -13,6 +13,7 @@ import { VD_AUTOCOMPLETE, type VdAutocompleteOption } from '@vadem/ui/autocomple
 import { VdButton } from '@vadem/ui/button';
 import { VdField } from '@vadem/ui/field';
 import { vdMatchesQuery } from '@vadem/ui/keyboard';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 const PLACES: readonly VdAutocompleteOption[] = [
   {
@@ -47,7 +48,7 @@ const TAGS: readonly VdAutocompleteOption[] = [
 
 @Component({
   selector: 'demo-autocomplete',
-  imports: [VD_AUTOCOMPLETE, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VD_AUTOCOMPLETE, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -63,7 +64,7 @@ const TAGS: readonly VdAutocompleteOption[] = [
         <h2 id="address-title">Delivery address</h2>
         <p>Suggestions are optional. Enter a new address when the destination is missing.</p>
       </div>
-      <form class="demo-panel demo-autocomplete-stack" (submit)="submit($event)">
+      <form lang="uk" class="demo-panel demo-autocomplete-stack" (submit)="submit($event)">
         <vd-field
           label="Адреса доставки"
           hint="Введіть щонайменше 2 символи. Можна залишити власну адресу."
@@ -134,7 +135,7 @@ const TAGS: readonly VdAutocompleteOption[] = [
         <h2 id="local-title">Local suggestions and Signal Forms</h2>
         <p>Native text editing, validation and form updates work with the same input.</p>
       </div>
-      <div class="demo-panel demo-autocomplete-stack">
+      <div lang="uk" class="demo-panel demo-autocomplete-stack">
         <vd-field
           label="Напрям роботи української команди"
           hint="Оберіть наявний напрям або введіть власний."
@@ -165,7 +166,7 @@ const TAGS: readonly VdAutocompleteOption[] = [
     </section>
     <section class="demo-section" aria-labelledby="autocomplete-sizes">
       <div class="demo-section__head"><h2 id="autocomplete-sizes">Sizes and native states</h2></div>
-      <div class="demo-panel demo-autocomplete-grid">
+      <div lang="uk" class="demo-panel demo-autocomplete-grid">
         @for (size of sizes; track size) {
           <vd-field [label]="'Розмір ' + size"
             ><input

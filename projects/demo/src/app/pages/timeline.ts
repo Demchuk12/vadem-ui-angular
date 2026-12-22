@@ -24,7 +24,7 @@ import { VD_TIMELINE, VdTimelineStatus } from '@vadem/ui/timeline';
         <h2 id="timeline-activity">Release history</h2>
         <p>One readable sequence, with explicit status text and optional event details.</p>
       </div>
-      <div class="demo-panel demo-timeline-sample">
+      <div lang="uk" class="demo-panel demo-timeline-sample">
         <ol vdTimeline label="Історія публікації VA-24">
           @for (event of events; track event.datetime) {
             <li vdTimelineItem [status]="event.status" [statusLabel]="event.statusLabel">
@@ -63,7 +63,7 @@ import { VD_TIMELINE, VdTimelineStatus } from '@vadem/ui/timeline';
           Long Ukrainian labels wrap. RTL follows the document direction without reversing data.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: min(20rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(20rem, 100%)">
         <div class="demo-panel">
           <ol vdTimeline label="Історія погодження документів">
             <li vdTimelineItem status="info" statusLabel="На перевірці у відповідальної команди">
@@ -103,7 +103,7 @@ import { VD_TIMELINE, VdTimelineStatus } from '@vadem/ui/timeline';
         <h2 id="timeline-composition">Single, empty and loading</h2>
         <p>Empty state and Skeleton are composed outside the event list.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: min(18rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(18rem, 100%)">
         <div class="demo-panel">
           <h3 class="demo-timeline-example-title">Single event</h3>
           <ol vdTimeline label="Історія нового проєкту">
@@ -223,5 +223,5 @@ export default class TimelinePage {
     },
   ];
 
-  readonly workshopProperties = [workshopToggle('Показати докладні події', this.details)];
+  readonly workshopProperties = [workshopToggle('Show detailed events', this.details)];
 }

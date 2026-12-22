@@ -29,7 +29,7 @@ import { VD_LEADERBOARD, type VdLeaderboardChange } from '@vadem/ui/leaderboard'
         <h2 id="board-standings">Player view</h2>
         <p>Shared rank, the viewer's own row, a negative score, a disconnected player.</p>
       </div>
-      <ol vdLeaderboard class="demo-leaderboard">
+      <ol lang="uk" vdLeaderboard class="demo-leaderboard">
         <li vdLeaderboardRow [rank]="1" name="Оксана" score="2 400"></li>
         <li vdLeaderboardRow [rank]="1" name="Ігор" score="2 400" current></li>
         <li vdLeaderboardRow [rank]="3" name="Марія-Антонія Стефаник-Гордієнко" score="600"></li>
@@ -46,7 +46,7 @@ import { VD_LEADERBOARD, type VdLeaderboardChange } from '@vadem/ui/leaderboard'
           Controls go in the actions slot. A change rises from the score and the row flashes once.
         </p>
       </div>
-      <ol vdLeaderboard class="demo-leaderboard">
+      <ol lang="uk" vdLeaderboard class="demo-leaderboard">
         <li
           vdLeaderboardRow
           [rank]="1"
@@ -83,7 +83,7 @@ import { VD_LEADERBOARD, type VdLeaderboardChange } from '@vadem/ui/leaderboard'
       <div class="demo-section__head">
         <h2 id="board-rtl">RTL</h2>
       </div>
-      <ol vdLeaderboard class="demo-leaderboard">
+      <ol lang="uk" vdLeaderboard class="demo-leaderboard">
         <li vdLeaderboardRow [rank]="1" name="سلمى" score="1 200"></li>
         <li vdLeaderboardRow [rank]="2" name="Ігор" score="−200" negative></li>
       </ol>
@@ -102,5 +102,5 @@ export default class LeaderboardPage {
     });
   }
 
-  readonly workshopProperties = [workshopNumber('Бали гравця', this.score, 0, 10000)];
+  readonly workshopProperties = [workshopNumber('Player score', this.score, 0, 10000)];
 }

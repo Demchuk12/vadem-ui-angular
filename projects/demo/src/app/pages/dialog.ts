@@ -27,7 +27,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
         <h2 id="examples">Examples</h2>
         <p>Escape and backdrop click dismiss, unless the dialog needs an explicit choice.</p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton (click)="edit.show()">Редагувати профіль</button>
         <button vdButton variant="danger" (click)="confirm.show()">Видалити проєкт</button>
         <button vdButton variant="ghost" (click)="terms.show()">Умови використання</button>
@@ -45,7 +45,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
           RTL; on phones it becomes the bottom sheet.
         </p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton (click)="details.show()">
           Деталі розгортання<vd-icon name="arrow-right" slot="end" />
         </button>
@@ -56,6 +56,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
     </section>
 
     <dialog
+      lang="uk"
       vdDialog
       #details="vdDialog"
       [size]="exampleSize()"
@@ -92,6 +93,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
     </dialog>
 
     <dialog
+      lang="uk"
       vdDialog
       #filters="vdDialog"
       placement="start"
@@ -128,7 +130,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
       </form>
     </dialog>
 
-    <dialog vdDialog #edit="vdDialog" (closed)="report('Профіль', $event)">
+    <dialog lang="uk" vdDialog #edit="vdDialog" (closed)="report('Профіль', $event)">
       <header vdDialogHeader>
         <h2 vdDialogTitle>Редагувати профіль</h2>
         <p vdDialogDescription>Зміни побачать усі учасники робочого простору.</p>
@@ -158,6 +160,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
     </dialog>
 
     <dialog
+      lang="uk"
       vdDialog
       #confirm="vdDialog"
       size="sm"
@@ -177,7 +180,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
       </footer>
     </dialog>
 
-    <dialog vdDialog #terms="vdDialog" size="lg" (closed)="report('Умови', $event)">
+    <dialog lang="uk" vdDialog #terms="vdDialog" size="lg" (closed)="report('Умови', $event)">
       <header vdDialogHeader>
         <h2 vdDialogTitle>Умови використання</h2>
         <button vdButton vdDialogClose variant="ghost" iconOnly size="sm" aria-label="Закрити">
@@ -198,7 +201,7 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
       </footer>
     </dialog>
 
-    <dialog vdDialog #small="vdDialog" size="sm" (closed)="report('Маленький', $event)">
+    <dialog lang="uk" vdDialog #small="vdDialog" size="sm" (closed)="report('Маленький', $event)">
       <header vdDialogHeader>
         <h2 vdDialogTitle>Посилання скопійовано</h2>
         <p vdDialogDescription>Ним можна поділитися з командою.</p>
@@ -249,6 +252,6 @@ export default class DialogPage {
   protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
 
   readonly workshopProperties = [
-    workshopChoice('Розмір діалогу', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Dialog size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

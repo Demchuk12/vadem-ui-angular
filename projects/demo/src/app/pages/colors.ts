@@ -116,7 +116,7 @@ interface Swatch {
           text.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: 15rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 15rem">
         <div
           class="demo-status"
           style="--s: var(--vd-color-action); --s-text: var(--vd-color-text-accent); --s-subtle: var(--vd-color-action-subtle); --s-on: var(--vd-color-on-action)"
@@ -329,5 +329,5 @@ export default class ColorsPage {
   ];
   protected readonly showNeutral = signal(true);
 
-  readonly workshopProperties = [workshopToggle('Показати нейтральну шкалу', this.showNeutral)];
+  readonly workshopProperties = [workshopToggle('Show the neutral scale', this.showNeutral)];
 }

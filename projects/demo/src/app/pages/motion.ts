@@ -51,7 +51,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
         <h2 id="press">Press feedback</h2>
         <p>Interactive elements scale to 0.98 while pressed. Hold the button.</p>
       </div>
-      <div><button type="button" class="demo-button">Натисни й тримай</button></div>
+      <div lang="uk"><button type="button" class="demo-button">Натисни й тримай</button></div>
     </section>
   `,
   styles: `
@@ -98,6 +98,6 @@ export default class MotionPage {
   ];
 
   readonly workshopProperties = [
-    workshopAction('Відтворити рух', () => this.played.set(!this.played())),
+    workshopAction('Play the motion', () => this.played.set(!this.played())),
   ];
 }

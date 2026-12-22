@@ -23,7 +23,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
           retryable.
         </p>
       </div>
-      <div class="demo-copy-code">
+      <div lang="uk" class="demo-copy-code">
         <div class="demo-copy-code__head">
           <span class="demo-token">Terminal</span
           ><vd-copy-button
@@ -41,7 +41,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         </div>
         <pre><code>{{ command }}</code></pre>
       </div>
-      <p class="demo-copy-note">
+      <p lang="uk" class="demo-copy-note">
         {{ lastEvent() || 'Текст команди також можна виділити й скопіювати вручну.' }}
       </p>
     </section>
@@ -51,7 +51,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <h2 id="table-example">Project references</h2>
         <p>Each row copies its own identifier. The action name identifies the source.</p>
       </div>
-      <div vdTableScroll aria-label="Ідентифікатори проєктів">
+      <div lang="uk" vdTableScroll aria-label="Ідентифікатори проєктів">
         <table vdTable class="demo-copy-table">
           <caption class="vd-visually-hidden">
             Ідентифікатори проєктів
@@ -94,7 +94,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <p class="vd-eyebrow">sm · md · lg</p>
         <h2 id="sizes">Sizes and variants</h2>
       </div>
-      <div class="demo-panel demo-copy-stack">
+      <div lang="uk" class="demo-panel demo-copy-stack">
         <div class="demo-copy-row">
           @for (size of sizes; track size) {
             <div class="demo-copy-sample">
@@ -155,7 +155,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <h2 id="changing">Current source</h2>
         <p>A new value clears the previous result; labels do not change the copied text.</p>
       </div>
-      <div class="demo-panel demo-copy-stack">
+      <div lang="uk" class="demo-panel demo-copy-stack">
         <code data-testid="current-source">{{ source() }}</code>
         <div class="demo-copy-row">
           <vd-copy-button
@@ -181,7 +181,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <p class="vd-eyebrow">Ukrainian · RTL</p>
         <h2 id="content">Real content</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel demo-copy-stack">
           <p>Посилання на довгостроковий план розвитку бібліотеки компонентів</p>
           <code class="demo-copy-source">{{ link }}</code
@@ -288,6 +288,6 @@ export default class CopyButtonPage {
   protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
 
   readonly workshopProperties = [
-    workshopChoice('Розмір кнопки', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Button size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

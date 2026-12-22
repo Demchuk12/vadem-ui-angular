@@ -27,7 +27,7 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
           within this gallery page.
         </p>
       </div>
-      <div class="demo-navigation-layout">
+      <div lang="uk" class="demo-navigation-layout">
         <div class="demo-panel">
           <nav vdNavigationList label="Робочий простір">
             <section aria-labelledby="navigation-work">
@@ -99,7 +99,7 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
           squeezing it.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: min(20rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(20rem, 100%)">
         <div class="demo-panel">
           <nav vdNavigationList label="Документи команди">
             <ul role="list">
@@ -169,7 +169,7 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
           link.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: min(20rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(20rem, 100%)">
         <div class="demo-panel">
           <nav vdNavigationList label="Матеріали бібліотеки">
             <ul role="list">
@@ -190,7 +190,7 @@ import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
     </section>
     <section class="demo-section demo-panel" aria-labelledby="navigation-guidance">
       <h2 id="navigation-guidance" tabindex="-1">Поради щодо навігації</h2>
-      <p>
+      <p lang="uk">
         Tab переходить між посиланнями, Enter відкриває вибраний розділ. Поточний розділ має
         кольорову позначку на початку рядка та виразніший текст.
       </p>
@@ -272,5 +272,5 @@ export default class NavigationListPage {
 
   protected readonly exampleTools = signal(true);
 
-  readonly workshopProperties = [workshopToggle('Показати службові посилання', this.exampleTools)];
+  readonly workshopProperties = [workshopToggle('Show secondary links', this.exampleTools)];
 }

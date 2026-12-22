@@ -11,7 +11,7 @@ import { VdTimeInput } from '@vadem/ui/time-input';
   imports: [FormsModule, VdButton, VdDatePicker, VdDateRangePicker, VdField, VdTimeInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="demo-panel" aria-labelledby="workshop-schedule-title">
+    <section lang="uk" class="demo-panel" aria-labelledby="workshop-schedule-title">
       <header>
         <h2 id="workshop-schedule-title">Планування звіту</h2>
         <p>Оберіть період звіту, дату й час його надсилання.</p>

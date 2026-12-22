@@ -370,6 +370,11 @@ main:focus {
   max-inline-size: 18rem;
 }
 
+/* The grid above would keep the closed popover in the page, transparent but present. */
+.site-token-popover:not(:popover-open) {
+  display: none;
+}
+
 .site-token-popover h3 {
   margin: 0;
   font-size: var(--vd-text-sm);
@@ -723,7 +728,6 @@ main:focus {
   margin: 0;
 }
 .site-footer a {
-  margin-inline-start: auto;
   color: var(--vd-color-text);
 }
 
@@ -771,9 +775,6 @@ main:focus {
   }
   .site-showcase {
     padding: var(--vd-space-4);
-  }
-  .site-footer a {
-    margin-inline-start: 0;
   }
 }
 

@@ -18,7 +18,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
         <h2 id="preview-files">Вкладення проєкту</h2>
         <p>Зображення та PDF відкриваються в діалозі. Для інших форматів доступне завантаження.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <p>План виробничої дільниці та звіт за зміну</p>
         <div class="demo-actions">
           <button vdButton (click)="show('image')">Переглянути зображення</button>
@@ -33,14 +33,16 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           Невідомий формат або пошкоджене зображення не приховують можливість завантажити оригінал.
         </p>
       </div>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="show('error')">Пошкоджене зображення</button>
         <button vdButton variant="secondary" (click)="show('unsupported')">Текстовий файл</button>
         <button vdButton variant="secondary" (click)="show('empty')">Без файлу</button>
         <button vdButton variant="secondary" (click)="show('long')">Довга назва</button>
       </div>
-      <p>Також можна відкрити власне зображення або PDF. Вибір файлу не надсилає його на сервер.</p>
-      <label for="preview-local">Вибрати файл для перегляду</label>
+      <p lang="uk">
+        Також можна відкрити власне зображення або PDF. Вибір файлу не надсилає його на сервер.
+      </p>
+      <label lang="uk" for="preview-local">Вибрати файл для перегляду</label>
       <input id="preview-local" type="file" (change)="choose($event)" />
     </section>
     <section class="demo-section" dir="rtl" lang="ar" aria-labelledby="preview-rtl">
@@ -129,8 +131,8 @@ export default class FilePreviewPage {
     input.value = '';
   }
   readonly workshopProperties = [
-    workshopAction('Відкрити зображення', () => this.show('image')),
-    workshopAction('Відкрити PDF', () => this.show('pdf')),
+    workshopAction('Open an image', () => this.show('image')),
+    workshopAction('Open a PDF', () => this.show('pdf')),
   ];
 }
 

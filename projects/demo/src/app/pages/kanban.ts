@@ -5,6 +5,7 @@ import { VdBadge } from '@vadem/ui/badge';
 import { VdChoice } from '@vadem/ui/field';
 import { VD_KANBAN, VdKanbanColumn, VdKanbanMove, vdKanbanApplyMove } from '@vadem/ui/kanban';
 import { VdSwitch } from '@vadem/ui/switch';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 interface Deal {
   id: string;
@@ -105,7 +106,7 @@ const RTL: VdKanbanColumn[] = [
 
 @Component({
   selector: 'demo-kanban',
-  imports: [VD_KANBAN, VdAvatar, VdBadge, VdChoice, VdSwitch],
+  imports: [DemoUkrainian, VD_KANBAN, VdAvatar, VdBadge, VdChoice, VdSwitch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -124,11 +125,12 @@ const RTL: VdKanbanColumn[] = [
         <h2 id="pipeline">Sales pipeline</h2>
         <p>Custom cards, column totals, an empty column and long Ukrainian content.</p>
       </div>
-      <label vdChoice class="demo-kanban-toggle">
+      <label lang="uk" vdChoice class="demo-kanban-toggle">
         <input type="checkbox" vdSwitch [checked]="locked()" (change)="locked.set(!locked())" />
         Заблокувати переміщення
       </label>
       <vd-kanban
+        lang="uk"
         label="Воронка продажів"
         [columns]="deals()"
         [disabled]="locked()"
@@ -151,7 +153,7 @@ const RTL: VdKanbanColumn[] = [
           </div>
         </ng-template>
       </vd-kanban>
-      <p class="demo-token" data-testid="kanban-last">{{ last() }}</p>
+      <p lang="uk" class="demo-token" data-testid="kanban-last">{{ last() }}</p>
     </section>
 
     <section class="demo-section" aria-labelledby="plain">
@@ -237,5 +239,5 @@ export default class KanbanPage {
     return money.format(amount);
   }
 
-  readonly workshopProperties = [workshopToggle('Заблокувати переміщення', this.locked)];
+  readonly workshopProperties = [workshopToggle('Lock moving', this.locked)];
 }

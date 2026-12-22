@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,8 +10,9 @@ import {
   isDevMode,
   signal,
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { VD_VERSION } from '@vadem/ui';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
 import { VdCard } from '@vadem/ui/card';
@@ -77,7 +78,9 @@ const DOM_SAMPLE = `<button class="vd-button" type="button"
         data-variant="primary" data-size="md"
         data-loading aria-busy="true"
         aria-disabled="true">
-  Deploy
+  <span class="vd-button__label">Deploy</span>
+  <span class="vd-button__spinner"
+        aria-hidden="true">…</span>
 </button>
 
 <label class="vd-choice">
@@ -89,6 +92,7 @@ const DOM_SAMPLE = `<button class="vd-button" type="button"
 @Component({
   selector: 'site-landing',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     VdBadge,
     VdBarChart,
@@ -142,7 +146,12 @@ export default class Landing {
       items: CATALOG[key],
     })),
   );
-  protected readonly componentCount = Object.values(CATALOG).flat().length;
+  /** A row such as `Badge & Card` names two components. */
+  protected readonly componentCount = Object.values(CATALOG)
+    .flat()
+    .flatMap(({ name }) => name.split(' & ')).length;
+  protected readonly githubUrl = 'https://github.com/Demchuk12/vadem-ui-angular';
+  protected readonly npmUrl = 'https://www.npmjs.com/package/@vadem/ui';
   protected readonly galleryUrl = isDevMode()
     ? 'http://localhost:4200/'
     : new URL('gallery/', inject(DOCUMENT).baseURI).href;
@@ -158,28 +167,35 @@ export default class Landing {
   protected readonly showcaseTab = signal('forms');
   protected readonly showcaseEnv = signal<string | null>('prod');
   protected readonly showcaseCities = signal<string[]>(['kyiv', 'lviv']);
-  protected readonly showcaseTag = signal('v0.11.2');
+  protected readonly showcaseTag = signal(`v${VD_VERSION}`);
 
   protected readonly chartSeries = computed(() => [
     { name: this.t().showcase.data.chartSeries, values: CHART_VALUES },
   ]);
 
   protected readonly installCmd = 'ng add @vadem/ui';
-  protected readonly stylesSnippet = computed(
-    () => `@import '@vadem/ui/styles.css';\n\n:root {\n  --vd-hue-accent: ${this.hue()};\n}`,
-  );
-  protected readonly localeSnippet = `import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';\n\nproviders: [provideVdLocale(vdLocaleUk)]`;
+  protected readonly hueSnippet = computed(() => `:root {\n  --vd-hue-accent: ${this.hue()};\n}`);
+  protected readonly localeSnippet = `import {
+  provideVdLocale,
+  vdLocaleUk,
+} from '@vadem/ui/locale';
+
+providers: [
+  provideVdLocale(vdLocaleUk),
+]`;
 
   constructor() {
     const doc = inject(DOCUMENT);
     const title = inject(Title);
+    const meta = inject(Meta);
     effect(() => {
       const root = doc.documentElement;
       const nextTheme = this.theme();
       root.lang = this.lang();
       this.applyTheme(doc, root, nextTheme);
       root.style.setProperty('--vd-hue-accent', String(this.hue()));
-      title.setTitle(this.t().htmlTitle);
+      title.setTitle(this.t().title);
+      meta.updateTag({ name: 'description', content: this.t().description });
     });
     this.destroyRef.onDestroy(() => {
       if (this.deployTimer) clearTimeout(this.deployTimer);
@@ -273,6 +289,11 @@ export default class Landing {
 
   protected toggleTheme(): void {
     this.theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
+  }
+
+  /** Splits copy on backticks; every odd part is code. */
+  protected parts(text: string): string[] {
+    return text.split('`');
   }
 
   protected galleryLink(route: string): string {

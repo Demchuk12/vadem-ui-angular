@@ -55,7 +55,7 @@ const initial: readonly VdReorderListItem[] = [
           скасовує переміщення.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-reorder-list
           data-testid="priority-list"
           [(items)]="items"
@@ -64,7 +64,7 @@ const initial: readonly VdReorderListItem[] = [
           (reordered)="record($event)"
         />
       </div>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="reset()">Відновити порядок</button
         ><button vdButton variant="secondary" (click)="disabled.set(!disabled())">
           {{ disabled() ? 'Увімкнути зміни' : 'Заблокувати зміни' }}</button
@@ -72,17 +72,17 @@ const initial: readonly VdReorderListItem[] = [
           Прибрати перший елемент
         </button>
       </div>
-      <p data-testid="reorder-result">{{ result() }}</p>
+      <p lang="uk" data-testid="reorder-result">{{ result() }}</p>
     </section>
     <section class="demo-section" aria-labelledby="list-states">
       <div class="demo-section__head">
         <h2 id="list-states">Короткий та порожній список</h2>
         <p>На межах кнопки не змінюють порядок. Єдиний елемент залишається на місці.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-reorder-list data-testid="single-list" [items]="single" label="Один документ" />
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-reorder-list data-testid="empty-list" label="Порожній список" />
       </div>
     </section>
@@ -91,7 +91,7 @@ const initial: readonly VdReorderListItem[] = [
         <h2 id="invalid-list">Некоректні дані</h2>
         <p>Неоднозначні елементи не можна переміщувати.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-reorder-list
           data-testid="invalid-list"
           [items]="invalidItems"
@@ -104,7 +104,7 @@ const initial: readonly VdReorderListItem[] = [
         <h2 id="long-list">Довгі назви</h2>
         <p>Назви й дії переносяться на вузькому екрані.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-reorder-list
           data-testid="long-list"
           [(items)]="longItems"
@@ -167,5 +167,5 @@ export default class ReorderListPage {
     this.result.set('Початковий порядок відновлено.');
   }
 
-  readonly workshopProperties = [workshopToggle('Недоступне сортування', this.disabled)];
+  readonly workshopProperties = [workshopToggle('Disabled sorting', this.disabled)];
 }

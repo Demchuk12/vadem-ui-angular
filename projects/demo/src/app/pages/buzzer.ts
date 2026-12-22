@@ -46,7 +46,7 @@ const LABELS: Record<VdBuzzerState, string> = {
         <h2 id="buzzer-states">States</h2>
         <p>Only ready accepts a press. All states stay focusable.</p>
       </div>
-      <div class="demo-buzzer-row">
+      <div lang="uk" class="demo-buzzer-row">
         <button vdBuzzer>Зачекайте</button>
         <button vdBuzzer state="ready">Відповісти</button>
         <button vdBuzzer state="won">Ви перші!</button>
@@ -79,7 +79,7 @@ const LABELS: Record<VdBuzzerState, string> = {
       <div class="demo-section__head">
         <h2 id="buzzer-content">Long and short labels, RTL</h2>
       </div>
-      <div class="demo-buzzer-row">
+      <div lang="uk" class="demo-buzzer-row">
         <button vdBuzzer state="ready">Go</button>
         <button vdBuzzer state="spent">Ви вже відповідали на це питання</button>
         <button vdBuzzer state="ready" dir="rtl">أجب الآن</button>
@@ -98,6 +98,6 @@ export default class BuzzerPage {
   }
 
   readonly workshopProperties = [
-    workshopChoice('Стан кнопки', this.state, ['locked', 'ready', 'won', 'spent']),
+    workshopChoice('Button state', this.state, ['locked', 'ready', 'won', 'spent']),
   ];
 }

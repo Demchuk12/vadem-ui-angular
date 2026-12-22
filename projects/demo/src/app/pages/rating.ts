@@ -42,7 +42,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="rating-review-title">How did the conversation go?</h2>
         <p>Choose a star, or use the arrow keys. Your review is saved only when you confirm.</p>
       </div>
-      <form class="demo-panel demo-rating-stack" (submit)="save($event)">
+      <form lang="uk" class="demo-panel demo-rating-stack" (submit)="save($event)">
         <vd-field hint="1 — не сподобалося, 5 — чудово" error="Оберіть оцінку від 1 до 5">
           <vd-rating
             label="Оцініть консультацію"
@@ -79,7 +79,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Sizes and states</p>
         <h2 id="rating-states-title">The same scale in every context</h2>
       </div>
-      <div class="demo-grid demo-rating-stack" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid demo-rating-stack" style="--demo-min: 20rem">
         @for (size of sizes; track size; let i = $index) {
           <div class="demo-panel">
             <vd-field [hint]="size.toUpperCase() + ' · Оцінка ' + (i * 2 + 1) + ' / 5'">
@@ -114,7 +114,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Signal Forms</p>
         <h2 id="rating-signal-title">Keep feedback with the form</h2>
       </div>
-      <div class="demo-panel demo-rating-stack">
+      <div lang="uk" class="demo-panel demo-rating-stack">
         <vd-field hint="Оберіть від 1 до 5 зірок" error="Оберіть оцінку перед продовженням">
           <vd-rating
             label="Оцініть доставку"
@@ -135,7 +135,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Real content</p>
         <h2 id="rating-content-title">Every experience deserves a readable label</h2>
       </div>
-      <div class="demo-grid demo-rating-stack" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid demo-rating-stack" style="--demo-min: 22rem">
         <div class="demo-panel">
           <vd-field hint="І, ї, є, ґ. Оцінка враховує всю взаємодію з командою.">
             <vd-rating

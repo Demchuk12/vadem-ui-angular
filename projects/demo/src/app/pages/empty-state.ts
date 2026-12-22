@@ -24,7 +24,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">[vdEmptyState] · icon · slot="actions"</p>
         <h2 id="kinds">Three kinds</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <article vdCard>
           <div vdEmptyState icon="folder" [size]="exampleSize()">
             <h3 vdEmptyStateTitle>Ще немає проєктів</h3>
@@ -62,7 +62,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">size="sm" · no icon</p>
         <h2 id="small">Small, text only</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <div vdEmptyState icon="bell" size="sm">
             <h3 vdEmptyStateTitle>Сповіщень немає</h3>
@@ -83,7 +83,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long text, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <article vdCard>
           <div vdEmptyState icon="credit-card">
             <h3 vdEmptyStateTitle>
@@ -109,7 +109,5 @@ import { VdIcon } from '@vadem/ui/icon';
 export default class EmptyStatePage {
   protected readonly exampleSize = signal<'sm' | 'md'>('md');
 
-  readonly workshopProperties = [
-    workshopChoice('Розмір повідомлення', this.exampleSize, ['sm', 'md']),
-  ];
+  readonly workshopProperties = [workshopChoice('Message size', this.exampleSize, ['sm', 'md'])];
 }

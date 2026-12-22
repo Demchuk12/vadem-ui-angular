@@ -21,7 +21,7 @@ import { VdPagination } from '@vadem/ui/pagination';
         <p class="vd-eyebrow">[(page)] · pageCount · siblings</p>
         <h2 id="basic">Basic</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <vd-pagination
           label="Приклад: 24 сторінки"
           previousLabel="Попередня сторінка"
@@ -57,7 +57,7 @@ import { VdPagination } from '@vadem/ui/pagination';
         <h2 id="sizes">Small and compact</h2>
         <p>Compact fits phones and card footers.</p>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <vd-pagination
           size="sm"
           label="Приклад: малий розмір"
@@ -114,5 +114,5 @@ export default class PaginationPage {
     return `Показано ${from}–${Math.min(from + 19, 472)} з 472`;
   });
 
-  readonly workshopProperties = [workshopNumber('Поточна сторінка', this.page, 1, 10)];
+  readonly workshopProperties = [workshopNumber('Current page', this.page, 1, 10)];
 }

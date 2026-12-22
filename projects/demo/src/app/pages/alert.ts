@@ -3,10 +3,11 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_ALERT, VdAlertVariant } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
 import { VdIcon } from '@vadem/ui/icon';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-alert',
-  imports: [VD_ALERT, VdButton, VdIcon],
+  imports: [DemoUkrainian, VD_ALERT, VdButton, VdIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -24,7 +25,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">[vdAlert] · variant</p>
         <h2 id="variants">Variants</h2>
       </div>
-      <div class="demo-stack">
+      <div lang="uk" class="demo-stack">
         @for (a of variants; track a.variant) {
           <div vdAlert [variant]="a.variant">
             <p vdAlertTitle>{{ a.title }}</p>
@@ -39,7 +40,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">slot="end" · title only · no icon</p>
         <h2 id="parts">Actions and compact forms</h2>
       </div>
-      <div class="demo-stack">
+      <div lang="uk" class="demo-stack">
         <div vdAlert variant="warning">
           <p vdAlertTitle>Використано 92% місячної квоти</p>
           <p>Після 100% нові розгортання стануть у чергу до 1 листопада.</p>
@@ -79,7 +80,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="live">After an action</h2>
         <p>The alert is inserted when the error happens, so screen readers announce it.</p>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <div>
           <button vdButton (click)="failed.set(!failed())">Імітувати помилку збереження</button>
         </div>
@@ -102,7 +103,7 @@ import { VdIcon } from '@vadem/ui/icon';
           banner, so keyboard users are not dropped to the top of the page.
         </p>
       </div>
-      <div class="demo-banner-frame">
+      <div lang="uk" class="demo-banner-frame">
         @if (maintenance()) {
           <div
             vdAlert
@@ -128,7 +129,7 @@ import { VdIcon } from '@vadem/ui/icon';
           <a href="#banner" data-testid="banner-next">Перший проєкт після банера</a>
         </div>
       </div>
-      <div class="demo-row">
+      <div lang="uk" class="demo-row">
         <button
           vdButton
           variant="secondary"
@@ -138,7 +139,14 @@ import { VdIcon } from '@vadem/ui/icon';
           Показати банери знову
         </button>
       </div>
-      <div vdAlert variant="info" dismissible (dismiss)="tip.set(false)" [hidden]="!tip()">
+      <div
+        lang="uk"
+        vdAlert
+        variant="info"
+        dismissible
+        (dismiss)="tip.set(false)"
+        [hidden]="!tip()"
+      >
         <p vdAlertTitle>Порада</p>
         <p>Inline alerts can be dismissible too.</p>
       </div>
@@ -149,7 +157,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long text, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div vdAlert variant="danger">
           <p vdAlertTitle>
             Синхронізацію з бухгалтерським обліком завершено з помилками в 12 записах із 1 284
@@ -231,5 +239,5 @@ export default class AlertPage {
     },
   ];
 
-  readonly workshopProperties = [workshopToggle('Показати повідомлення', this.shown)];
+  readonly workshopProperties = [workshopToggle('Show messages', this.shown)];
 }

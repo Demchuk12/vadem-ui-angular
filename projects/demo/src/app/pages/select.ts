@@ -21,7 +21,7 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
       <div class="demo-section__head">
         <h2 id="select">Choose a city or role</h2>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Місто" hint="Відображається у профілі" error="Оберіть місто">
           <vd-select [size]="exampleSize()" [formControl]="city" placeholder="Оберіть місто">
             @for (c of cities; track c.value) {
@@ -60,7 +60,7 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
       <div class="demo-section__head">
         <h2 id="sizes">Sizes</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         @for (s of sizes; track s) {
           <div class="demo-control-row">
             <vd-select [size]="s" value="week" [aria-label]="'Період ' + s">
@@ -80,7 +80,7 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
         <h2 id="combobox">Combobox</h2>
         <p>Type to filter: case- and accent-insensitive, every word must match («кам под»).</p>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Населений пункт" hint="Почніть вводити назву">
           <vd-combobox [(value)]="town" placeholder="Пошук міста" emptyText="Нічого не знайдено">
             @for (t of towns; track t) {
@@ -97,7 +97,7 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <vd-field label="Тарифний план для робочого простору з кількома командами">
             <vd-select value="team" placeholder="Оберіть план">
@@ -197,6 +197,6 @@ export default class SelectPage {
   protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('md');
 
   readonly workshopProperties = [
-    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Field size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

@@ -4,26 +4,31 @@ import { openGallery, type Theme } from '../fixtures';
 const scenarios = [
   {
     id: 'access',
-    label: 'Доступ і налаштування',
+    label: 'Access and settings',
     route: 'form-error-summary',
-    title: 'Заявка на доступ',
+    title: 'Access request',
   },
-  { id: 'files', label: 'Файли та вкладення', route: 'upload-list', title: 'Вкладення проєкту' },
-  { id: 'planning', label: 'Планування роботи', route: 'schedule', title: 'Календар команди' },
-  { id: 'actions', label: 'Дії та зворотний зв’язок', route: 'toolbar', title: 'Дії з документом' },
+  {
+    id: 'files',
+    label: 'Files and attachments',
+    route: 'upload-list',
+    title: 'Project attachments',
+  },
+  { id: 'planning', label: 'Planning', route: 'schedule', title: 'Team calendar' },
+  { id: 'actions', label: 'Actions and feedback', route: 'toolbar', title: 'Document actions' },
   {
     id: 'navigation',
-    label: 'Навігація робочим простором',
+    label: 'Workspace navigation',
     route: 'navigation-list',
-    title: 'Робочі розділи',
+    title: 'Workspace sections',
   },
-  { id: 'reports', label: 'Звіти й стан роботи', route: 'table', title: 'Реєстр рахунків' },
-  { id: 'game', label: 'Ігрова сесія', route: 'board', title: 'Табло раунду' },
+  { id: 'reports', label: 'Reports and status', route: 'table', title: 'Invoice register' },
+  { id: 'game', label: 'Game session', route: 'board', title: 'Round board' },
   {
     id: 'foundations',
-    label: 'Оформлення продукту',
+    label: 'Product styling',
     route: 'typography',
-    title: 'Сторінка релізу',
+    title: 'Release page',
   },
 ] as const;
 
@@ -44,8 +49,8 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await openGallery(page, 'workshop', theme, layout.dir);
         await expect(page.locator('html')).toHaveAttribute('dir', layout.dir);
-        await page.getByRole('button', { name: 'У продукті', exact: true }).click();
-        await page.getByRole('combobox', { name: 'Сценарій', exact: true }).click();
+        await page.getByRole('button', { name: 'In product', exact: true }).click();
+        await page.getByRole('combobox', { name: 'Scenario', exact: true }).click();
         await page.getByRole('option', { name: scenario.label, exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`/workshop/${scenario.route}$`));
 
@@ -58,10 +63,10 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
         await expect(canvas.locator('.demo-section:visible')).toHaveCount(1);
         await expect(page.getByRole('listbox')).toBeHidden();
 
-        const properties = page.getByRole('complementary', { name: 'Властивості прикладу' });
+        const properties = page.getByRole('complementary', { name: 'Example properties' });
         if (layout.id !== 'desktop') {
           await expect(
-            page.getByRole('button', { name: 'Властивості', exact: true }),
+            page.getByRole('button', { name: 'Properties', exact: true }),
           ).toHaveAttribute('aria-expanded', 'false');
           await expect(properties).toBeHidden();
         } else {
@@ -81,7 +86,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.clock.setFixedTime(new Date('2026-10-02T09:00:00Z'));
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', theme, mobileRtl.dir);
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     await calendar.getByRole('button', { name: 'День', exact: true }).click();
@@ -101,7 +106,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', theme, mobileRtl.dir);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     await calendar.getByRole('button', { name: 'Тиждень', exact: true }).click();
@@ -125,7 +130,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', theme, mobileRtl.dir);
     await expect(page.locator('html')).toHaveAttribute('dir', mobileRtl.dir);
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     await calendar.getByRole('button', { name: 'Місяць', exact: true }).click();
@@ -160,7 +165,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', theme, mobileRtl.dir);
     await expect(page.locator('html')).toHaveAttribute('dir', mobileRtl.dir);
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     await expect(calendar).toHaveAttribute('data-view', 'agenda');

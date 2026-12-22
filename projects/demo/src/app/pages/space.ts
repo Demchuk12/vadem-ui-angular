@@ -196,7 +196,5 @@ export default class SpacePage {
   protected readonly heights = ['sm', 'md', 'lg'];
   protected readonly showPixelValues = signal(true);
 
-  readonly workshopProperties = [
-    workshopToggle('Показати значення в пікселях', this.showPixelValues),
-  ];
+  readonly workshopProperties = [workshopToggle('Show values in pixels', this.showPixelValues)];
 }

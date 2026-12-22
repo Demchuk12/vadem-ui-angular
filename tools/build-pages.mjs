@@ -40,8 +40,27 @@ const entries = (app, routes) => {
     writeFileSync(`${app}/${route}/index.html`, html);
   }
 };
+/** Crawlers and link previews read the static head, before the page sets its own language. */
+const translateHead = (file) => {
+  const { origin, en, uk } = JSON.parse(readFileSync('projects/site/src/meta.json', 'utf8'));
+  let html = readFileSync(file, 'utf8');
+  for (const [from, to, count] of [
+    ['<html lang="en"', '<html lang="uk"', 1],
+    [en.title, uk.title, 2],
+    [en.description, uk.description, 2],
+    [`rel="canonical" href="${origin}"`, `rel="canonical" href="${origin}uk/"`, 1],
+    [`property="og:url" content="${origin}"`, `property="og:url" content="${origin}uk/"`, 1],
+    ['content="en_US"', 'content="uk_UA"', 1],
+  ]) {
+    const parts = html.split(from);
+    assert.equal(parts.length - 1, count, `index.html must contain ${count} × ${from}`);
+    html = parts.join(to);
+  }
+  writeFileSync(file, html);
+};
 const routes = JSON.parse(readFileSync('tools/gallery-routes.json', 'utf8'));
 entries(output, ['uk']);
+translateHead(`${output}/uk/index.html`);
 entries(`${output}/gallery`, [...routes, 'screens']);
 writeFileSync(`${output}/.nojekyll`, '');
 writeFileSync(

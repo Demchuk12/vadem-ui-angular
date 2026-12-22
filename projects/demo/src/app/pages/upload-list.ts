@@ -89,7 +89,7 @@ type Uploads = WritableSignal<readonly VdUploadFile[]>;
         <h2 id="attachments">Вкладення проєкту</h2>
         <p>Скасуйте, повторіть або додайте файл. Це демонстрація: файли нікуди не надсилаються.</p>
       </div>
-      <div class="demo-upload-workspace">
+      <div lang="uk" class="demo-upload-workspace">
         <label
           vdDropzone
           [maxSize]="2097152"
@@ -128,6 +128,7 @@ type Uploads = WritableSignal<readonly VdUploadFile[]>;
         <p>Вкладення закритого проєкту доступні для перегляду; змінювати їх не можна.</p>
       </div>
       <ul
+        lang="uk"
         vdUploadList
         label="Вкладення закритого проєкту"
         [files]="lockedFiles"
@@ -140,7 +141,7 @@ type Uploads = WritableSignal<readonly VdUploadFile[]>;
         <p class="vd-eyebrow">empty</p>
         <h2 id="empty">Перший файл ще попереду</h2>
       </div>
-      <ul vdUploadList label="Новий проєкт" [labels]="uk"></ul>
+      <ul lang="uk" vdUploadList label="Новий проєкт" [labels]="uk"></ul>
     </section>
     <section class="demo-section" aria-labelledby="rtl">
       <div class="demo-section__head">
@@ -268,5 +269,5 @@ export default class UploadListPage {
 
   protected readonly exampleDisabled = signal(false);
 
-  readonly workshopProperties = [workshopToggle('Заблокувати вкладення', this.exampleDisabled)];
+  readonly workshopProperties = [workshopToggle('Lock attachments', this.exampleDisabled)];
 }

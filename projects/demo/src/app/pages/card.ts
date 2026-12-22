@@ -34,7 +34,7 @@ interface Project {
           Use accent for emphasis and success for a confirmed result. Include the status in words.
         </p>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <div class="demo-row">
           @for (v of badgeVariants; track v) {
             <span vdBadge [variant]="v">{{ v }}</span>
@@ -62,7 +62,7 @@ interface Project {
         <p class="vd-eyebrow">[vdCard] · variant</p>
         <h2 id="static">Cards</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <article vdCard>
           <header vdCardHeader>
             <h3 vdCardTitle>Використання</h3>
@@ -95,7 +95,7 @@ interface Project {
         <h2 id="interactive">Interactive cards</h2>
         <p>One tab stop per card (stretched link); inner buttons stay clickable.</p>
       </div>
-      <ul class="demo-grid demo-cards" style="--demo-min: 17rem" role="list">
+      <ul lang="uk" class="demo-grid demo-cards" style="--demo-min: 17rem" role="list">
         @for (p of projects; track p.name) {
           <li vdCard interactive>
             <header vdCardHeader>
@@ -137,12 +137,12 @@ interface Project {
         <h2 id="states">Loading and empty</h2>
         <p>Skeletons keep the layout; the card announces itself as busy.</p>
       </div>
-      <div>
+      <div lang="uk">
         <button vdButton size="sm" (click)="loading.set(!loading())">
           {{ loading() ? 'Показати дані' : 'Показати завантаження' }}
         </button>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <article vdCard [attr.aria-busy]="loading()">
           @if (loading()) {
             <div vdSkeleton class="demo-sk-title"></div>
@@ -177,7 +177,7 @@ interface Project {
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long content, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <article vdCard interactive>
           <header vdCardHeader>
             <h3 vdCardTitle>
@@ -320,5 +320,5 @@ export default class CardPage {
     },
   ];
 
-  readonly workshopProperties = [workshopToggle('Завантаження картки', this.loading)];
+  readonly workshopProperties = [workshopToggle('Loading card', this.loading)];
 }

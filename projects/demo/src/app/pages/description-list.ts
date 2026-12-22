@@ -23,7 +23,7 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
         <h2 id="equipment-details">Equipment details</h2>
         <p>Aligned terms on wide containers; stacked pairs when space is limited.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <dl
           vdDescriptionList
           [layout]="exampleLayout()"
@@ -83,7 +83,7 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
         <h2 id="description-layouts">Vertical and RTL</h2>
         <p>Direction follows the content. Identifiers keep their own reading order.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: min(20rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(20rem, 100%)">
         <div class="demo-panel">
           <h3 id="profile-details">Контактна інформація</h3>
           <dl
@@ -147,7 +147,7 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
           copy.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <dl vdDescriptionList aria-labelledby="description-content" data-testid="groups">
           <div>
             <dt>Власник</dt>
@@ -166,7 +166,7 @@ import { VdDescriptionList } from '@vadem/ui/description-list';
           </div>
         </dl>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <h3>Реквізити ще не додано</h3>
         <p>Після заповнення картки тут з’являться назва організації та контактні дані.</p>
       </div>
@@ -191,6 +191,6 @@ export default class DescriptionListPage {
   protected readonly exampleLayout = signal<'horizontal' | 'vertical'>('horizontal');
 
   readonly workshopProperties = [
-    workshopChoice('Розташування деталей', this.exampleLayout, ['horizontal', 'vertical']),
+    workshopChoice('Details placement', this.exampleLayout, ['horizontal', 'vertical']),
   ];
 }

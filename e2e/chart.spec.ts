@@ -48,12 +48,12 @@ test('hover shows the nearest category; leaving hides it', async ({ page }) => {
 test('the data table is the accessible twin of the chart', async ({ page }) => {
   await openGallery(page, 'chart');
   const stacked = chart(page, 'Витрати на хмару');
-  const toggle = stacked.getByRole('button', { name: 'Data table' });
+  const toggle = stacked.getByRole('button', { name: 'Таблиця даних' });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   const table = stacked.getByRole('region', { name: 'Витрати на хмару' }).getByRole('table');
   await expect(table.getByRole('columnheader')).toHaveText([
-    'Category',
+    'Категорія',
     'Обчислення',
     'Сховище',
     'Трафік',

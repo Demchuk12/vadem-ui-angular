@@ -22,6 +22,7 @@
     <a [routerLink]="[]" fragment="components">{{ t().nav.components }}</a>
     <a [routerLink]="[]" fragment="usage">{{ t().nav.usage }}</a>
     <a [routerLink]="[]" fragment="roadmap">{{ t().nav.roadmap }}</a>
+    <a [href]="githubUrl" lang="en">GitHub</a>
   </nav>
   <div class="site-header__actions">
     <a
@@ -43,8 +44,30 @@
     >
       <vd-icon [name]="theme() === 'dark' ? 'moon' : 'sun'" />
     </button>
+    <button
+      vdButton
+      class="site-menu-toggle"
+      variant="ghost"
+      size="sm"
+      iconOnly
+      [attr.aria-label]="t().nav.menu"
+      [vdPopoverTrigger]="siteMenu"
+    >
+      <vd-icon name="menu" />
+    </button>
   </div>
 </header>
+
+<div vdPopover #siteMenu="vdPopover" class="site-menu" [attr.aria-label]="t().nav.menu">
+  <nav [attr.aria-label]="t().nav.label">
+    <a [routerLink]="[]" fragment="components" (click)="siteMenu.hide()">{{
+      t().nav.components
+    }}</a>
+    <a [routerLink]="[]" fragment="usage" (click)="siteMenu.hide()">{{ t().nav.usage }}</a>
+    <a [routerLink]="[]" fragment="roadmap" (click)="siteMenu.hide()">{{ t().nav.roadmap }}</a>
+    <a [href]="githubUrl" lang="en">GitHub</a>
+  </nav>
+</div>
 
 <main id="main" tabindex="-1">
   <section class="site-hero" aria-labelledby="hero-title">
@@ -151,7 +174,12 @@
           aria-describedby="site-hue-hint"
           (input)="setHue($event)"
         />
-        <p id="site-hue-hint" class="site-hue__hint">{{ t().specimen.hueHint }}</p>
+        <p id="site-hue-hint" class="site-hue__hint">
+          <ng-container
+            [ngTemplateOutlet]="rich"
+            [ngTemplateOutletContext]="{ $implicit: t().specimen.hueHint }"
+          />
+        </p>
       </figcaption>
     </figure>
   </section>
@@ -205,10 +233,7 @@
 
         <div vdTabPanel value="forms" class="site-showcase__pane">
           <div class="site-showcase__forms">
-            <vd-field
-              [label]="t().showcase.forms.envLabel"
-              [hint]="t().showcase.forms.envHint"
-            >
+            <vd-field [label]="t().showcase.forms.envLabel" [hint]="t().showcase.forms.envHint">
               <vd-select [(value)]="showcaseEnv">
                 <vd-option value="prod">{{ t().showcase.forms.envOptions.prod }}</vd-option>
                 <vd-option value="staging">{{ t().showcase.forms.envOptions.staging }}</vd-option>
@@ -225,14 +250,13 @@
                 <vd-option value="kyiv">{{ t().showcase.forms.regionsOptions.kyiv }}</vd-option>
                 <vd-option value="lviv">{{ t().showcase.forms.regionsOptions.lviv }}</vd-option>
                 <vd-option value="odesa">{{ t().showcase.forms.regionsOptions.odesa }}</vd-option>
-                <vd-option value="kharkiv">{{ t().showcase.forms.regionsOptions.kharkiv }}</vd-option>
+                <vd-option value="kharkiv">{{
+                  t().showcase.forms.regionsOptions.kharkiv
+                }}</vd-option>
               </vd-multi-select>
             </vd-field>
 
-            <vd-field
-              [label]="t().showcase.forms.tagLabel"
-              [hint]="t().showcase.forms.tagHint"
-            >
+            <vd-field [label]="t().showcase.forms.tagLabel" [hint]="t().showcase.forms.tagHint">
               <input
                 vdInput
                 type="text"
@@ -298,12 +322,7 @@
               <vd-icon name="bell" slot="start" />
               {{ t().showcase.overlays.toastBtn }}
             </button>
-            <button
-              vdButton
-              type="button"
-              variant="secondary"
-              [vdPopoverTrigger]="tokenPopover"
-            >
+            <button vdButton type="button" variant="secondary" [vdPopoverTrigger]="tokenPopover">
               <vd-icon name="settings" slot="start" />
               {{ t().showcase.overlays.popoverBtn }}
             </button>
@@ -327,7 +346,12 @@
       @for (item of t().principles.items; track item.claim) {
         <div class="site-principles__row">
           <dt>{{ item.claim }}</dt>
-          <dd>{{ item.proof }}</dd>
+          <dd>
+            <ng-container
+              [ngTemplateOutlet]="rich"
+              [ngTemplateOutletContext]="{ $implicit: item.proof }"
+            />
+          </dd>
         </div>
       }
     </dl>
@@ -336,7 +360,12 @@
   <section id="install" class="site-section" aria-labelledby="install-title">
     <div class="site-section__intro">
       <h2 id="install-title" class="site-section__title">{{ t().install.title }}</h2>
-      <p>{{ t().install.lead }}</p>
+      <p>
+        <ng-container
+          [ngTemplateOutlet]="rich"
+          [ngTemplateOutletContext]="{ $implicit: t().install.lead }"
+        />
+      </p>
     </div>
     <ol class="site-install" role="list">
       <li class="site-install__step">
@@ -347,6 +376,7 @@
             [value]="installCmd"
             [label]="t().install.copy"
             [copiedLabel]="t().install.copied"
+            [errorLabel]="t().install.failed"
           />
         </div>
         <pre dir="ltr" tabindex="0"><code>{{ installCmd }}</code></pre>
@@ -356,12 +386,13 @@
           <span class="site-install__label">{{ t().install.steps.styles }}</span>
           <vd-copy-button
             size="sm"
-            [value]="stylesSnippet()"
+            [value]="hueSnippet()"
             [label]="t().install.copy"
             [copiedLabel]="t().install.copied"
+            [errorLabel]="t().install.failed"
           />
         </div>
-        <pre dir="ltr" tabindex="0"><code>{{ stylesSnippet() }}</code></pre>
+        <pre dir="ltr" tabindex="0"><code>{{ hueSnippet() }}</code></pre>
       </li>
       <li class="site-install__step">
         <div class="site-install__head">
@@ -371,6 +402,7 @@
             [value]="localeSnippet"
             [label]="t().install.copy"
             [copiedLabel]="t().install.copied"
+            [errorLabel]="t().install.failed"
           />
         </div>
         <pre dir="ltr" tabindex="0"><code>{{ localeSnippet }}</code></pre>
@@ -427,7 +459,6 @@
     </div>
     <div class="site-catalog__actions">
       <a vdButton variant="secondary" [href]="galleryUrl">{{ t().catalog.open }}</a>
-      <a vdButton variant="ghost" [href]="galleryLink('workshop')">{{ t().catalog.workshop }}</a>
     </div>
   </section>
 
@@ -448,19 +479,34 @@
 <footer class="site-footer">
   <p>{{ t().footer.made }}</p>
   <p>{{ t().footer.fonts }}</p>
-  <a [href]="galleryUrl">{{ t().footer.gallery }}</a>
+  <nav [attr.aria-label]="t().footer.label">
+    <a [href]="galleryUrl">{{ t().footer.gallery }}</a>
+    <a [href]="githubUrl" lang="en">GitHub</a>
+    <a [href]="npmUrl" lang="en">npm</a>
+    <a [href]="t().footer.portfolioUrl">{{ t().footer.portfolio }}</a>
+  </nav>
 </footer>
 
-<div vdPopover #tokenPopover="vdPopover" class="site-token-popover">
-  <h3>{{ t().showcase.overlays.popoverTitle }}</h3>
+<ng-template #rich let-text>
+  <!-- prettier-ignore -->
+  @for (part of parts(text); track $index) {@if ($odd) {<code>{{ part }}</code>} @else {<span>{{ part }}</span>}}
+</ng-template>
+
+<div
+  vdPopover
+  #tokenPopover="vdPopover"
+  class="site-token-popover"
+  aria-labelledby="token-popover-title"
+>
+  <h3 id="token-popover-title">{{ t().showcase.overlays.popoverTitle }}</h3>
   <p>{{ t().showcase.overlays.popoverText }}</p>
   <dl class="site-token-popover__list">
     <div>
-      <dt lang="en">--vd-hue-accent</dt>
+      <dt lang="en"><code>--vd-hue-accent</code></dt>
       <dd>{{ hue() }}°</dd>
     </div>
     <div>
-      <dt lang="en">data-theme</dt>
+      <dt lang="en"><code>data-theme</code></dt>
       <dd>{{ theme() }}</dd>
     </div>
   </dl>
@@ -478,13 +524,7 @@
     <button vdButton type="button" variant="ghost" vdDialogClose>
       {{ t().showcase.overlays.dialogCancel }}
     </button>
-    <button
-      vdButton
-      type="button"
-      variant="primary"
-      vdDialogClose
-      (click)="triggerUndoToast()"
-    >
+    <button vdButton type="button" variant="primary" vdDialogClose (click)="triggerUndoToast()">
       {{ t().showcase.overlays.dialogConfirm }}
     </button>
   </footer>

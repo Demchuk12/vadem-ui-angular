@@ -38,7 +38,7 @@ import { VdTextHighlight } from '@vadem/ui/text-highlight';
         <h2 id="highlight-results-heading">Знайти в тексті</h2>
         <p>Збіги підсвічуються без урахування регістру. Усі записи залишаються видимими.</p>
       </div>
-      <div class="demo-panel demo-highlight">
+      <div lang="uk" class="demo-panel demo-highlight">
         <vd-field label="Що підсвітити?">
           <vd-search-input
             ><input vdSearchInput type="search" [formControl]="query"
@@ -61,7 +61,7 @@ import { VdTextHighlight } from '@vadem/ui/text-highlight';
         <h2 id="highlight-table-heading">У таблиці</h2>
         <p>Той самий запит, без зміни сортування чи вмісту клітинок.</p>
       </div>
-      <div vdTableScroll aria-label="Звіти виробництва" tabindex="0">
+      <div lang="uk" vdTableScroll aria-label="Звіти виробництва" tabindex="0">
         <table vdTable>
           <caption class="vd-visually-hidden">
             Звіти виробництва
@@ -90,7 +90,7 @@ import { VdTextHighlight } from '@vadem/ui/text-highlight';
           Підсвічування не змінює набір підказок. Стрілки обирають підказку, Enter підтверджує її.
         </p>
       </div>
-      <div class="demo-panel demo-highlight">
+      <div lang="uk" class="demo-panel demo-highlight">
         <vd-field label="Знайти документ">
           <input [vdAutocomplete]="suggestions" [formControl]="documentQuery" />
           <vd-autocomplete #suggestions [options]="options" [highlightQuery]="documentValue()" />
@@ -101,7 +101,7 @@ import { VdTextHighlight } from '@vadem/ui/text-highlight';
       <div class="demo-section__head">
         <h2 id="highlight-content-heading">Literal and multilingual content</h2>
       </div>
-      <div class="demo-panel demo-highlight">
+      <div lang="uk" class="demo-panel demo-highlight">
         <vd-field label="Текст прикладу">
           <textarea vdInput rows="2" [formControl]="source"></textarea>
         </vd-field>
@@ -219,5 +219,5 @@ export default class TextHighlightPage {
   });
   readonly longText = 'ВідповідальністьЗаЯкістьВиробничоїДільниці'.repeat(3);
 
-  readonly workshopProperties = [workshopFormText('Пошуковий текст', this.query)];
+  readonly workshopProperties = [workshopFormText('Search text', this.query)];
 }

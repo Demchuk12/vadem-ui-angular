@@ -22,7 +22,7 @@ import { VdToaster } from '@vadem/ui/toast';
         <p class="vd-eyebrow">VdToaster.show()</p>
         <h2 id="variants">Variants</h2>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton (click)="neutral()">Нейтральний</button>
         <button vdButton (click)="success()">Успіх</button>
         <button vdButton (click)="warning()">Попередження</button>
@@ -36,7 +36,7 @@ import { VdToaster } from '@vadem/ui/toast';
         <p class="vd-eyebrow">actions · long content · stacking</p>
         <h2 id="patterns">Patterns</h2>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton variant="danger" (click)="undo()">Видалити файл</button>
         <button vdButton (click)="long()">Довгий текст</button>
         <button vdButton (click)="burst()">Чотири поспіль</button>
@@ -99,7 +99,7 @@ export default class ToastPage {
   }
 
   readonly workshopProperties = [
-    workshopAction('Показати сповіщення про успіх', () => this.success()),
-    workshopAction('Закрити всі сповіщення', () => this.toaster.store.dismissAll()),
+    workshopAction('Show a success toast', () => this.success()),
+    workshopAction('Close all toasts', () => this.toaster.store.dismissAll()),
   ];
 }

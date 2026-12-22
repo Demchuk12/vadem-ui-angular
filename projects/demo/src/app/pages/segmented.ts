@@ -24,7 +24,7 @@ import { VdSegment, VdSegmented, VdSegmentedSize } from '@vadem/ui/segmented';
         <p class="vd-eyebrow">size · [(value)]</p>
         <h2 id="sizes">Sizes</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         @for (size of sizes; track size) {
           <div class="demo-row">
             <vd-segmented [size]="size" [attr.aria-label]="'Період, ' + size" [(value)]="period">
@@ -46,7 +46,7 @@ import { VdSegment, VdSegmented, VdSegmentedSize } from '@vadem/ui/segmented';
         <h2 id="icons">With icons</h2>
         <p>Icon-only segments are named with <code>aria-label</code>.</p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <vd-segmented aria-label="Тема" [formControl]="theme">
           <vd-segment value="light"><vd-icon name="sun" />Світла</vd-segment>
           <vd-segment value="dark"><vd-icon name="moon" />Темна</vd-segment>
@@ -66,7 +66,7 @@ import { VdSegment, VdSegmented, VdSegmentedSize } from '@vadem/ui/segmented';
         <p class="vd-eyebrow">disabled · empty · full width</p>
         <h2 id="states">States</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <vd-segmented aria-label="Тариф" value="team">
           <vd-segment value="free">Free</vd-segment>
           <vd-segment value="team">Team</vd-segment>
@@ -93,7 +93,7 @@ import { VdSegment, VdSegmented, VdSegmentedSize } from '@vadem/ui/segmented';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <vd-segmented aria-label="Частота звітів" value="weekly" class="demo-full">
             <vd-segment value="daily">Щоденно</vd-segment>
@@ -133,5 +133,5 @@ export default class SegmentedPage {
   protected readonly period = signal<string | null>('week');
   protected readonly theme = new FormControl('dark');
 
-  readonly workshopProperties = [workshopChoice('Період', this.period, ['day', 'week', 'month'])];
+  readonly workshopProperties = [workshopChoice('Period', this.period, ['day', 'week', 'month'])];
 }

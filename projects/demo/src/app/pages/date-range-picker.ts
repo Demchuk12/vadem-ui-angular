@@ -5,10 +5,11 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { VdDateRangePicker, VdDateRange } from '@vadem/ui/date-range-picker';
 import { VdField } from '@vadem/ui/field';
 import { VdButton } from '@vadem/ui/button';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-date-range-picker',
-  imports: [VdDateRangePicker, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VdDateRangePicker, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .demo-range-stack {
@@ -43,7 +44,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="range-main-title">Focus your report on the right days</h2>
         <p>October through December 2026. Choose a start, then an end; both dates are included.</p>
       </div>
-      <form class="demo-panel demo-range-stack" novalidate (submit)="save($event)">
+      <form lang="uk" class="demo-panel demo-range-stack" novalidate (submit)="save($event)">
         <vd-field
           label="Період звіту"
           hint="Від 01.10.2026 до 31.12.2026 включно"
@@ -111,7 +112,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Sizes and states</p>
         <h2 id="range-states-title">One interval, every form state</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 25rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 25rem">
         @for (size of sizes; track size) {
           <div class="demo-panel">
             <vd-field [label]="'Розмір ' + size"
@@ -161,7 +162,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Signal Forms</p>
         <h2 id="range-signal-title">Keep the range with your form</h2>
       </div>
-      <div class="demo-panel demo-range-stack">
+      <div lang="uk" class="demo-panel demo-range-stack">
         <vd-field label="Період відпустки" error="Оберіть період відпустки"
           ><vd-date-range-picker
             [formField]="leaveForm.period"
@@ -189,7 +190,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Real content</p>
         <h2 id="range-content-title">A period everyone can read</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 25rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 25rem">
         <div class="demo-panel">
           <vd-field
             label="Період опрацювання українськомовних матеріалів для спільної роботи команди"

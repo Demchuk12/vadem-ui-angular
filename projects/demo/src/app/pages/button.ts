@@ -23,7 +23,13 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="variants">Variants</h2>
         <p>One primary per view. Danger only for destructive actions.</p>
       </div>
-      <div class="demo-panel demo-matrix" tabindex="0" role="region" aria-label="Розміри кнопок">
+      <div
+        lang="uk"
+        class="demo-panel demo-matrix"
+        tabindex="0"
+        role="region"
+        aria-label="Розміри кнопок"
+      >
         <span></span>
         @for (size of sizes; track size) {
           <span class="vd-eyebrow">{{ size }}</span>
@@ -46,6 +52,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p>Hover, focus-visible and press are live: point, tab, and click.</p>
       </div>
       <div
+        lang="uk"
         class="demo-panel demo-matrix demo-matrix--states"
         tabindex="0"
         role="region"
@@ -70,7 +77,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="icons">With icons</h2>
         <p>Slot icons get optically tightened padding. Icon-only buttons need an aria-label.</p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton variant="primary"><vd-icon name="plus" slot="start" />Новий проєкт</button>
         <button vdButton>Далі<vd-icon name="arrow-right" slot="end" /></button>
         <button vdButton variant="ghost"><vd-icon name="copy" slot="start" />Копіювати</button>
@@ -89,7 +96,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="live">Loading keeps width</h2>
         <p>Click: the button stays focused and the same size while busy.</p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton variant="primary" [loading]="saving()" (click)="save()">
           Зберегти зміни
         </button>
@@ -103,7 +110,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="toggle">Pressed / toggle state</h2>
         <p>Use <code>[pressed]</code> for filter pills, toolbar toggles and view switchers.</p>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton [pressed]="pinned()" (click)="pinned.set(!pinned())">
           <vd-icon name="star" slot="start" />Закріплено
         </button>
@@ -128,7 +135,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long, short, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel demo-stack">
           <p class="vd-eyebrow">short</p>
           <div class="demo-row">
@@ -163,7 +170,7 @@ import { VdIcon } from '@vadem/ui/icon';
           the main action opt in once on the root.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel demo-stack">
           <p class="vd-eyebrow">ink (default)</p>
           <div class="demo-row">
@@ -193,7 +200,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">composition</p>
         <h2 id="composition">In context</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <div class="demo-form-footer">
           <div>
             <strong>Незбережені зміни</strong>
@@ -292,5 +299,5 @@ export default class ButtonPage {
       this.status.set('Зміни збережено');
     }, 1600);
   }
-  readonly workshopProperties = [workshopToggle('Стан збереження', this.saving)];
+  readonly workshopProperties = [workshopToggle('Save state', this.saving)];
 }

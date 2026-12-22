@@ -4,13 +4,14 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdButton } from '@vadem/ui/button';
 import { VdCalendar, VdDatePicker, vdAddDays, vdToday } from '@vadem/ui/calendar';
 import { VdField } from '@vadem/ui/field';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 const today = vdToday();
 const isWeekend = (iso: string) => [0, 6].includes(new Date(iso + 'T00:00:00Z').getUTCDay());
 
 @Component({
   selector: 'demo-calendar',
-  imports: [ReactiveFormsModule, VdButton, VdCalendar, VdDatePicker, VdField],
+  imports: [DemoUkrainian, ReactiveFormsModule, VdButton, VdCalendar, VdDatePicker, VdField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -31,7 +32,12 @@ const isWeekend = (iso: string) => [0, 6].includes(new Date(iso + 'T00:00:00Z').
           Delivery: working days only, from tomorrow, at most 60 days ahead. Try typing “5.11.26”.
         </p>
       </div>
-      <form class="demo-panel demo-form" (submit)="$event.preventDefault(); submit()" novalidate>
+      <form
+        lang="uk"
+        class="demo-panel demo-form"
+        (submit)="$event.preventDefault(); submit()"
+        novalidate
+      >
         <vd-field
           label="Дата доставки"
           hint="Лише робочі дні, найпізніше за 60 днів"
@@ -83,7 +89,7 @@ const isWeekend = (iso: string) => [0, 6].includes(new Date(iso + 'T00:00:00Z').
         <p class="vd-eyebrow">disabled · RTL</p>
         <h2 id="states">States, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <vd-field label="Дата підписання" hint="Документ уже підписано">
             <vd-date-picker locale="uk" value="2026-09-14" disabled openLabel="Відкрити календар" />

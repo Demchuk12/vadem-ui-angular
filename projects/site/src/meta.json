@@ -1,0 +1,11 @@
+{
+  "origin": "https://demchuk12.github.io/vadem-ui-angular/",
+  "en": {
+    "title": "Vadem: accessible Angular components on native elements",
+    "description": "Angular component library on native elements, plain layered CSS and one accent hue."
+  },
+  "uk": {
+    "title": "Vadem: доступні Angular-компоненти на нативних елементах",
+    "description": "Бібліотека Angular-компонентів на нативних елементах, зі звичайним CSS у шарах і одним відтінком акценту."
+  }
+}

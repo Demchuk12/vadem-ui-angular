@@ -24,7 +24,7 @@ import { VdToaster } from '@vadem/ui/toast';
         <p class="vd-eyebrow">[vdMenuTrigger] · [vdMenu]</p>
         <h2 id="actions">Actions</h2>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <button vdButton [vdMenuTrigger]="project">
           Дії з проєктом <vd-icon name="chevron-down" slot="end" />
         </button>
@@ -63,7 +63,7 @@ import { VdToaster } from '@vadem/ui/toast';
           Near the inline end the menu flips to stay on screen; in RTL it opens toward the left.
         </p>
       </div>
-      <div class="demo-panel demo-edge">
+      <div lang="uk" class="demo-panel demo-edge">
         <button vdButton [vdMenuTrigger]="edge">Біля краю</button>
         <div vdMenu #edge="vdMenu">
           <button vdMenuItem>Експорт у CSV</button>
@@ -90,7 +90,7 @@ import { VdToaster } from '@vadem/ui/toast';
           because a context menu is invisible until you know it exists.
         </p>
       </div>
-      <ul class="demo-panel demo-files" role="list">
+      <ul lang="uk" class="demo-panel demo-files" role="list">
         @for (file of files; track file.name) {
           <li class="demo-file" [class.demo-file--active]="active() === file.name">
             <span
@@ -129,7 +129,7 @@ import { VdToaster } from '@vadem/ui/toast';
           </li>
         }
       </ul>
-      <div vdMenu #fileMenu="vdMenu">
+      <div lang="uk" vdMenu #fileMenu="vdMenu">
         <div vdMenuLabel>{{ active() }}</div>
         <button vdMenuItem (click)="done('Відкрито ' + active())">
           <vd-icon name="external-link" />Відкрити
@@ -213,5 +213,5 @@ export default class MenuPage {
 
   protected readonly exampleDisabled = signal(false);
 
-  readonly workshopProperties = [workshopToggle('Вимкнути редагування', this.exampleDisabled)];
+  readonly workshopProperties = [workshopToggle('Disable editing', this.exampleDisabled)];
 }

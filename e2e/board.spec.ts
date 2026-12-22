@@ -26,7 +26,7 @@ test('picking a tile activates it and finishes the previous one', async ({ page 
   await expect(first).toHaveAttribute('aria-current', 'true');
   await history.getByRole('button', { name: '400' }).click();
   await expect(first).toBeDisabled();
-  await expect(first).toHaveAccessibleName('Played');
+  await expect(first).toHaveAccessibleName('Зіграно');
   await expect(first.locator('.vd-board-cell__value')).toBeHidden();
 });
 

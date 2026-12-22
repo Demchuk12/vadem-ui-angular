@@ -33,7 +33,7 @@ import { VdIcon } from '@vadem/ui/icon';
           Try Tab, Left/Right and Home/End. Returning to the toolbar remembers your last action.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <div vdToolbar label="Дії з документом">
           <div vdToolbarGroup label="Редагування">
             <button vdButton vdToolbarItem variant="ghost" (click)="lastAction.set('Редагування')">
@@ -98,7 +98,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="toolbar-orientation">Match the working space</h2>
         <p>Vertical actions use Up/Down. Icon buttons keep localized accessible names.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 22rem">
         <div class="demo-panel">
           <div vdToolbar label="Швидкі дії">
             <button
@@ -167,7 +167,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">Unavailable · empty</p>
         <h2 id="toolbar-states">Keep unavailable actions honest</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 22rem">
         <div class="demo-panel">
           <div vdToolbar label="Недоступні дії">
             <button vdButton vdToolbarItem size="sm" variant="ghost" disabled>Редагувати</button>
@@ -188,7 +188,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="toolbar-content">Labels stay readable</h2>
         <p>Long labels and groups wrap; navigation follows their logical order.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 24rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 24rem">
         <div class="demo-panel">
           <div vdToolbar label="Дії української команди">
             <button vdButton vdToolbarItem variant="ghost">
@@ -233,9 +233,9 @@ export default class ToolbarPage {
   protected readonly arabicAction = signal('—');
 
   readonly workshopProperties = [
-    workshopToggle('Вимкнути копіювання', this.copyDisabled),
-    workshopToggle('Показати копіювання', this.showCopy),
-    workshopToggle('Приховати експорт', this.exportHidden),
-    workshopToggle('Завантаження', this.busy),
+    workshopToggle('Disable copying', this.copyDisabled),
+    workshopToggle('Show copy buttons', this.showCopy),
+    workshopToggle('Hide export', this.exportHidden),
+    workshopToggle('Loading', this.busy),
   ];
 }
