@@ -25,7 +25,7 @@ import { VdRadio } from '@vadem/ui/radio';
         <p class="vd-eyebrow">input[type=radio][vdRadio]</p>
         <h2 id="states">States</h2>
       </div>
-      <div class="demo-panel demo-row">
+      <div lang="uk" class="demo-panel demo-row">
         <label vdChoice><input type="radio" vdRadio name="s" />Не вибрано</label>
         <label vdChoice><input type="radio" vdRadio name="s2" checked />Вибрано</label>
         <label vdChoice><input type="radio" vdRadio name="s3" disabled />Недоступно</label>
@@ -42,7 +42,12 @@ import { VdRadio } from '@vadem/ui/radio';
         <h2 id="form">In a form</h2>
         <p>Press “Продовжити” without choosing: the group error appears under the legend.</p>
       </div>
-      <form class="demo-panel demo-form" (submit)="$event.preventDefault(); submit()" novalidate>
+      <form
+        lang="uk"
+        class="demo-panel demo-form"
+        (submit)="$event.preventDefault(); submit()"
+        novalidate
+      >
         <fieldset
           vdFieldset
           legend="Тарифний план"
@@ -69,7 +74,7 @@ import { VdRadio } from '@vadem/ui/radio';
         <p class="vd-eyebrow">orientation="horizontal" · checkbox groups</p>
         <h2 id="horizontal">Horizontal, checkboxes</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <fieldset vdFieldset legend="Розмір команди" orientation="horizontal">
             <label vdChoice><input type="radio" vdRadio name="team" value="1" checked />1–5</label>
@@ -93,7 +98,7 @@ import { VdRadio } from '@vadem/ui/radio';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL, disabled group</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <fieldset vdFieldset legend="Що робити з проєктами, які не оновлювались понад 90 днів">
             <label vdChoice

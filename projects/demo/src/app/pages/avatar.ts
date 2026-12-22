@@ -29,7 +29,7 @@ const photo = (a: string, b: string) =>
         <p class="vd-eyebrow">size · src · fallback</p>
         <h2 id="sizes">Sizes</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         @for (size of sizes; track size) {
           <div class="demo-row">
             <vd-avatar [size]="size" name="Олена Коваленко" />
@@ -50,7 +50,7 @@ const photo = (a: string, b: string) =>
         <h2 id="group">Groups</h2>
         <p>The ring matches the surface behind it, so overlaps read as cut-outs.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-plain">
           <div vdAvatarGroup aria-label="Команда Mobile">
             <vd-avatar name="Олена Коваленко" [src]="photoA" />
@@ -80,7 +80,7 @@ const photo = (a: string, b: string) =>
         <p class="vd-eyebrow">decorative · realistic content</p>
         <h2 id="content">With names, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <ul class="demo-panel demo-people" role="list">
           @for (p of people; track p.name) {
             <li>
@@ -161,6 +161,6 @@ export default class AvatarPage {
   protected readonly exampleSize = signal<'sm' | 'md' | 'lg'>('sm');
 
   readonly workshopProperties = [
-    workshopChoice('Розмір аватара', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Avatar size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

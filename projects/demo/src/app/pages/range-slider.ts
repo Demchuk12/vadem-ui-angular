@@ -38,7 +38,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="range-price-title">Set a comfortable budget</h2>
         <p>The lower limit never passes the upper. Arrow keys use one step; Page keys use ten.</p>
       </div>
-      <div class="demo-panel demo-range-stack">
+      <div lang="uk" class="demo-panel demo-range-stack">
         <vd-field hint="Від 0 до 10 000 ₴ · крок 100 ₴" error="Вкажіть бюджет">
           <vd-range-slider
             data-testid="price-range"
@@ -75,7 +75,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Bounds and states</p>
         <h2 id="range-state-title">A precise interval</h2>
       </div>
-      <div class="demo-grid demo-range-stack" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid demo-range-stack" style="--demo-min: 20rem">
         <div class="demo-panel">
           <vd-field hint="Крок 0,1 · можна вибрати однакові межі">
             <vd-range-slider
@@ -142,7 +142,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Signal Forms · long content · RTL</p>
         <h2 id="range-signal-title">Labels follow your language</h2>
       </div>
-      <div class="demo-grid demo-range-stack" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid demo-range-stack" style="--demo-min: 20rem">
         <div class="demo-panel">
           <vd-field hint="Значення зберігається у Signal Forms">
             <vd-range-slider

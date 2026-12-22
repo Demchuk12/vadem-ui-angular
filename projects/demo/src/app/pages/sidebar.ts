@@ -49,7 +49,7 @@ interface DemoSection {
           }}</span>
         </p>
       </div>
-      <div class="demo-sidebar-frame">
+      <div lang="uk" class="demo-sidebar-frame">
         <vd-sidebar-layout
           label="Навігація"
           closeLabel="Закрити навігацію"
@@ -215,5 +215,5 @@ export default class SidebarPage {
     return this.sections.find((s) => s.id === id)?.label ?? 'Огляд';
   });
 
-  readonly workshopProperties = [workshopToggle('Згорнути панель', this.collapsed)];
+  readonly workshopProperties = [workshopToggle('Collapse the sidebar', this.collapsed)];
 }

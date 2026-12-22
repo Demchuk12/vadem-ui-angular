@@ -24,7 +24,7 @@ import { VdSlider } from '@vadem/ui/slider';
         <p class="vd-eyebrow">input[type=range][vdSlider] · vd-field</p>
         <h2 id="basic">Basic</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <vd-field label="Прозорість фону" [hint]="opacity() + '%'">
           <input
             type="range"
@@ -46,7 +46,7 @@ import { VdSlider } from '@vadem/ui/slider';
         <h2 id="form">In a form</h2>
         <p>Buttons write the value through the form; the fill follows.</p>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <vd-field label="Бюджет на місяць" [hint]="budgetText()">
           <input
             type="range"
@@ -71,7 +71,7 @@ import { VdSlider } from '@vadem/ui/slider';
         <p class="vd-eyebrow">invalid · disabled · RTL</p>
         <h2 id="states">States</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <vd-field label="Ліміт запитів" error="Більше, ніж дозволяє ваш план">
             <input type="range" vdSlider min="0" max="100" value="90" invalid />
@@ -126,6 +126,6 @@ export default class SliderPage {
 
   readonly workshopProperties = [
     workshopFormDisabled(this.budget),
-    workshopNumber('Прозорість, %', this.opacity, 0, 100),
+    workshopNumber('Opacity, %', this.opacity, 0, 100),
   ];
 }

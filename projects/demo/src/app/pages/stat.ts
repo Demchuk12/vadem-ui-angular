@@ -3,10 +3,11 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdStat } from '@vadem/ui/stat';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-stat',
-  imports: [VD_CARD, VdButton, VdStat],
+  imports: [DemoUkrainian, VD_CARD, VdButton, VdStat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -23,7 +24,7 @@ import { VdStat } from '@vadem/ui/stat';
         <h2 id="stat-sentiment">Trend and sentiment</h2>
         <p>Sentiment defaults from the trend; set it when down is good.</p>
       </div>
-      <div class="demo-stat-grid">
+      <div lang="uk" class="demo-stat-grid">
         <article vdCard>
           <vd-stat label="Дохід" value="₴ 48 920" delta="+12,4%" caption="проти минулого тижня" />
         </article>
@@ -62,7 +63,7 @@ import { VdStat } from '@vadem/ui/stat';
       <div class="demo-section__head">
         <h2 id="stat-states">Loading, small, long content</h2>
       </div>
-      <div class="demo-stat-grid">
+      <div lang="uk" class="demo-stat-grid">
         <article vdCard>
           <vd-stat
             label="Активні користувачі"
@@ -134,5 +135,5 @@ import { VdStat } from '@vadem/ui/stat';
 export default class StatPage {
   protected readonly loading = signal(false);
 
-  readonly workshopProperties = [workshopToggle('Завантаження показників', this.loading)];
+  readonly workshopProperties = [workshopToggle('Loading stats', this.loading)];
 }

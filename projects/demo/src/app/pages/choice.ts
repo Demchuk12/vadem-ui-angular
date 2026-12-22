@@ -32,7 +32,7 @@ interface Channel {
         <h2 id="cb-states">Checkbox states</h2>
         <p>Hover, focus and press are live.</p>
       </div>
-      <div class="demo-panel demo-choices">
+      <div lang="uk" class="demo-panel demo-choices">
         <label vdChoice><input type="checkbox" vdCheckbox />Не вибрано</label>
         <label vdChoice><input type="checkbox" vdCheckbox checked />Вибрано</label>
         <label vdChoice><input type="checkbox" vdCheckbox [indeterminate]="true" />Частково</label>
@@ -50,7 +50,7 @@ interface Channel {
         <h2 id="group">Select all</h2>
         <p>The parent shows a mixed state when only some channels are on.</p>
       </div>
-      <fieldset class="demo-panel demo-fieldset">
+      <fieldset lang="uk" class="demo-panel demo-fieldset">
         <legend class="vd-eyebrow">Канали сповіщень</legend>
         <label vdChoice>
           <input
@@ -78,7 +78,7 @@ interface Channel {
         <p class="vd-eyebrow">input[type=checkbox][vdSwitch] · role="switch"</p>
         <h2 id="sw-states">Switch states</h2>
       </div>
-      <div class="demo-panel demo-choices">
+      <div lang="uk" class="demo-panel demo-choices">
         <label vdChoice><input type="checkbox" vdSwitch />Вимкнено</label>
         <label vdChoice><input type="checkbox" vdSwitch checked />Увімкнено</label>
         <label vdChoice><input type="checkbox" vdSwitch disabled />Недоступно</label>
@@ -94,7 +94,7 @@ interface Channel {
         <h2 id="settings">Settings</h2>
         <p>Switches apply immediately. Descriptions are wired with <code>vd-field</code> hints.</p>
       </div>
-      <div class="demo-panel demo-settings">
+      <div lang="uk" class="demo-panel demo-settings">
         @for (s of settings; track s.title) {
           <vd-field [hint]="s.hint">
             <label vdChoice class="demo-setting">
@@ -111,7 +111,12 @@ interface Channel {
         <p class="vd-eyebrow">reactive forms · requiredTrue</p>
         <h2 id="form">Consent in a form</h2>
       </div>
-      <form class="demo-panel demo-consent" (submit)="$event.preventDefault(); submit()" novalidate>
+      <form
+        lang="uk"
+        class="demo-panel demo-consent"
+        (submit)="$event.preventDefault(); submit()"
+        novalidate
+      >
         <vd-field error="Щоб продовжити, прийміть умови використання">
           <label vdChoice>
             <input type="checkbox" vdCheckbox [formControl]="terms" />
@@ -132,7 +137,7 @@ interface Channel {
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel demo-choices demo-choices--column">
           <label vdChoice>
             <input type="checkbox" vdCheckbox checked />

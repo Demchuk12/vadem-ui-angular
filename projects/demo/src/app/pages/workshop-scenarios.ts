@@ -10,51 +10,51 @@ interface Scenario {
 
 const scenarios: readonly Scenario[] = [
   {
-    label: 'Доступ і налаштування',
+    label: 'Access and settings',
     first: 'form-error-summary',
-    description: 'Введення даних, доступ до команди та параметри робочого простору.',
+    description: 'Data entry, team access and workspace settings.',
     category: 'Forms',
   },
   {
-    label: 'Файли та вкладення',
+    label: 'Files and attachments',
     first: 'upload-list',
-    description: 'Завантаження, перегляд і керування файлами проєкту.',
+    description: 'Uploading, previewing and managing project files.',
     paths: ['dropzone', 'upload-list', 'file-preview', 'file-size'],
   },
   {
-    label: 'Планування роботи',
+    label: 'Planning',
     first: 'schedule',
-    description: 'Дати зустрічей, графік команди та порядок виконання завдань.',
+    description: 'Meeting dates, the team schedule and task order.',
     paths: ['calendar', 'date-range-picker', 'time-input', 'schedule', 'kanban', 'reorder-list'],
   },
   {
-    label: 'Дії та зворотний зв’язок',
+    label: 'Actions and feedback',
     first: 'toolbar',
-    description: 'Команди, підтвердження, підказки й сповіщення після дій.',
+    description: 'Commands, confirmations, hints and notifications.',
     category: 'Actions & overlays',
   },
   {
-    label: 'Навігація робочим простором',
+    label: 'Workspace navigation',
     first: 'navigation-list',
-    description: 'Перехід між розділами, перегляд довгих списків і складних панелей.',
+    description: 'Moving between sections, long lists and complex panels.',
     category: 'Navigation & layout',
   },
   {
-    label: 'Звіти й стан роботи',
+    label: 'Reports and status',
     first: 'table',
-    description: 'Дані, показники, фільтри та повідомлення про стан.',
+    description: 'Data, metrics, filters and status messages.',
     category: 'Data & status',
   },
   {
-    label: 'Ігрова сесія',
+    label: 'Game session',
     first: 'board',
-    description: 'Вибір завдань, відповідь гравця та підрахунок результатів.',
+    description: 'Choosing tasks, player answers and scoring.',
     category: 'Task interfaces',
   },
   {
-    label: 'Оформлення продукту',
+    label: 'Product styling',
     first: 'typography',
-    description: 'Кольори, типографіка, рух, іконки й локалізація інтерфейсу.',
+    description: 'Color, typography, motion, icons and localization.',
     category: 'Foundations',
   },
 ];
@@ -94,36 +94,36 @@ export function preferredWorkshopSection(item: DemoNavItem | undefined): string 
 const productStories: Readonly<Record<string, { readonly title: string; readonly task: string }>> =
   {
     'form-error-summary': {
-      title: 'Заявка на доступ',
-      task: 'Заповніть заявку на доступ до виробничих звітів.',
+      title: 'Access request',
+      task: 'Fill in a request for access to production reports.',
     },
     'upload-list': {
-      title: 'Вкладення проєкту',
-      task: 'Додайте чи видаліть вкладення, або повторіть завантаження. Надсилання імітується.',
+      title: 'Project attachments',
+      task: 'Add or remove attachments, or retry an upload. Uploads are simulated.',
     },
     schedule: {
-      title: 'Календар команди',
-      task: 'Перегляньте зустрічі та завдання або додайте подію у вільний час.',
+      title: 'Team calendar',
+      task: 'Look through meetings and tasks, or add an event in a free slot.',
     },
     toolbar: {
-      title: 'Дії з документом',
-      task: 'Відредагуйте документ, скопіюйте його або змініть рівень захисту.',
+      title: 'Document actions',
+      task: 'Edit the document, copy it or change its protection level.',
     },
     'navigation-list': {
-      title: 'Робочі розділи',
-      task: 'Перейдіть до проєктів, учасників або архіву.',
+      title: 'Workspace sections',
+      task: 'Go to projects, members or the archive.',
     },
     table: {
-      title: 'Реєстр рахунків',
-      task: 'Знайдіть рахунок за клієнтом чи номером і перевірте його статус.',
+      title: 'Invoice register',
+      task: 'Find an invoice by client or number and check its status.',
     },
     board: {
-      title: 'Табло раунду',
-      task: 'Оберіть завдання за категорією та кількістю балів.',
+      title: 'Round board',
+      task: 'Pick a question by category and score.',
     },
     typography: {
-      title: 'Сторінка релізу',
-      task: 'Перегляньте, як заголовок, метадані та основний текст читаються в публікації.',
+      title: 'Release page',
+      task: 'See how the title, metadata and body text read in a published article.',
     },
   };
 

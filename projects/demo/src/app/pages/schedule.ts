@@ -27,6 +27,7 @@ import { VdSwitch } from '@vadem/ui/switch';
 import { VdTimeInput } from '@vadem/ui/time-input';
 import { VdToaster } from '@vadem/ui/toast';
 import { workshopChoice } from './workshop-properties';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 const EVENTS: VdScheduleEvent[] = [
   {
@@ -128,6 +129,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
 @Component({
   selector: 'demo-schedule',
   imports: [
+    DemoUkrainian,
     FormsModule,
     VdSchedule,
     VdButton,
@@ -161,6 +163,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
         </p>
       </div>
       <vd-schedule
+        lang="uk"
         locale="uk"
         label="Активності"
         [attr.lang]="productPresentation() ? 'uk' : null"
@@ -182,12 +185,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
         (eventChange)="change($event)"
       />
       @if (productPresentation()) {
-        <dialog
-          vdDialog
-          size="sm"
-          [(open)]="eventDetailsOpen"
-          (closed)="onDialogClosed()"
-        >
+        <dialog vdDialog size="sm" [(open)]="eventDetailsOpen" (closed)="onDialogClosed()">
           @if (dialogMode() === 'view') {
             @if (selectedEvent(); as event) {
               <header vdDialogHeader>
@@ -338,7 +336,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
           }
         </dialog>
       }
-      <p class="demo-token" data-testid="schedule-last">
+      <p lang="uk" class="demo-token" data-testid="schedule-last">
         {{
           last() ||
             (productPresentation()
@@ -354,6 +352,7 @@ const RTL_EVENTS: VdScheduleEvent[] = [
         <h2 id="readonly">Read-only agenda</h2>
       </div>
       <vd-schedule
+        lang="uk"
         locale="en-GB"
         view="agenda"
         date="2026-10-20"
@@ -667,6 +666,6 @@ export default class SchedulePage {
   }
 
   readonly workshopProperties = [
-    workshopChoice('Режим календаря', this.view, ['day', 'week', 'month', 'agenda']),
+    workshopChoice('Calendar view', this.view, ['day', 'week', 'month', 'agenda']),
   ];
 }

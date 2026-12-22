@@ -29,7 +29,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           Перші 180 графем дають уявлення про зміст. Кнопка відкриває решту без заміни оригіналу.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-expandable-text
           data-testid="main-description"
           [text]="description"
@@ -45,7 +45,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           текстом.
         </p>
       </div>
-      <vd-field label="Текст опису">
+      <vd-field lang="uk" label="Текст опису">
         <textarea
           vdInput
           [value]="source()"
@@ -53,7 +53,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           rows="4"
         ></textarea>
       </vd-field>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-expandable-text
           data-testid="changing-description"
           [text]="source()"
@@ -63,7 +63,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           collapseLabel="Згорнути змінений опис"
         />
       </div>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="expanded.set(!expanded())">
           Змінити стан ззовні</button
         ><span class="demo-token">expanded: {{ expanded() }}</span>
@@ -74,7 +74,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
         <h2 id="short-text">Короткий та порожній текст</h2>
         <p>Коли приховувати нічого, зайва кнопка не з’являється.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-expandable-text
           data-testid="short-description"
           text="Дані збережено. Перевірено літери ї, є, і, ґ."
@@ -86,7 +86,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
         <h2 id="unicode-example">Цілі символи й довгі рядки</h2>
         <p>Emoji та комбіновані знаки не розриваються на межі скорочення.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-expandable-text
           data-testid="unicode-description"
           [text]="unicode"
@@ -95,7 +95,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           collapseLabel="Згорнути Unicode-приклад"
         />
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-expandable-text
           data-testid="unbroken-description"
           [text]="unbroken"
@@ -134,5 +134,5 @@ export default class ExpandableTextPage {
   protected readonly arabic =
     'تساعد مكتبة المكونات الفريق على بناء واجهات واضحة وسهلة الاستخدام. يمكن الوصول إلى الأزرار باستخدام لوحة المفاتيح وقراءة الوصف في الوضعين الفاتح والداكن. تبقى جميع الكلمات وعلامات الترقيم محفوظة عند عرض النص الكامل ثم طيّه.';
 
-  readonly workshopProperties = [workshopToggle('Розгорнути опис', this.expanded)];
+  readonly workshopProperties = [workshopToggle('Expand the description', this.expanded)];
 }

@@ -23,18 +23,18 @@ test.describe('schedule', () => {
   test('switches views, steps between periods and returns to today', async ({ page }) => {
     await openGallery(page, 'schedule');
     const title = schedule(page).locator('.vd-schedule__title');
-    await expect(schedule(page).getByRole('button', { name: 'Week' })).toHaveAttribute(
+    await expect(schedule(page).getByRole('button', { name: 'Тиждень' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await expect(title).toContainText('19');
-    await view(page, 'Month');
+    await view(page, 'Місяць');
     await expect(title).toHaveText(/жовтень 2026/i);
-    await schedule(page).getByRole('button', { name: 'Next period' }).click();
+    await schedule(page).getByRole('button', { name: 'Наступний період' }).click();
     await expect(title).toHaveText(/листопад 2026/i);
-    await schedule(page).getByRole('button', { name: 'Today' }).click();
+    await schedule(page).getByRole('button', { name: 'Сьогодні' }).click();
     await expect(title).toHaveText(/жовтень 2026/i);
-    await view(page, 'Agenda');
+    await view(page, 'Список');
     await expect(schedule(page).locator('.vd-schedule__agenda-day').first()).toContainText(
       '21 жовтня',
     );
@@ -44,7 +44,7 @@ test.describe('schedule', () => {
     page,
   }) => {
     await openGallery(page, 'schedule');
-    await view(page, 'Month');
+    await view(page, 'Місяць');
     const today = schedule(page).locator('.vd-schedule__day[aria-current="date"]');
     await today.focus();
     await expect(today).toHaveAttribute('tabindex', '0');
@@ -58,7 +58,7 @@ test.describe('schedule', () => {
       schedule(page).locator('[data-date="2026-11-22"] .vd-schedule__day'),
     ).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(schedule(page).getByRole('button', { name: 'Day', exact: true })).toHaveAttribute(
+    await expect(schedule(page).getByRole('button', { name: 'День', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -110,7 +110,7 @@ test.describe('schedule', () => {
 
   test('month: dragging a chip moves the event to another day', async ({ page }) => {
     await openGallery(page, 'schedule');
-    await view(page, 'Month');
+    await view(page, 'Місяць');
     const chip = schedule(page).getByRole('button', { name: /^Квартальний звіт,/ });
     const target = schedule(page).locator('.vd-schedule__cell[data-date="2026-10-15"]');
     const from = (await chip.boundingBox())!;
@@ -131,20 +131,20 @@ test.describe('schedule', () => {
   test('narrow month shows event counts and keeps dates accessible', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await openGallery(page, 'schedule');
-    await view(page, 'Month');
+    await view(page, 'Місяць');
     await expect(schedule(page).locator('.vd-schedule__chips').first()).toBeHidden();
     const day = schedule(page).locator('[data-date="2026-10-21"] .vd-schedule__day');
     await expect(day.locator('.vd-schedule__day-count')).toBeVisible();
     await expect(day.locator('.vd-schedule__day-count')).toHaveText('7');
-    await expect(day).toHaveAccessibleName(/7 events$/);
+    await expect(day).toHaveAccessibleName(/7 подій$/);
     const empty = schedule(page).locator('[data-date="2026-10-19"] .vd-schedule__day');
     await expect(empty.locator('.vd-schedule__day-count')).toHaveCount(0);
-    await expect(empty).toHaveAccessibleName(/0 events$/);
+    await expect(empty).toHaveAccessibleName(/0 подій$/);
     const results = await new AxeBuilder({ page }).include('vd-schedule').analyze();
     expect(results.violations).toEqual([]);
   });
 
-  for (const name of ['Month', 'Week', 'Day', 'Agenda']) {
+  for (const name of ['Місяць', 'Тиждень', 'День', 'Список']) {
     test(`axe: ${name} view`, async ({ page }) => {
       await openGallery(page, 'schedule');
       await view(page, name);
@@ -158,7 +158,7 @@ test.describe('schedule', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await openGallery(page, 'workshop/schedule', 'dark', 'rtl');
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     const event = calendar.getByRole('button', { name: /Дзвінок: Нова Логістика/ });
@@ -215,7 +215,7 @@ test.describe('schedule', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openGallery(page, 'workshop/schedule', 'light');
-    await page.getByRole('button', { name: 'У продукті', exact: true }).click();
+    await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
     await calendar.getByRole('button', { name: 'День', exact: true }).click();

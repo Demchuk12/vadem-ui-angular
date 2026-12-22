@@ -1,11 +1,11 @@
 <header>
-  <h1>Майстерня</h1>
+  <h1>Workshop</h1>
   <div class="modes">
     <button type="button" [attr.aria-pressed]="!product()" (click)="selectMode(false)">
-      Компонент
+      Component
     </button>
     <button type="button" [attr.aria-pressed]="product()" (click)="selectMode(true)">
-      У продукті
+      In product
     </button>
   </div>
 </header>
@@ -21,7 +21,7 @@
       </button>
     }
     <details class="workshop-catalog" #catalogDetails>
-      <summary>Усі приклади</summary>
+      <summary>All examples</summary>
       <div class="demo-panel workshop-catalog__panel">
         <vd-search-input>
           <input
@@ -30,8 +30,8 @@
             type="search"
             size="sm"
             autocomplete="off"
-            aria-label="Пошук прикладів"
-            placeholder="Назва компонента"
+            aria-label="Search examples"
+            placeholder="Component name"
             [value]="catalogQuery()"
             (input)="catalogQuery.set(catalogSearch.value)"
           />
@@ -55,7 +55,7 @@
               </ul>
             </section>
           } @empty {
-            <p role="status">Прикладів не знайдено.</p>
+            <p role="status">No examples found.</p>
           }
         </div>
       </div>
@@ -65,10 +65,10 @@
 
 @if (product()) {
   <div class="workshop-context">
-    <vd-field label="Сценарій">
+    <vd-field label="Scenario">
       <vd-select
         size="sm"
-        placeholder="Оберіть сценарій"
+        placeholder="Choose a scenario"
         [value]="exampleOpen() ? activeScenario().label : null"
         (valueChange)="selectScenario($event)"
       >
@@ -78,7 +78,7 @@
       </vd-select>
     </vd-field>
     @if (exampleOpen()) {
-      <vd-field label="Компонент">
+      <vd-field label="Component">
         <vd-select
           size="sm"
           [value]="activeExample() ?? null"
@@ -91,22 +91,22 @@
       </vd-field>
     }
     <details class="workshop-catalog workshop-ready" #readyScreens>
-      <summary>Готові екрани</summary>
-      <div class="demo-panel workshop-scenes__screens" aria-label="Готові екрани">
+      <summary>Ready screens</summary>
+      <div class="demo-panel workshop-scenes__screens" aria-label="Ready screens">
         <button
           type="button"
           (click)="closeCatalogOnPick($event, readyScreens); selectControl('Input')"
         >
-          Налаштування
+          Settings
         </button>
         <button
           type="button"
           (click)="closeCatalogOnPick($event, readyScreens); selectControl('Table')"
         >
-          Рахунки
+          Invoices
         </button>
         <button type="button" (click)="closeCatalogOnPick($event, readyScreens); selectSchedule()">
-          Планування
+          Planning
         </button>
         @for (screen of productScreens; track screen.path) {
           <a [routerLink]="['/', screen.path]">{{ screen.label }}</a>
@@ -132,7 +132,7 @@
       aria-controls="workshop-example-properties"
       (click)="mobilePropertiesOpen.update((open) => !open)"
     >
-      Властивості
+      Properties
     </button>
   }
   @if (exampleOpen()) {
@@ -180,17 +180,17 @@
   <div class="workspace" [class.workspace--table]="kind() === 'Table'">
     <section class="demo-panel canvas">
       <header>
-        <h2>
+        <h2 [attr.lang]="product() ? 'uk' : null">
           {{ product() ? (kind() === 'Table' ? 'Рахунки' : 'Налаштування проєкту') : kind() }}
         </h2>
         @if (!product()) {
           <button type="button" [attr.aria-pressed]="rulers()" (click)="rulers.set(!rulers())">
-            Розміри
+            Dimensions
           </button>
         }
       </header>
       @if (kind() === 'Table') {
-        <div class="table-preview" [class.stage]="!product()">
+        <div lang="uk" class="table-preview" [class.stage]="!product()">
           <div
             #sample
             class="table-sample"
@@ -201,7 +201,7 @@
           </div>
         </div>
       } @else if (product()) {
-        <div class="project">
+        <div lang="uk" class="project">
           @for (field of fields; track field) {
             <div [class.selected]="kind() === field">
               @if (field === 'Badge') {
@@ -212,7 +212,7 @@
           }
         </div>
       } @else {
-        <div class="stage">
+        <div lang="uk" class="stage">
           <div
             #sample
             [class.stage-field]="
@@ -226,13 +226,13 @@
         </div>
       }
       @if (kind() !== 'Table') {
-        <small role="status">{{ result() }}</small>
+        <small role="status" lang="uk">{{ result() }}</small>
       }
     </section>
     <aside class="demo-panel">
-      <h2>{{ product() ? kind() : 'Властивості' }}</h2>
+      <h2>{{ product() ? kind() : 'Properties' }}</h2>
       @if (kind() === 'Button') {
-        <vd-field label="Варіант">
+        <vd-field label="Variant">
           <vd-select [value]="variant()" (valueChange)="setVariant($event)">
             @for (variant of variants; track variant) {
               <vd-option [value]="variant">{{ variant }}</vd-option>
@@ -248,7 +248,7 @@
         selectedKind === 'Autocomplete' ||
         selectedKind === 'Multi-select'
       ) {
-        <vd-field label="Розмір">
+        <vd-field label="Size">
           <vd-select [value]="size()[selectedKind]" (valueChange)="setSize($event)">
             @for (size of sizes; track size) {
               <vd-option [value]="size">{{ size }}</vd-option>
@@ -257,7 +257,7 @@
         </vd-field>
       }
       @if (kind() === 'Table') {
-        <vd-field label="Розмір">
+        <vd-field label="Size">
           <vd-select [value]="tableSize()" (valueChange)="setTableSize($event)">
             @for (size of tableSizes; track size) {
               <vd-option [value]="size">{{ size }}</vd-option>
@@ -265,14 +265,14 @@
           </vd-select>
         </vd-field>
       } @else if (kind() === 'Badge') {
-        <vd-field label="Колір">
+        <vd-field label="Color">
           <vd-select [value]="tone()" (valueChange)="setTone($event)">
             @for (tone of tones; track tone) {
               <vd-option [value]="tone">{{ tone }}</vd-option>
             }
           </vd-select>
         </vd-field>
-        <label vdChoice><input vdSwitch type="checkbox" [(ngModel)]="dot" />Індикатор</label>
+        <label vdChoice><input vdSwitch type="checkbox" [(ngModel)]="dot" />Dot</label>
       } @else {
         <label vdChoice
           ><input
@@ -280,25 +280,19 @@
             type="checkbox"
             [ngModel]="disabled()[kind()] ?? false"
             (ngModelChange)="setDisabled($event)"
-          />Недоступний стан</label
+          />Disabled</label
         >
       }
       <div class="guide">
-        <h3>Використання</h3>
+        <h3>Usage</h3>
         <p>{{ guide()[1] }}</p>
-        <a [routerLink]="['/', guide()[0]]">Приклади й стани →</a>
+        <a [routerLink]="['/', guide()[0]]">Examples and states →</a>
       </div>
     </aside>
     <section class="demo-panel code">
       <header>
         <h2>Angular · HTML</h2>
-        <vd-copy-button
-          [value]="snippet()"
-          label="Копіювати"
-          copyingLabel="Копіювання"
-          copiedLabel="Скопійовано"
-          errorLabel="Повторити"
-        />
+        <vd-copy-button [value]="snippet()" />
       </header>
       <pre dir="ltr"><code>{{snippet()}}</code></pre>
     </section>

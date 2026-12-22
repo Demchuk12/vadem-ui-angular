@@ -39,7 +39,7 @@ const REASONS: Record<VdRejectedFile['reason'], string> = {
         <h2 id="multi">Multiple files</h2>
         <p>Upload progress is simulated with <code>vdProgress</code>.</p>
       </div>
-      <div class="demo-stack">
+      <div lang="uk" class="demo-stack">
         <label
           vdDropzone
           maxSize="2097152"
@@ -119,7 +119,7 @@ const REASONS: Record<VdRejectedFile['reason'], string> = {
         <p class="vd-eyebrow">single file · compact · disabled</p>
         <h2 id="single">Single file</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <label vdDropzone class="demo-compact" (filesSelected)="avatar.set($event[0].name)">
           <input type="file" accept="image/png,image/jpeg" />
           <span
@@ -271,5 +271,5 @@ export default class DropzonePage {
 
   protected readonly exampleMultiple = signal(true);
 
-  readonly workshopProperties = [workshopToggle('Кілька файлів', this.exampleMultiple)];
+  readonly workshopProperties = [workshopToggle('Multiple files', this.exampleMultiple)];
 }

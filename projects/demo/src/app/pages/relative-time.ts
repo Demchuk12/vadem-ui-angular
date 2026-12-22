@@ -32,7 +32,7 @@ const REFERENCE = Date.parse('2026-10-18T12:00:00Z');
           Приклад починається 18 жовтня 2026 року о 12:00 UTC. Змініть відлік, щоб оновити підписи.
         </p>
       </div>
-      <dl vdDescriptionList>
+      <dl lang="uk" vdDescriptionList>
         <div>
           <dt>Поточний відлік (UTC)</dt>
           <dd>
@@ -48,14 +48,14 @@ const REFERENCE = Date.parse('2026-10-18T12:00:00Z');
           </dd>
         </div>
       </dl>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="now.update(addMinute)">Додати хвилину</button>
         <button vdButton variant="secondary" (click)="now.set(base)">Відновити відлік</button>
       </div>
     </section>
     <section class="demo-section" aria-labelledby="relative-timeline">
       <div class="demo-section__head"><h2 id="relative-timeline">Події зміни</h2></div>
-      <ol vdTimeline label="Події виробничої зміни">
+      <ol lang="uk" vdTimeline label="Події виробничої зміни">
         <li vdTimelineItem status="success" statusLabel="Збережено">
           <time
             vdTimelineTime
@@ -83,7 +83,7 @@ const REFERENCE = Date.parse('2026-10-18T12:00:00Z');
         <h2 id="relative-states">Давні та невідомі події</h2>
         <p>Місяці й роки — наближені проміжки: 30 і 365 днів.</p>
       </div>
-      <div vdTableScroll tabindex="0" role="region" aria-label="Приклади відносного часу">
+      <div lang="uk" vdTableScroll tabindex="0" role="region" aria-label="Приклади відносного часу">
         <table vdTable>
           <caption>
             Час оновлення документів
@@ -143,7 +143,7 @@ const REFERENCE = Date.parse('2026-10-18T12:00:00Z');
     </section>
     <section class="demo-section" aria-labelledby="relative-pipe">
       <div class="demo-section__head"><h2 id="relative-pipe">Текст у повідомленні</h2></div>
-      <p>
+      <p lang="uk">
         {{ 'Синхронізація завершена ' }}
         <bdi data-testid="pipe">{{ base - 3600000 | vdRelativeTime: now() }}</bdi
         >.
@@ -170,6 +170,6 @@ export default class RelativeTimePage {
   }
 
   readonly workshopProperties = [
-    workshopAction('Перемістити час на хвилину', () => this.now.update(this.addMinute)),
+    workshopAction('Move time by a minute', () => this.now.update(this.addMinute)),
   ];
 }

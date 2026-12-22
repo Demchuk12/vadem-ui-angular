@@ -123,5 +123,5 @@ providers: [provideVdLocale(vdLocaleUk)]
 // Your own language: a full VdLocale object (TypeScript lists every key)
 const pl: VdLocale = { ...vdLocaleEn, code: 'pl', toast: { label: 'Powiadomienia', closeLabel: 'Zamknij' } };`;
   protected readonly showEnglish = signal(true);
-  readonly workshopProperties = [workshopToggle('Показати англійський приклад', this.showEnglish)];
+  readonly workshopProperties = [workshopToggle('Show the English example', this.showEnglish)];
 }

@@ -13,6 +13,7 @@ const mime = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
 };
@@ -55,6 +56,11 @@ try {
     assert.equal(response.status, 200, `HTTP status for ${route}`);
     assert((await response.text()).includes('<base href='), `Missing application shell: ${route}`);
   }
+  const ukHtml = await (await fetch(new URL('uk/', url))).text();
+  assert(ukHtml.includes('<html lang="uk"'), 'Ukrainian page must declare its language');
+  assert(/<title>[^<]*нативних/.test(ukHtml), 'Ukrainian page must have a Ukrainian title');
+  const image = await fetch(new URL('brand/vadem-social-1200x630.png', url));
+  assert.equal(image.status, 200, 'Share image');
   browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },

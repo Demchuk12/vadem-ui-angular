@@ -49,3 +49,47 @@ body {
 :root[data-theme='dark'] .site-on-light {
   display: none;
 }
+
+/* Install steps: the step title gives way, not the copy button, which keeps one line and size. */
+.site-install .vd-copy-button {
+  flex: none;
+}
+.site-install .vd-copy-button__labels {
+  white-space: nowrap;
+}
+@media (width < 30rem) {
+  .site-install .vd-copy-button__button {
+    --vd-button-padding-inline: var(--vd-space-2);
+    flex-wrap: nowrap;
+  }
+}
+
+/* Phone navigation: the header links in a popover. */
+@media (width >= 40rem) {
+  .site-menu-toggle {
+    display: none;
+  }
+}
+.site-menu {
+  --vd-popover-width: 14rem;
+  --vd-popover-padding: var(--vd-space-2);
+}
+.site-menu a {
+  display: block;
+  padding: var(--vd-space-3);
+  border-radius: var(--vd-radius-control);
+  color: var(--vd-color-text);
+  font-size: var(--vd-text-md);
+  text-decoration: none;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2) var(--vd-space-6);
+}
+@media (width >= 40rem) {
+  .site-footer nav {
+    margin-inline-start: auto;
+  }
+}

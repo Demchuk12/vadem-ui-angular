@@ -51,39 +51,30 @@ import {
 } from './workshop-scenarios';
 
 const examples = {
-  Button: [
-    'button',
-    'Назвіть дію дієсловом. Для переходу на іншу сторінку використовуйте посилання.',
-  ],
-  Input: ['input', 'Залишайте назву поля видимою після введення тексту.'],
+  Button: ['button', 'Name the action with a verb. Use a link to go to another page.'],
+  Input: ['input', 'Keep the field label visible after text is entered.'],
   Checkbox: [
     'choice',
-    'Дайте змогу вибрати кілька незалежних параметрів. Підпис теж має реагувати на натискання.',
+    'Let people choose several independent options. The label must respond to clicks too.',
   ],
-  Radio: [
-    'radio',
-    'Об’єднайте взаємовиключні варіанти спільним name. Між ними можна переходити стрілками.',
-  ],
-  Switch: ['choice', 'Використовуйте для параметрів, які набувають чинності одразу.'],
-  Badge: [
-    'card',
-    'Позначайте стан коротким текстом, щоб його можна було розпізнати й без кольору.',
-  ],
+  Radio: ['radio', 'Group exclusive options with a shared name. Arrow keys move between them.'],
+  Switch: ['choice', 'Use it for settings that take effect at once.'],
+  Badge: ['card', 'Name the state in a short text, so it can be read without color.'],
   Select: [
     'select',
-    'Використовуйте для одного вибору зі сталого списку. Короткі назви допомагають швидко порівняти варіанти.',
+    'Use it for one choice from a fixed list. Short names make options quick to compare.',
   ],
   Autocomplete: [
     'autocomplete',
-    'Додавайте підказки до текстового поля, коли можна залишити власне значення. Показуйте, що робити, якщо збігів немає.',
+    'Add suggestions to a text field that also accepts its own value. Say what to do when nothing matches.',
   ],
   'Multi-select': [
     'multi-select',
-    'Використовуйте для кількох значень зі сталого списку. Вибрані значення мають залишатися видимими й видалятися окремо.',
+    'Use it for several values from a fixed list. Chosen values stay visible and can be removed one by one.',
   ],
   Table: [
     'table',
-    'Вирівнюйте суми до кінця колонки й залишайте підписи статусів видимими. На вузьких екранах прокручується сама таблиця.',
+    'Align amounts to the end of the column and keep status labels visible. On narrow screens the table itself scrolls.',
   ],
 } as const;
 type Kind = keyof typeof examples;
@@ -284,7 +275,7 @@ export default class Workshop {
         this.exampleSections.set(
           this.sectionNodes.map((section, index) => ({
             key: this.sectionKey(section, index),
-            title: section.querySelector('h2')?.textContent?.trim() || `Приклад ${index + 1}`,
+            title: section.querySelector('h2')?.textContent?.trim() || `Example ${index + 1}`,
           })),
         );
       },

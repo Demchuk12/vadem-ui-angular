@@ -7,6 +7,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -106,6 +107,8 @@ export class App {
 
   constructor() {
     const doc = inject(DOCUMENT);
+    // The screens are whole Ukrainian apps; the gallery itself is English.
+    effect(() => (doc.documentElement.lang = this.bare() ? 'uk' : 'en'));
     inject(DestroyRef).onDestroy(() => this.navResizeObserver?.disconnect());
     this.router.events
       .pipe(

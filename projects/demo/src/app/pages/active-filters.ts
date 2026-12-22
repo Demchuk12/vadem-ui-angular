@@ -24,14 +24,17 @@ const INITIAL: readonly VdActiveFilter[] = [
         <p>Видалення умови залишає решту фільтрів без змін.</p>
       </div>
       <vd-active-filters
+        lang="uk"
         data-testid="main-filters"
         [filters]="filters()"
         [disabled]="disabled()"
         (filterRemove)="remove($event)"
         (clearAll)="filters.set([])"
       />
-      <p role="status" data-testid="filter-count">Застосовано умов: {{ filters().length }}</p>
-      <div class="demo-actions">
+      <p lang="uk" role="status" data-testid="filter-count">
+        Застосовано умов: {{ filters().length }}
+      </p>
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="reset()">Відновити фільтри</button>
         <button vdButton variant="secondary" (click)="disabled.set(!disabled())">
           {{ disabled() ? 'Увімкнути зміни' : 'Заблокувати зміни' }}
@@ -40,8 +43,9 @@ const INITIAL: readonly VdActiveFilter[] = [
           Прибрати першу умову ззовні
         </button>
       </div>
-      <p><label for="filters-note">Нотатка поза фільтрами</label></p>
+      <p lang="uk"><label for="filters-note">Нотатка поза фільтрами</label></p>
       <input
+        lang="uk"
         vdInput
         id="filters-note"
         placeholder="Фокус залишається тут під час зовнішніх оновлень"
@@ -53,21 +57,23 @@ const INITIAL: readonly VdActiveFilter[] = [
         <p>Поки застосунок не оновить список, умова залишається видимою.</p>
       </div>
       <vd-active-filters
+        lang="uk"
         data-testid="request-filters"
         [filters]="initial.slice(0, 1)"
         (filterRemove)="requests.update(increment)"
         (clearAll)="requests.update(increment)"
       />
-      <p role="status" data-testid="request-count">Отримано запитів: {{ requests() }}</p>
+      <p lang="uk" role="status" data-testid="request-count">Отримано запитів: {{ requests() }}</p>
     </section>
     <section class="demo-section" aria-labelledby="active-empty">
       <div class="demo-section__head"><h2 id="active-empty">Без умов і некоректні дані</h2></div>
-      <vd-active-filters data-testid="empty-filters" />
-      <vd-active-filters data-testid="invalid-filters" [filters]="invalid" />
+      <vd-active-filters lang="uk" data-testid="empty-filters" />
+      <vd-active-filters lang="uk" data-testid="invalid-filters" [filters]="invalid" />
     </section>
     <section class="demo-section" aria-labelledby="active-long">
       <div class="demo-section__head"><h2 id="active-long">Довгі значення</h2></div>
       <vd-active-filters
+        lang="uk"
         data-testid="long-filters"
         [filters]="long()"
         (filterRemove)="long.set([])"
@@ -119,5 +125,5 @@ export default class ActiveFiltersPage {
     this.disabled.set(false);
   }
 
-  readonly workshopProperties = [workshopToggle('Недоступні фільтри', this.disabled)];
+  readonly workshopProperties = [workshopToggle('Disabled filters', this.disabled)];
 }

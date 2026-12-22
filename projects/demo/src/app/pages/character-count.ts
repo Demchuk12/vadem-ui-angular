@@ -31,7 +31,12 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           Лічильник не обрізає текст. Вставте довгий опис, а потім скоротіть його до 120 символів.
         </p>
       </div>
-      <form class="demo-panel demo-count" novalidate (submit)="$event.preventDefault(); check()">
+      <form
+        lang="uk"
+        class="demo-panel demo-count"
+        novalidate
+        (submit)="$event.preventDefault(); check()"
+      >
         <vd-field
           label="Що змінилося на виробничій дільниці?"
           hint="Коротко опишіть зміну для наступної команди."
@@ -58,7 +63,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
     </section>
     <section class="demo-section" aria-labelledby="count-forms">
       <div class="demo-section__head"><h2 id="count-forms">Input and Signal Forms</h2></div>
-      <div class="demo-panel demo-count">
+      <div lang="uk" class="demo-panel demo-count">
         <vd-field
           label="Коротка назва звіту"
           hint="До 24 символів."
@@ -92,7 +97,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
     </section>
     <section class="demo-section" aria-labelledby="count-states">
       <div class="demo-section__head"><h2 id="count-states">Limits and content</h2></div>
-      <div class="demo-panel demo-count">
+      <div lang="uk" class="demo-panel demo-count">
         <vd-field label="Незмінний код" [descriptionIds]="readonlyCount.descriptionId()">
           <input vdInput id="count-readonly" readonly value="Лінія № 4" />
           <vd-character-count

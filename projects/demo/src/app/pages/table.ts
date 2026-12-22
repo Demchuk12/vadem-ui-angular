@@ -140,7 +140,7 @@ const INVOICES: Invoice[] = [
         <h2 id="full">Рахунки</h2>
       </div>
 
-      <div class="demo-table-controls">
+      <div lang="uk" class="demo-table-controls">
         <div class="demo-toolbar">
           <vd-input-group class="demo-search">
             <vd-icon name="search" slot="start" />
@@ -245,18 +245,12 @@ const INVOICES: Invoice[] = [
           >
             Позначити оплаченим
           </button>
-          <button
-            vdButton
-            size="sm"
-            variant="ghost"
-            type="button"
-            (click)="archiveSelected(data)"
-          >
+          <button vdButton size="sm" variant="ghost" type="button" (click)="archiveSelected(data)">
             Архівувати
           </button>
         </vd-bulk-bar>
       </div>
-      <div vdCard class="demo-invoices">
+      <div lang="uk" vdCard class="demo-invoices">
         <div vdTableScroll aria-label="Таблиця рахунків">
           <table vdTable [(sort)]="sort" [attr.aria-colcount]="data.columnCount()">
             <thead>
@@ -328,7 +322,7 @@ const INVOICES: Invoice[] = [
       </div>
 
       @if (pageCount() > 1) {
-        <div class="demo-footer">
+        <div lang="uk" class="demo-footer">
           <span>{{ rangeLabel() }}</span>
           <vd-pagination
             size="sm"
@@ -349,7 +343,7 @@ const INVOICES: Invoice[] = [
         <h2 id="compact">Compact, scrolling</h2>
         <p>The header stays put while the region scrolls; the region is focusable for keyboards.</p>
       </div>
-      <div vdCard>
+      <div lang="uk" vdCard>
         <div vdTableScroll class="demo-tall" aria-label="Журнал подій">
           <table vdTable size="sm" stickyHeader>
             <thead>
@@ -380,7 +374,7 @@ const INVOICES: Invoice[] = [
         <p class="vd-eyebrow">plain · caption · RTL</p>
         <h2 id="content">Outside cards, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 20rem">
         <div vdTableScroll aria-label="Тарифи">
           <table vdTable>
             <caption>
@@ -724,7 +718,7 @@ export default class TablePage {
     });
   }
   readonly workshopProperties = [
-    workshopChoice('Статус рахунків', this.statusFilter, [
+    workshopChoice('Invoice status', this.statusFilter, [
       'all',
       'Оплачено',
       'Очікує',

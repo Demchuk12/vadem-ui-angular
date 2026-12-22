@@ -1,10 +1,11 @@
 import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdKbd } from '@vadem/ui/kbd';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-kbd',
-  imports: [VdKbd],
+  imports: [DemoUkrainian, VdKbd],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -45,7 +46,7 @@ import { VdKbd } from '@vadem/ui/kbd';
         <h2 id="kbd-context">In context</h2>
         <p>Shortcuts inherit the surrounding text size.</p>
       </div>
-      <div class="demo-panel demo-kbd-context">
+      <div lang="uk" class="demo-panel demo-kbd-context">
         <p>Відкрийте палітру команд: <vd-kbd keys="Mod+K" /></p>
         <p>Перейти до дашборду: <vd-kbd keys="G D" thenLabel="потім" /></p>
         <p class="demo-kbd-small">
@@ -114,6 +115,6 @@ export default class KbdPage {
   protected readonly examplePlatform = signal<'auto' | 'apple' | 'other'>('auto');
 
   readonly workshopProperties = [
-    workshopChoice('Платформа клавіатури', this.examplePlatform, ['auto', 'apple', 'other']),
+    workshopChoice('Keyboard platform', this.examplePlatform, ['auto', 'apple', 'other']),
   ];
 }

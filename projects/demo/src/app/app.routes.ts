@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 
 export interface DemoNavItem {
   path: string;
@@ -317,10 +318,12 @@ const galleryRoutes: Routes = [
   {
     path: 'screens/login',
     title: 'Вхід · Vadem Cloud',
+    providers: [provideVdLocale(vdLocaleUk)],
     loadComponent: () => import('./screens/login'),
   },
   {
     path: 'screens',
+    providers: [provideVdLocale(vdLocaleUk)],
     loadComponent: () => import('./screens/app-frame').then((m) => m.AppFrame),
     children: [
       {
@@ -360,7 +363,7 @@ const galleryRoutes: Routes = [
   { path: 'slider', title: 'Slider · Vadem', loadComponent: () => import('./pages/slider') },
   {
     path: 'upload-list',
-    title: 'File upload list — Vadem',
+    title: 'File upload list · Vadem',
     loadComponent: () => import('./pages/upload-list'),
   },
   {

@@ -69,7 +69,7 @@ export function workshopFormDisabled(control: AbstractControl): WorkshopProperty
   const status = toSignal(control.statusChanges, { initialValue: control.status });
   return {
     kind: 'toggle',
-    label: 'Недоступний стан',
+    label: 'Disabled',
     read: () => status() === 'DISABLED',
     write: (disabled) => (disabled ? control.disable() : control.enable()),
   };

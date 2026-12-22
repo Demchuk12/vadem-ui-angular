@@ -24,7 +24,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="faq">FAQ (one open at a time)</h2>
         <p>Try Ctrl+F “гривні”: the matching item opens.</p>
       </div>
-      <div vdAccordion exclusive class="demo-narrow">
+      <div lang="uk" vdAccordion exclusive class="demo-narrow">
         @for (q of faq; track q.q; let first = $first) {
           <details vdAccordionItem [open]="first">
             <summary>{{ q.q }}</summary>
@@ -39,7 +39,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">independent items · [(open)] · icons</p>
         <h2 id="multi">Independent sections</h2>
       </div>
-      <div vdAccordion class="demo-narrow">
+      <div lang="uk" vdAccordion class="demo-narrow">
         <details vdAccordionItem [(open)]="billing">
           <summary><vd-icon name="credit-card" />Оплата</summary>
           <p>Картка закінчується на 4242. Наступне списання 1 листопада, ₴ 1 200.</p>
@@ -61,7 +61,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">standalone · long title · RTL</p>
         <h2 id="content">Real content</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <details vdAccordionItem>
           <summary>
             Чому розгортання в регіоні eu-central-1 займає більше часу, ніж у eu-west-1?
@@ -111,5 +111,5 @@ export default class AccordionPage {
     },
   ];
 
-  readonly workshopProperties = [workshopToggle('Відкрити оплату', this.billing)];
+  readonly workshopProperties = [workshopToggle('Open the payment', this.billing)];
 }

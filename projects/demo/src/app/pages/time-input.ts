@@ -5,13 +5,14 @@ import { FormField, form, pattern, required } from '@angular/forms/signals';
 import { VdButton } from '@vadem/ui/button';
 import { VdField } from '@vadem/ui/field';
 import { VdTimeInput } from '@vadem/ui/time-input';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 // This demo's business rule matches min=09:00, max=18:00 and step=900 (quarter-hours).
 const MEETING_TIMES = /^(?:(?:09|1[0-7]):(?:00|15|30|45)|18:00)$/;
 
 @Component({
   selector: 'demo-time-input',
-  imports: [VdTimeInput, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VdTimeInput, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .demo-time-stack {
@@ -34,7 +35,7 @@ const MEETING_TIMES = /^(?:(?:09|1[0-7]):(?:00|15|30|45)|18:00)$/;
         <h2 id="time-meeting-title">Make time for the next conversation</h2>
         <p>Available times follow your schedule. Open the list with a click or Alt + ↓.</p>
       </div>
-      <form class="demo-panel demo-time-stack" (submit)="confirm($event)">
+      <form lang="uk" class="demo-panel demo-time-stack" (submit)="confirm($event)">
         <vd-field
           label="Час зустрічі"
           hint="Від 09:00 до 18:00, з кроком 15 хвилин"
@@ -205,7 +206,7 @@ const MEETING_TIMES = /^(?:(?:09|1[0-7]):(?:00|15|30|45)|18:00)$/;
         <p class="vd-eyebrow">Real content</p>
         <h2 id="time-content-title">Readable labels in either direction</h2>
       </div>
-      <div class="demo-grid demo-time-stack" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid demo-time-stack" style="--demo-min: 22rem">
         <div class="demo-panel">
           <vd-field
             label="Час початку спільного перегляду документів української команди"

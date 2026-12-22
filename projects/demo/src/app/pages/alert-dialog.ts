@@ -21,7 +21,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           файли не видаляються.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <p>Звіт за виробничу зміну · 18 жовтня 2026</p>
         <div class="demo-actions">
           <button vdButton variant="danger" (click)="show('success')">Видалити звіт</button>
@@ -29,14 +29,14 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           <button vdButton variant="secondary" (click)="show('pending')">Тривале виконання</button>
         </div>
       </div>
-      <p role="status" data-testid="alert-result">{{ result() }}</p>
+      <p lang="uk" role="status" data-testid="alert-result">{{ result() }}</p>
     </section>
     <section class="demo-section" aria-labelledby="other-decisions">
       <div class="demo-section__head">
         <h2 id="other-decisions">Інші важливі рішення</h2>
         <p>Текст пояснює наслідок, а назва кнопки — конкретну дію.</p>
       </div>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="show('publish')">Опублікувати зміни</button
         ><button vdButton variant="secondary" (click)="show('long')">Довгий опис</button
         ><button vdButton variant="secondary" (click)="show('sync')">Синхронна помилка</button>
@@ -120,6 +120,6 @@ export default class AlertDialogPage {
   };
 
   readonly workshopProperties = [
-    workshopAction('Відкрити підтвердження', () => this.show('success')),
+    workshopAction('Open the confirmation', () => this.show('success')),
   ];
 }

@@ -43,7 +43,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <h2 id="table-example">Table loading</h2>
         <p>Keep headers and column widths in place; replace only the placeholder rows.</p>
       </div>
-      <div class="demo-skeleton-toolbar">
+      <div lang="uk" class="demo-skeleton-toolbar">
         <p role="status" data-testid="table-status">
           {{
             loading() ? 'Завантажуємо список проєктів…' : 'Список проєктів завантажено: 4 проєкти.'
@@ -53,7 +53,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
           {{ loading() ? 'Показати дані' : 'Показати завантаження' }}
         </button>
       </div>
-      <div vdTableScroll aria-label="Список проєктів — горизонтальне прокручування">
+      <div lang="uk" vdTableScroll aria-label="Список проєктів — горизонтальне прокручування">
         <table
           vdTable
           class="demo-skeleton-table"
@@ -137,7 +137,7 @@ import { VdTable, VdTableScroll } from '@vadem/ui/table';
         <h2 id="cards">Cards and readable status</h2>
         <p>Animation can be disabled explicitly; reduced motion always stops it.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 16rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 16rem">
         <div>
           <p role="status" class="demo-skeleton-note">
             Завантажуємо огляд довгострокового плану розвитку бібліотеки компонентів…
@@ -313,5 +313,5 @@ export default class SkeletonPage {
     },
   ];
 
-  readonly workshopProperties = [workshopToggle('Завантаження даних', this.loading)];
+  readonly workshopProperties = [workshopToggle('Loading data', this.loading)];
 }

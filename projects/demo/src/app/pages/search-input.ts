@@ -63,7 +63,12 @@ const CITIES = [
           announced politely.
         </p>
       </div>
-      <form class="demo-panel demo-search" role="search" (submit)="$event.preventDefault()">
+      <form
+        lang="uk"
+        class="demo-panel demo-search"
+        role="search"
+        (submit)="$event.preventDefault()"
+      >
         <vd-field label="Місто">
           <vd-search-input [loading]="loading()">
             <input

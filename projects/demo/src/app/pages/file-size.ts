@@ -20,7 +20,7 @@ import { VdUploadList } from '@vadem/ui/upload-list';
         <h2 id="size-compare">Одна кількість байтів — дві системи</h2>
         <p>1 kB = 1000 байтів, 1 KiB = 1024 байти.</p>
       </div>
-      <dl vdDescriptionList>
+      <dl lang="uk" vdDescriptionList>
         <div>
           <dt>Десяткова система</dt>
           <dd>
@@ -38,7 +38,7 @@ import { VdUploadList } from '@vadem/ui/upload-list';
           <dd>{{ bytes() }}</dd>
         </div>
       </dl>
-      <div class="demo-actions">
+      <div lang="uk" class="demo-actions">
         <button vdButton variant="secondary" (click)="bytes.set(1536000)">
           Приклад: 1 536 000 байтів
         </button>
@@ -48,7 +48,7 @@ import { VdUploadList } from '@vadem/ui/upload-list';
     </section>
     <section class="demo-section" aria-labelledby="size-states">
       <div class="demo-section__head"><h2 id="size-states">Нуль і невідомий розмір</h2></div>
-      <dl vdDescriptionList data-testid="size-states">
+      <dl lang="uk" vdDescriptionList data-testid="size-states">
         <div>
           <dt>Нуль байтів</dt>
           <dd>{{ 0 | vdFileSize }}</dd>
@@ -80,7 +80,7 @@ import { VdUploadList } from '@vadem/ui/upload-list';
         <h2 id="size-files">Вкладення проєкту</h2>
         <p>Розмір береться з числових даних файлу.</p>
       </div>
-      <ul vdUploadList label="Вкладення проєкту" [files]="files" disabled></ul>
+      <ul lang="uk" vdUploadList label="Вкладення проєкту" [files]="files" disabled></ul>
     </section>
     <section class="demo-section" dir="rtl" lang="ar" aria-labelledby="size-rtl">
       <div class="demo-section__head"><h2 id="size-rtl">حجم المرفق</h2></div>
@@ -105,5 +105,5 @@ export default class FileSizePage {
     { id: 'c', name: 'Архів_без_даних.zip', size: null, status: 'queued' as const },
   ];
 
-  readonly workshopProperties = [workshopNumber('Розмір файлу в байтах', this.bytes, 0, 10000000)];
+  readonly workshopProperties = [workshopNumber('File size in bytes', this.bytes, 0, 10000000)];
 }

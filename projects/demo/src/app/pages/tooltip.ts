@@ -28,7 +28,7 @@ import { VdTooltip } from '@vadem/ui/tooltip';
           rest show instantly.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <div class="demo-toolbar" role="toolbar" aria-label="Форматування">
           <button
             vdButton
@@ -71,7 +71,7 @@ import { VdTooltip } from '@vadem/ui/tooltip';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Descriptions, long text, dialogs</h2>
       </div>
-      <div class="demo-panel demo-placements">
+      <div lang="uk" class="demo-panel demo-placements">
         <button
           vdButton
           variant="primary"
@@ -84,7 +84,7 @@ import { VdTooltip } from '@vadem/ui/tooltip';
       </div>
     </section>
 
-    <dialog vdDialog #dlg="vdDialog" size="sm">
+    <dialog lang="uk" vdDialog #dlg="vdDialog" size="sm">
       <header vdDialogHeader>
         <h2 vdDialogTitle>Тултипи в діалозі</h2>
         <p vdDialogDescription>Наведіть курсор або перейдіть клавішею Tab.</p>
@@ -116,6 +116,6 @@ export default class TooltipPage {
   protected readonly examplePlacement = signal<'top' | 'bottom' | 'start' | 'end'>('top');
 
   readonly workshopProperties = [
-    workshopChoice('Позиція підказки', this.examplePlacement, ['top', 'bottom', 'start', 'end']),
+    workshopChoice('Tooltip position', this.examplePlacement, ['top', 'bottom', 'start', 'end']),
   ];
 }

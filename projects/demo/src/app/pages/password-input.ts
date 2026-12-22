@@ -39,6 +39,7 @@ import { VD_PASSWORD_INPUT } from '@vadem/ui/password-input';
         </p>
       </div>
       <form
+        lang="uk"
         class="demo-panel demo-password-stack"
         (submit)="$event.preventDefault(); submissions.set(submissions() + 1)"
       >
@@ -85,7 +86,7 @@ import { VD_PASSWORD_INPUT } from '@vadem/ui/password-input';
         <p class="vd-eyebrow">Sizes and states</p>
         <h2 id="password-states">Same control, clear boundaries</h2>
       </div>
-      <div class="demo-grid demo-password-stack" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid demo-password-stack" style="--demo-min: 20rem">
         <div class="demo-panel">
           <vd-field label="Короткий код" hint="Компактне поле">
             <vd-password-input revealLabel="Показати короткий код"
@@ -162,7 +163,7 @@ import { VD_PASSWORD_INPUT } from '@vadem/ui/password-input';
         <p class="vd-eyebrow">Signal Forms</p>
         <h2 id="password-signal">Validation stays with the form</h2>
       </div>
-      <div class="demo-panel demo-password-stack">
+      <div lang="uk" class="demo-panel demo-password-stack">
         <vd-field
           label="Пароль нового учасника"
           hint="Щонайменше 8 символів"
@@ -190,7 +191,7 @@ import { VD_PASSWORD_INPUT } from '@vadem/ui/password-input';
         <p class="vd-eyebrow">Real content</p>
         <h2 id="password-content">Readable labels in either direction</h2>
       </div>
-      <div class="demo-grid demo-password-stack" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid demo-password-stack" style="--demo-min: 22rem">
         <div class="demo-panel">
           <vd-field
             label="Пароль для підтвердження доступу до спільного простору української команди"

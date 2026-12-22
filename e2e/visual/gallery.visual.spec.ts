@@ -40,7 +40,7 @@ for (const theme of ['dark', 'light'] as Theme[]) {
     await page.evaluate(() => document.fonts.ready);
 
     await page.getByRole('button', { name: 'Badge', exact: true }).click();
-    const color = page.getByRole('combobox', { name: 'Колір' });
+    const color = page.getByRole('combobox', { name: 'Color' });
     await color.press('ArrowDown');
     await color.press('ArrowDown');
     await color.press('Enter');

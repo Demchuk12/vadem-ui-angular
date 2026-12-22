@@ -24,7 +24,7 @@ import { VD_TABS } from '@vadem/ui/tabs';
         <p class="vd-eyebrow">variant="line" · activation="automatic"</p>
         <h2 id="line">Line</h2>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-tabs [(value)]="project">
           <div vdTabList aria-label="Розділи проєкту">
             <button vdTab value="overview">Огляд</button>
@@ -56,7 +56,7 @@ import { VD_TABS } from '@vadem/ui/tabs';
         <h2 id="pill">Segmented</h2>
         <p>For switching views of the same data. Inner radius = outer radius − padding.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-tabs variant="pill" value="week">
           <div vdTabList aria-label="Період">
             <button vdTab value="day">День</button>
@@ -78,7 +78,7 @@ import { VD_TABS } from '@vadem/ui/tabs';
         <h2 id="vertical">Vertical, manual</h2>
         <p>Up/Down move focus; Enter or Space selects.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <vd-tabs orientation="vertical" activation="manual" value="general">
           <div vdTabList aria-label="Налаштування акаунта">
             <button vdTab value="general">Загальні</button>
@@ -112,7 +112,7 @@ import { VD_TABS } from '@vadem/ui/tabs';
         <h2 id="content">Overflow, RTL</h2>
         <p>Many tabs scroll horizontally; focus keeps the active tab in view.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 20rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 20rem">
         <div class="demo-panel demo-narrow">
           <vd-tabs value="m1">
             <div vdTabList aria-label="Місяці">
@@ -182,6 +182,6 @@ export default class TabsPage {
   ];
 
   readonly workshopProperties = [
-    workshopChoice('Вкладка', this.project, ['overview', 'deploys', 'logs', 'settings']),
+    workshopChoice('Tab', this.project, ['overview', 'deploys', 'logs', 'settings']),
   ];
 }

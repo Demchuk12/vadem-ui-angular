@@ -23,7 +23,7 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         <h2 id="multi-primary">Міста доставки</h2>
         <p>Стрілки переміщують фокус, Enter змінює вибір, Escape закриває список.</p>
       </div>
-      <div class="demo-multi-layout">
+      <div lang="uk" class="demo-multi-layout">
         <vd-field
           label="Міста"
           hint="Додайте міста, у яких працює ваша команда"
@@ -58,7 +58,7 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         <p class="vd-eyebrow">States</p>
         <h2 id="multi-states">Вибір і валідація</h2>
       </div>
-      <div class="demo-multi-grid">
+      <div lang="uk" class="demo-multi-grid">
         <vd-field label="Порожній вибір" hint="Можна вибрати кілька напрямів">
           <vd-multi-select
             placeholder="Знайти напрям"
@@ -102,7 +102,7 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         <p class="vd-eyebrow">sm / md / lg</p>
         <h2 id="multi-sizes">Розміри</h2>
       </div>
-      <div class="demo-multi-grid">
+      <div lang="uk" class="demo-multi-grid">
         @for (size of sizes; track size) {
           <vd-field [label]="'Команда ' + size">
             <vd-multi-select
@@ -126,7 +126,7 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         <p class="vd-eyebrow">Content / model binding</p>
         <h2 id="multi-content">Довгі назви та RTL</h2>
       </div>
-      <div class="demo-multi-grid">
+      <div lang="uk" class="demo-multi-grid">
         <vd-field label="Робочі напрями">
           <vd-multi-select
             [(value)]="departments"
@@ -163,7 +163,12 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         <p class="vd-eyebrow">Signal forms</p>
         <h2 id="multi-signal">Сповіщення команди</h2>
       </div>
-      <vd-field label="Канали" hint="Оберіть канали для робочих сповіщень" error="Оберіть канал">
+      <vd-field
+        lang="uk"
+        label="Канали"
+        hint="Оберіть канали для робочих сповіщень"
+        error="Оберіть канал"
+      >
         <vd-multi-select
           [formField]="notificationForm.channels"
           placeholder="Знайти канал"

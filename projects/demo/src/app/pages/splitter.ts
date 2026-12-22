@@ -58,7 +58,7 @@ import { VD_SPLITTER } from '@vadem/ui/splitter';
           reaches its limits.
         </p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <div
           vdSplitter
           class="demo-splitter-frame"
@@ -107,7 +107,7 @@ team: українська команда</pre>
         <h2 id="splitter-vertical">Keep the output nearby</h2>
         <p>Up/Down adjusts the upper pane. Vertical layouts keep a defined height.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <div
           vdSplitter
           orientation="vertical"
@@ -146,7 +146,7 @@ team: українська команда</pre>
         <h2 id="splitter-states">Content stays available</h2>
         <p>Equal limits disable resizing while the controls inside remain usable.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <div vdSplitter class="demo-splitter-frame" [min]="35" [max]="35">
           <section vdSplitterPane>
             <div class="demo-splitter-content">
@@ -199,7 +199,7 @@ export default class SplitterPage {
   readonly disabled = signal(false);
 
   readonly workshopProperties = [
-    workshopToggle('Заблокувати роздільник', this.disabled),
-    workshopNumber('Ширина розділу, %', this.files, 15, 85),
+    workshopToggle('Lock the splitter', this.disabled),
+    workshopNumber('Pane width, %', this.files, 15, 85),
   ];
 }

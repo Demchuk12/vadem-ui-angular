@@ -26,6 +26,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
         </p>
       </div>
       <form
+        lang="uk"
         class="demo-panel demo-editable"
         (submit)="$event.preventDefault(); submissions.set(submissions() + 1)"
       >
@@ -49,7 +50,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
     </section>
     <section class="demo-section" aria-labelledby="editable-states">
       <div class="demo-section__head"><h2 id="editable-states">Local values and content</h2></div>
-      <div class="demo-panel demo-editable">
+      <div lang="uk" class="demo-panel demo-editable">
         <vd-editable-text label="Примітка" />
         <vd-editable-text label="Архівний запис" value="Редагування недоступне" disabled />
         <vd-editable-text
@@ -102,7 +103,5 @@ export default class EditableTextPage {
     if (fail) throw new Error('Simulated persistence failure');
   };
 
-  readonly workshopProperties = [
-    workshopToggle('Імітувати помилку наступного збереження', this.failNext),
-  ];
+  readonly workshopProperties = [workshopToggle('Fail the next save', this.failNext)];
 }

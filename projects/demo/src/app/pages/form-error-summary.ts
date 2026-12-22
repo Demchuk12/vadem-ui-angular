@@ -34,6 +34,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
         <p>Перевірте контактні дані та вкажіть, для чого потрібен доступ до виробничих звітів.</p>
       </div>
       <form
+        lang="uk"
         class="demo-panel demo-error-form"
         novalidate
         (submit)="$event.preventDefault(); submit()"
@@ -91,7 +92,7 @@ import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
           moves.
         </p>
       </div>
-      <div class="demo-panel demo-error-form">
+      <div lang="uk" class="demo-panel demo-error-form">
         <vd-form-error-summary
           [errors]="longErrors"
           title="Уточніть дані відповідального за виробничу дільницю"
@@ -191,5 +192,5 @@ export default class FormErrorSummaryPage {
     if (this.errors().length) this.summary()?.focus();
   }
 
-  readonly workshopProperties = [workshopToggle('Показати перевірку форми', this.submitted)];
+  readonly workshopProperties = [workshopToggle('Show form validation', this.submitted)];
 }

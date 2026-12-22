@@ -27,7 +27,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <h2 id="sizes">Sizes</h2>
         <p>Same heights as buttons, so they line up in toolbars.</p>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         @for (size of sizes; track size) {
           <div class="demo-control-row">
             <input
@@ -49,7 +49,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <h2 id="states">States</h2>
         <p>Hover and focus are live.</p>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Порожнє" hint="Плейсхолдер — лише приклад, не підпис">
           <input vdInput placeholder="name@company.ua" />
         </vd-field>
@@ -77,7 +77,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <h2 id="group">With icons and actions</h2>
         <p>Buttons inside keep a concentric radius. Click the icon area to focus the input.</p>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Пошук">
           <vd-input-group>
             <vd-icon name="search" slot="start" />
@@ -141,7 +141,13 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <h2 id="reactive">Validation in a form</h2>
         <p>Tab through without typing, or press “Увійти”: errors appear after touch.</p>
       </div>
-      <form class="demo-panel demo-login" [formGroup]="login" (ngSubmit)="submit()" novalidate>
+      <form
+        lang="uk"
+        class="demo-panel demo-login"
+        [formGroup]="login"
+        (ngSubmit)="submit()"
+        novalidate
+      >
         <vd-field label="Email" error="Вкажіть email у форматі name@company.ua">
           <vd-input-group>
             <vd-icon name="mail" slot="start" />
@@ -195,7 +201,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
           required.
         </p>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Назва команди" hint="Видно всім учасникам" error="Мінімум 3 символи">
           <input vdInput [formField]="team.name" />
         </vd-field>
@@ -208,7 +214,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <h2 id="textarea">Textarea</h2>
         <p>Grows with content where <code>field-sizing</code> is supported.</p>
       </div>
-      <div class="demo-panel demo-form-grid">
+      <div lang="uk" class="demo-panel demo-form-grid">
         <vd-field label="Опис проєкту" hint="Markdown підтримується">
           <textarea vdInput placeholder="Коротко: що це і для кого?"></textarea>
         </vd-field>
@@ -223,7 +229,7 @@ import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <vd-field
             label="Електронна адреса для отримання щомісячних звітів про використання ресурсів"
@@ -313,5 +319,5 @@ export default class InputPage {
   }
   protected readonly exampleDisabled = signal(false);
 
-  readonly workshopProperties = [workshopToggle('Вимкнути поле пошуку', this.exampleDisabled)];
+  readonly workshopProperties = [workshopToggle('Disable the search field', this.exampleDisabled)];
 }

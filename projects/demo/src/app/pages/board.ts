@@ -1,13 +1,14 @@
 import { workshopNumber } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_BOARD, type VdBoardCellState } from '@vadem/ui/board';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 const CATEGORIES = ['Історія', 'Кіно', 'Географія', 'Наука й технології', 'Музика', 'Мови'];
 const VALUES = [200, 400, 600, 800, 1000];
 
 @Component({
   selector: 'demo-board',
-  imports: [VD_BOARD],
+  imports: [DemoUkrainian, VD_BOARD],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .demo-board-narrow {
@@ -29,7 +30,7 @@ const VALUES = [200, 400, 600, 800, 1000];
         <h2 id="board-live">Choosing</h2>
         <p>Buttons: pick a tile to make it active, pick another to finish the previous one.</p>
       </div>
-      <vd-board label="Раунд 1" [rows]="exampleRows()">
+      <vd-board lang="uk" label="Раунд 1" [rows]="exampleRows()">
         @for (category of categories; track category) {
           <vd-board-column [heading]="category">
             @for (value of values.slice(0, exampleRows()); track value) {
@@ -54,7 +55,7 @@ const VALUES = [200, 400, 600, 800, 1000];
         <h2 id="board-watch">Watching, narrow</h2>
         <p>The same tiles on div elements: nothing to press. Width follows the container.</p>
       </div>
-      <div class="demo-board-narrow">
+      <div lang="uk" class="demo-board-narrow">
         <vd-board label="Раунд 2" [rows]="3">
           <vd-board-column heading="Наука й технології">
             <div vdBoardCell state="played">400</div>
@@ -107,5 +108,5 @@ export default class BoardPage {
 
   protected readonly exampleRows = signal(5);
 
-  readonly workshopProperties = [workshopNumber('Рядки на табло', this.exampleRows, 3, 5)];
+  readonly workshopProperties = [workshopNumber('Rows on the board', this.exampleRows, 3, 5)];
 }

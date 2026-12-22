@@ -5,10 +5,11 @@ import { FormField, form, min, max } from '@angular/forms/signals';
 import { VdButton } from '@vadem/ui/button';
 import { VdField } from '@vadem/ui/field';
 import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-number-input',
-  imports: [VD_NUMBER_INPUT, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VD_NUMBER_INPUT, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -28,7 +29,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
           validated without silently changing them.
         </p>
       </div>
-      <form class="demo-panel demo-number-grid" (submit)="$event.preventDefault()">
+      <form lang="uk" class="demo-panel demo-number-grid" (submit)="$event.preventDefault()">
         <vd-field
           label="Кількість учасників"
           hint="Від 0 до 10 учасників"
@@ -65,7 +66,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
         <p class="vd-eyebrow">step · min · max</p>
         <h2 id="precision-title">Precision and dynamic bounds</h2>
       </div>
-      <div class="demo-panel demo-number-grid">
+      <div lang="uk" class="demo-panel demo-number-grid">
         <vd-field label="Вага зразка, кг" hint="Крок 0.1, від 0 до 2">
           <vd-number-input decreaseLabel="Зменшити вагу" increaseLabel="Збільшити вагу"
             ><input vdNumberInput type="number" min="0" max="2" step="0.1" value="0.2"
@@ -91,7 +92,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
         <p class="vd-eyebrow">size</p>
         <h2 id="sizes-title">Three sizes</h2>
       </div>
-      <div class="demo-panel demo-number-grid">
+      <div lang="uk" class="demo-panel demo-number-grid">
         @for (size of sizes; track size) {
           <vd-field [label]="'Розмір ' + size"
             ><vd-number-input decreaseLabel="Зменшити значення" increaseLabel="Збільшити значення"
@@ -109,7 +110,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
           lock both buttons. With step="any", enter any decimal directly.
         </p>
       </div>
-      <div class="demo-panel demo-number-grid">
+      <div lang="uk" class="demo-panel demo-number-grid">
         <vd-field label="Недоступне"
           ><vd-number-input
             ><input vdNumberInput type="number" value="12" disabled /></vd-number-input
@@ -139,7 +140,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
         <p class="vd-eyebrow">signal forms</p>
         <h2 id="signals-title">Native form integration</h2>
       </div>
-      <div class="demo-panel demo-number-grid">
+      <div lang="uk" class="demo-panel demo-number-grid">
         <vd-field label="Дні відпустки" hint="Від 0 до 30 днів" error="Вкажіть число від 0 до 30"
           ><vd-number-input decreaseLabel="Прибрати день" increaseLabel="Додати день"
             ><input
@@ -161,7 +162,7 @@ import { VD_NUMBER_INPUT } from '@vadem/ui/number-input';
         <p class="vd-eyebrow">real content · rtl</p>
         <h2 id="content-title">Readable in context</h2>
       </div>
-      <div class="demo-panel demo-number-grid">
+      <div lang="uk" class="demo-panel demo-number-grid">
         <vd-field
           label="Кількість додаткових місць для учасників щомісячної зустрічі української команди"
           hint="Зміни застосовуються до наступної зустрічі, поточний склад учасників зберігається."
@@ -215,6 +216,6 @@ export default class NumberInputPage {
 
   readonly workshopProperties = [
     workshopFormDisabled(this.quantity),
-    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Field size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

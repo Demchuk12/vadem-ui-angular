@@ -35,7 +35,7 @@ import { VD_STEPPER } from '@vadem/ui/stepper';
         <h2 id="wizard">Create a workspace</h2>
         <p>Complete each stage to unlock the next. Previous stages stay available for editing.</p>
       </div>
-      <div class="demo-panel demo-stepper-stack">
+      <div lang="uk" class="demo-panel demo-stepper-stack">
         <nav
           vdStepper
           [orientation]="exampleOrientation()"
@@ -140,7 +140,7 @@ import { VD_STEPPER } from '@vadem/ui/stepper';
         <p class="vd-eyebrow">completed · current · invalid · disabled</p>
         <h2 id="states">Process states</h2>
       </div>
-      <div class="demo-panel demo-stepper-stack">
+      <div lang="uk" class="demo-panel demo-stepper-stack">
         <nav
           vdStepper
           label="Публікація"
@@ -187,7 +187,7 @@ import { VD_STEPPER } from '@vadem/ui/stepper';
         <p class="vd-eyebrow">vertical · realistic content · RTL</p>
         <h2 id="content">Content and direction</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: min(18rem, 100%)">
+      <div lang="uk" class="demo-grid" style="--demo-min: min(18rem, 100%)">
         <div class="demo-panel">
           <nav
             vdStepper
@@ -351,6 +351,6 @@ export default class StepperPage {
   protected readonly exampleOrientation = signal<'horizontal' | 'vertical'>('horizontal');
 
   readonly workshopProperties = [
-    workshopChoice('Напрямок кроків', this.exampleOrientation, ['horizontal', 'vertical']),
+    workshopChoice('Step direction', this.exampleOrientation, ['horizontal', 'vertical']),
   ];
 }

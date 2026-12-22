@@ -5,10 +5,11 @@ import { FormField, form, minLength, required } from '@angular/forms/signals';
 import { VdButton } from '@vadem/ui/button';
 import { VdField } from '@vadem/ui/field';
 import { VdTagInput } from '@vadem/ui/tag-input';
+import { DemoUkrainian } from '../shell/ukrainian';
 
 @Component({
   selector: 'demo-tag-input',
-  imports: [VdTagInput, VdField, VdButton, ReactiveFormsModule, FormField],
+  imports: [DemoUkrainian, VdTagInput, VdField, VdButton, ReactiveFormsModule, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -29,6 +30,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
         </p>
       </div>
       <form
+        lang="uk"
         class="demo-panel demo-tag-stack"
         (submit)="$event.preventDefault(); submitted.set(submitted() + 1)"
       >
@@ -78,7 +80,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
         <p class="vd-eyebrow">size</p>
         <h2 id="sizes-title">Three sizes</h2>
       </div>
-      <div class="demo-panel demo-tag-grid">
+      <div lang="uk" class="demo-panel demo-tag-grid">
         @for (size of sizes; track size) {
           <vd-field [label]="'Розмір ' + size"
             ><vd-tag-input
@@ -96,7 +98,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
         <p class="vd-eyebrow">states</p>
         <h2 id="states-title">Available and protected values</h2>
       </div>
-      <div class="demo-panel demo-tag-grid">
+      <div lang="uk" class="demo-panel demo-tag-grid">
         <vd-field label="Порожній список" hint="Додайте перший тег"
           ><vd-tag-input addLabel="Додати" placeholder="Новий тег"
         /></vd-field>
@@ -132,7 +134,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
           between its input and buttons does not.
         </p>
       </div>
-      <div class="demo-panel demo-tag-stack">
+      <div lang="uk" class="demo-panel demo-tag-stack">
         <vd-field
           label="Навички команди"
           hint="Додайте хоча б одну навичку"
@@ -170,7 +172,7 @@ import { VdTagInput } from '@vadem/ui/tag-input';
           Long labels wrap inside the tag, so their full text and removal action stay available.
         </p>
       </div>
-      <div class="demo-panel demo-tag-grid">
+      <div lang="uk" class="demo-panel demo-tag-grid">
         <vd-field label="Напрями роботи української команди з покращення доступності інтерфейсів"
           ><vd-tag-input
             [(value)]="workTags"
@@ -244,6 +246,6 @@ export default class TagInputPage {
 
   readonly workshopProperties = [
     workshopFormDisabled(this.project),
-    workshopChoice('Розмір поля', this.exampleSize, ['sm', 'md', 'lg']),
+    workshopChoice('Field size', this.exampleSize, ['sm', 'md', 'lg']),
   ];
 }

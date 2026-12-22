@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('dismissing a focused banner hands focus to the next control', async ({ page }) => {
   await openGallery(page, 'alert');
   const banner = page.getByTestId('banner-maintenance');
-  const close = banner.getByRole('button', { name: 'Dismiss' });
+  const close = banner.getByRole('button', { name: 'Закрити повідомлення' });
   await close.focus();
   await page.keyboard.press('Enter');
   await expect(banner).toHaveCount(0);
@@ -17,7 +17,10 @@ test('dismissing a focused banner hands focus to the next control', async ({ pag
   // Pointer dismissal does not steal focus that was elsewhere.
   await page.getByRole('button', { name: 'Показати банери знову' }).click();
   await page.getByTestId('banner-next').focus();
-  await page.getByTestId('banner-maintenance').getByRole('button', { name: 'Dismiss' }).click();
+  await page
+    .getByTestId('banner-maintenance')
+    .getByRole('button', { name: 'Закрити повідомлення' })
+    .click();
   await expect(page.getByTestId('banner-maintenance')).toHaveCount(0);
 });
 

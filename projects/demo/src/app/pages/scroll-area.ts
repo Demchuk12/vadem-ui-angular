@@ -95,7 +95,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
           Tab into the area, then use arrows or Page Down. Tab again to reach the actions inside.
         </p>
       </div>
-      <div class="demo-panel demo-scroll-stack">
+      <div lang="uk" class="demo-panel demo-scroll-stack">
         <div
           vdScrollArea
           label="Історія змін"
@@ -128,7 +128,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
         <p class="vd-eyebrow">Horizontal</p>
         <h2 id="scroll-horizontal-title">Keep related work on one line</h2>
       </div>
-      <div vdScrollArea label="Робочі напрями" data-testid="scroll-horizontal">
+      <div lang="uk" vdScrollArea label="Робочі напрями" data-testid="scroll-horizontal">
         <div class="demo-scroll-strip">
           @for (project of projects; track project) {
             <article>
@@ -145,6 +145,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
         <h2 id="scroll-table-title">Inspect every row and column</h2>
       </div>
       <div
+        lang="uk"
         vdScrollArea
         label="Журнал документів"
         aria-labelledby="scroll-table-title"
@@ -181,7 +182,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
         <p class="vd-eyebrow">Content states</p>
         <h2 id="scroll-states-title">No overflow, no extra controls</h2>
       </div>
-      <div class="demo-grid demo-scroll-stack" style="--demo-min: 22rem">
+      <div lang="uk" class="demo-grid demo-scroll-stack" style="--demo-min: 22rem">
         <div vdScrollArea label="Коротка нотатка" data-testid="scroll-short">
           <div class="demo-scroll-content">
             <p>Усі зміни збережено. Наступний перегляд — у четвер.</p>
@@ -200,7 +201,7 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
         <p class="vd-eyebrow">Splitter composition</p>
         <h2 id="scroll-workspace-title">One viewport per pane</h2>
       </div>
-      <div class="demo-panel demo-scroll-stack">
+      <div lang="uk" class="demo-panel demo-scroll-stack">
         <div vdSplitter class="demo-scroll-workspace" [value]="45" [min]="25" [max]="75">
           <section vdSplitterPane vdScrollArea label="Нотатки команди" data-testid="scroll-pane">
             <div class="demo-scroll-content">
@@ -285,5 +286,5 @@ export default class ScrollAreaPage {
     updated: '8 жовтня, 10:30',
   }));
 
-  readonly workshopProperties = [workshopToggle('Позначити історію переглянутою', this.reviewed)];
+  readonly workshopProperties = [workshopToggle('Mark the history as seen', this.reviewed)];
 }

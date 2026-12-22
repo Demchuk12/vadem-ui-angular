@@ -14,6 +14,8 @@
   }
   .vd-copy-button__labels {
     display: grid;
+    /* A long state may wrap to two lines; a short one stays level with the icon. */
+    align-items: center;
     min-inline-size: 0;
     overflow-wrap: anywhere;
     /* The slot is as wide as the longest state; the text stays next to the icon. */

@@ -22,7 +22,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="tree-projects">Project explorer</h2>
         <p>Use the chevron to reveal a branch. Type a label to jump to a visible item.</p>
       </div>
-      <div class="demo-panel">
+      <div lang="uk" class="demo-panel">
         <ul vdTree label="Файли проєкту" [(value)]="selected" [disabled]="disabled()">
           <li vdTreeItem value="project" label="Vadem UI" [(expanded)]="projectOpen">
             <ul vdTreeGroup>
@@ -67,7 +67,7 @@ import { VdButton } from '@vadem/ui/button';
         <p class="vd-eyebrow">Collapsed · disabled · empty</p>
         <h2 id="tree-states">Every state has a place</h2>
       </div>
-      <div class="demo-grid demo-tree-states" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid demo-tree-states" style="--demo-min: 18rem">
         <div class="demo-panel">
           <h3 id="collapsed-label">Закриті гілки</h3>
           <ul vdTree label="Закриті гілки">
@@ -111,7 +111,7 @@ import { VdButton } from '@vadem/ui/button';
         <h2 id="tree-content">Long labels keep their meaning</h2>
         <p>Nested rows wrap fully; indentation follows the reading direction.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 24rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 24rem">
         <div class="demo-panel">
           <ul vdTree label="Напрями роботи">
             <li
@@ -170,5 +170,5 @@ export default class TreePage {
   protected readonly showTree = signal(true);
   protected readonly disabled = signal(false);
 
-  readonly workshopProperties = [workshopToggle('Недоступне дерево', this.disabled)];
+  readonly workshopProperties = [workshopToggle('Disabled tree', this.disabled)];
 }

@@ -61,7 +61,7 @@ import { VdMeter, VdProgress, VdProgressRing, VdProgressVariant } from '@vadem/u
         <h2 id="indeterminate">Indeterminate</h2>
         <p>No value: the amount of work is unknown. Under reduced motion it is a steady bar.</p>
       </div>
-      <div class="demo-panel demo-labelled">
+      <div lang="uk" class="demo-panel demo-labelled">
         <div class="demo-labelled__head">
           <label for="sync">Синхронізація з бухгалтерським обліком…</label>
         </div>
@@ -116,7 +116,7 @@ import { VdMeter, VdProgress, VdProgressRing, VdProgressVariant } from '@vadem/u
           Quota: low = 70, high = 90, optimum = 0. Accent while fine, then warning, then danger.
         </p>
       </div>
-      <div class="demo-grid" style="--demo-min: 16rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 16rem">
         @for (q of quotas; track q.label) {
           <article vdCard>
             <div class="demo-labelled">
@@ -146,7 +146,7 @@ import { VdMeter, VdProgress, VdProgressRing, VdProgressVariant } from '@vadem/u
         <p class="vd-eyebrow">realistic content</p>
         <h2 id="content">Long labels, RTL</h2>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel demo-labelled">
           <div class="demo-labelled__head">
             <label for="long">Перенесення архіву проєктів з минулого робочого простору</label>
@@ -249,5 +249,5 @@ export default class ProgressPage {
     }, 180);
   }
 
-  readonly workshopProperties = [workshopNumber('Прогрес, %', this.upload, 0, 100)];
+  readonly workshopProperties = [workshopNumber('Progress, %', this.upload, 0, 100)];
 }

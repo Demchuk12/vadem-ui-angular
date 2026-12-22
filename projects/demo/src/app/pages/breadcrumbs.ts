@@ -22,7 +22,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <p class="vd-eyebrow">nav[vdBreadcrumbs] · aria-current="page"</p>
         <h2 id="basic">Basic</h2>
       </div>
-      <div class="demo-panel demo-stack">
+      <div lang="uk" class="demo-panel demo-stack">
         <nav vdBreadcrumbs label="Ланцюжок: налаштування проєкту">
           <ol>
             <li><a href="#basic">Проєкти</a></li>
@@ -48,7 +48,7 @@ import { VdIcon } from '@vadem/ui/icon';
         <h2 id="content">Real content</h2>
         <p>Long names truncate (the current page keeps more room); narrow widths wrap.</p>
       </div>
-      <div class="demo-grid" style="--demo-min: 18rem">
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
         <div class="demo-panel">
           <nav vdBreadcrumbs label="Ланцюжок: довгі назви">
             <ol>
@@ -93,7 +93,5 @@ import { VdIcon } from '@vadem/ui/icon';
 export default class BreadcrumbsPage {
   protected readonly exampleParent = signal(true);
 
-  readonly workshopProperties = [
-    workshopToggle('Показати батьківський рівень', this.exampleParent),
-  ];
+  readonly workshopProperties = [workshopToggle('Show the parent level', this.exampleParent)];
 }

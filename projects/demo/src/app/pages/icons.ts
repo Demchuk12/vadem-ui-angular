@@ -37,7 +37,7 @@ import { VD_ICON_NAMES, VdIcon } from '@vadem/ui/icon';
         <h2 id="sizes">Sizes & color</h2>
         <p>Icons follow the font size and text color of their context.</p>
       </div>
-      <div class="demo-panel demo-icon-sizes">
+      <div lang="uk" class="demo-panel demo-icon-sizes">
         @for (s of sizes; track s) {
           <span [style.font-size]="'var(' + s + ')'" class="demo-icon-inline">
             <vd-icon name="search" /> Пошук
@@ -109,5 +109,5 @@ export default class IconsPage {
   protected readonly sizes = ['--vd-text-sm', '--vd-text-md', '--vd-text-lg', '--vd-text-2xl'];
   protected readonly showIconNames = signal(true);
 
-  readonly workshopProperties = [workshopToggle('Показати назви іконок', this.showIconNames)];
+  readonly workshopProperties = [workshopToggle('Show icon names', this.showIconNames)];
 }
