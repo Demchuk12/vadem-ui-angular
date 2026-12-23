@@ -66,7 +66,9 @@ export type VdAmountInputSize = VdInputSize;
         (keydown)="onKeydown($event)"
       />
       @if (info(); as currency) {
-        <span class="vd-amount-input__currency" aria-hidden="true">{{ currency.symbol }}</span>
+        <span class="vd-amount-input__currency" dir="ltr" aria-hidden="true">{{
+          currency.symbol
+        }}</span>
       }
     </vd-input-group>
     @if (message(); as error) {

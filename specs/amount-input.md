@@ -12,7 +12,7 @@ kopiykas); storing minor units is the application's job. For counters with steps
 <vd-amount-input class="vd-amount-input" data-size="md">
   <div class="vd-input-group vd-amount-input__group">
     <input class="vd-input" type="text" inputmode="decimal" autocomplete="off" data-size="md" />
-    <span class="vd-amount-input__currency" aria-hidden="true">₴</span>
+    <span class="vd-amount-input__currency" dir="ltr" aria-hidden="true">₴</span>
   </div>
   <p class="vd-amount-input__error" id="…">…</p>
 </vd-amount-input>
