@@ -10,6 +10,13 @@
     align-items: center;
     gap: var(--vd-page-header-gap);
   }
+  .vd-page-header__main {
+    flex: 1 1 18rem;
+    display: flex;
+    align-items: center;
+    gap: var(--vd-page-header-gap);
+    min-inline-size: 0;
+  }
   .vd-page-header__media {
     display: flex;
     flex: none;
@@ -23,7 +30,7 @@
     background: var(--vd-page-header-media-bg);
   }
   .vd-page-header__text {
-    flex: 1 1 14rem;
+    flex: 1;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }

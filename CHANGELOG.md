@@ -19,6 +19,11 @@
 - Locale: `amountInput`, `itemList` and `select.loadingText`. A custom `VdLocale` object written
   without spreading a built-in pack must add them.
 
+### Fixed
+
+- Combobox: pressing the scrollbar or padding of the list no longer clears the typed text; text being
+  composed with an IME is searched only when the composition ends.
+
 ## 0.12.0 - 2026-12-23
 
 ### Added

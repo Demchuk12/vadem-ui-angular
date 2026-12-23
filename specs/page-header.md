@@ -8,10 +8,12 @@ The head of a page or a record: optional media, the title, supporting text and a
 
 ```html
 <header class="vd-page-header">
-  <span class="vd-page-header__media"><!-- icon, avatar --></span>
-  <div class="vd-page-header__text">
-    <h1 class="vd-page-header__title">Clients</h1>
-    <p class="vd-page-header__description">128 active</p>
+  <div class="vd-page-header__main">
+    <span class="vd-page-header__media"><!-- icon, avatar --></span>
+    <div class="vd-page-header__text">
+      <h1 class="vd-page-header__title">Clients</h1>
+      <p class="vd-page-header__description">128 active</p>
+    </div>
   </div>
   <div class="vd-page-header__actions"><!-- buttons --></div>
 </header>
@@ -26,7 +28,7 @@ None. Content decides what is shown.
 - `media`: icon or avatar. An icon gets a subtle square; an avatar keeps its own shape.
 - `title`: a native heading. The application chooses the level.
 - `description`: one or more lines, may hold badges.
-- `actions`: buttons. They wrap below the text when the title would get less than 14rem.
+- `actions`: buttons. They wrap below when the media and text would get less than 18rem.
 - Anything else goes to the text column, under the title.
 
 ## States

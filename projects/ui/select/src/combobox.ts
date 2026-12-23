@@ -62,6 +62,7 @@ const QUERY_DELAY_MS = 250;
         [attr.aria-label]="ariaLabel() ?? null"
         [attr.aria-labelledby]="ariaLabelledby() ?? null"
         (input)="onInput($event)"
+        (compositionend)="onInput($event)"
         (keydown)="onKeydown($event)"
         (blur)="onBlur()"
       />
@@ -75,6 +76,7 @@ const QUERY_DELAY_MS = 250;
       [id]="listboxId"
       tabindex="-1"
       [attr.aria-busy]="(remote() && busy()) || null"
+      (mousedown)="$event.preventDefault()"
     >
       <ng-content />
       @if (remote()) {
@@ -260,6 +262,7 @@ export class VdCombobox extends VdListboxBase {
   protected onInput(event: Event): void {
     const text = (event.target as HTMLInputElement).value;
     this.query.set(text);
+    if ((event as InputEvent).isComposing) return;
     if (!this.open()) this.openList('first');
     else this.activate('first');
     if (!this.remote() || !this.open()) return;

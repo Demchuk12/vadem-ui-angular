@@ -159,6 +159,21 @@ describe('remote combobox', () => {
     expect(status.textContent).toBe('');
   });
 
+  it('waits for the end of a composition and keeps focus when the list itself is pressed', () => {
+    const { host, input, list, key } = setup();
+    key('ArrowDown');
+    input.value = 'に';
+    input.dispatchEvent(new InputEvent('input', { isComposing: true }));
+    vi.advanceTimersByTime(300);
+    expect(host.queries).toEqual(['']);
+    input.dispatchEvent(new CompositionEvent('compositionend'));
+    vi.advanceTimersByTime(250);
+    expect(host.queries).toEqual(['', 'に']);
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    list.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+  });
+
   it('uses the Ukrainian pack', () => {
     TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
     const { host, root, key } = setup();

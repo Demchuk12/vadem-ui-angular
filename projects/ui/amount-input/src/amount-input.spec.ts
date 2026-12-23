@@ -140,6 +140,28 @@ describe('VdAmountInput', () => {
       expect(root.hasAttribute('data-invalid')).toBe(false);
     }
   });
+  it('focuses the input and hides messages after a new value or a form reset', () => {
+    const { fixture, set, input, component, root } = setup();
+    component.focus();
+    expect(document.activeElement).toBe(input);
+    set('maxValue', 10);
+    const leave = () => {
+      edit(input, '500');
+      blur(input);
+      set('touched', true);
+      fixture.detectChanges();
+      expect(root.textContent).toContain('10');
+    };
+    leave();
+    set('touched', false);
+    fixture.detectChanges();
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+    expect(component.value()).toBe(500);
+    leave();
+    set('value', 600);
+    fixture.detectChanges();
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+  });
   it('only gates explicit invalid when touched is false', () => {
     const { fixture, set, root } = setup();
     set('invalid', true);

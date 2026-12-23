@@ -90,7 +90,7 @@ activates the first `a[href]` inside it. The keyboard and screen readers use the
 row gets no role, name or tab stop.
 
 It does nothing when the click was already handled (`defaultPrevented`), used a modifier key or a
-non-primary button, landed on another control or its label, or ended a text selection. Without a link
+non-primary button, landed on another control, its label or its popup, or ended a text selection. Without a link
 in the row there is no pointer cursor and no action.
 
 ## Component tokens

@@ -12,8 +12,10 @@ import { ChangeDetectionStrategy, Component, Directive, ViewEncapsulation } from
   encapsulation: ViewEncapsulation.None,
   host: { class: 'vd-page-header' },
   template: `
-    <ng-content select="[vdPageHeaderMedia]" />
-    <div class="vd-page-header__text"><ng-content /></div>
+    <div class="vd-page-header__main">
+      <ng-content select="[vdPageHeaderMedia]" />
+      <div class="vd-page-header__text"><ng-content /></div>
+    </div>
     <ng-content select="[vdPageHeaderActions]" />
   `,
 })

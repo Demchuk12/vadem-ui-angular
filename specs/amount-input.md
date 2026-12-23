@@ -50,7 +50,8 @@ kopiykas); storing minor units is the application's job. For counters with steps
 - With both a dot and a comma, the last one is the decimal mark, whatever the locale.
 - A mark that repeats only groups: `1.234.567`.
 - One mark that is not the locale's decimal mark, before exactly three digits, groups: `1.234` is
-  1234 in Ukrainian. When three or more decimals are allowed, it is the decimal mark.
+  1234 in Ukrainian. When three or more decimals are allowed, or the whole part is zero (`0.125`), it
+  is the decimal mark.
 - More decimals than allowed is an error. The field never rounds what a person typed.
 - Numbers too large to keep their decimals exactly are an error.
 
@@ -65,7 +66,8 @@ kopiykas); storing minor units is the application's job. For counters with steps
 | readonly | `data-readonly`; can be focused and copied                                         |
 | disabled | `data-disabled`                                                                    |
 
-A value set from outside replaces the text, also while the field has focus.
+A value set from outside replaces the text, also while the field has focus. It hides the messages, and
+so does a form reset (`touched` goes back to `false`).
 
 ## Keyboard
 

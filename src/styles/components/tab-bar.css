@@ -58,11 +58,11 @@
   .vd-tab-bar__item:is(
     :active,
     [aria-expanded='true'],
-    [aria-current]:not([aria-current='false'])
+    [aria-current]:not([aria-current='false'], [aria-current=''])
   ) {
     color: var(--vd-tab-bar-fg-current);
   }
-  .vd-tab-bar__item[aria-current]:not([aria-current='false'])::before {
+  .vd-tab-bar__item[aria-current]:not([aria-current='false'], [aria-current=''])::before {
     content: '';
     position: absolute;
     inset-block-start: 0;
@@ -78,7 +78,7 @@
     outline-offset: calc(-1 * var(--vd-focus-ring-width));
   }
   @media (forced-colors: active) {
-    .vd-tab-bar__item[aria-current]:not([aria-current='false'])::before {
+    .vd-tab-bar__item[aria-current]:not([aria-current='false'], [aria-current=''])::before {
       forced-color-adjust: none;
       background: Highlight;
     }

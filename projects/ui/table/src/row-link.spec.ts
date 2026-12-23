@@ -66,7 +66,7 @@ describe('VdRowLink', () => {
   it('ignores controls and their descendants', () => {
     const { cell, clicks } = setup();
     cell.innerHTML =
-      '<a></a><button></button><input type="checkbox"><select></select><textarea></textarea><label></label><summary></summary><div role="menu"></div><div contenteditable></div>';
+      '<a></a><button></button><input type="checkbox"><select></select><textarea></textarea><label></label><summary></summary><div role="menu"></div><div contenteditable></div><div popover></div><div class="vd-combobox"></div><dialog></dialog>';
     for (const control of Array.from(cell.children)) {
       const target = control.matches('input,select,textarea')
         ? (control as HTMLElement)

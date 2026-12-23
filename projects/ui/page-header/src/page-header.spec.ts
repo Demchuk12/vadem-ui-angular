@@ -20,11 +20,9 @@ it('keeps the native heading and extra content between media and actions', () =>
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const header = root.querySelector('header.vd-page-header')!;
-  expect(Array.from(header.children, (child) => child.className)).toEqual([
-    'vd-page-header__media',
-    'vd-page-header__text',
-    'vd-page-header__actions',
-  ]);
+  const names = (el: Element) => Array.from(el.children, (child) => child.className);
+  expect(names(header)).toEqual(['vd-page-header__main', 'vd-page-header__actions']);
+  expect(names(header.children[0])).toEqual(['vd-page-header__media', 'vd-page-header__text']);
   expect(
     header.querySelector(
       '.vd-page-header__text > h2.vd-page-header__title + .vd-page-header__description + small',

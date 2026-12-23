@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   LOCALE_ID,
   OnInit,
@@ -15,6 +16,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { FormValueControl, transformedValue } from '@angular/forms/signals';
@@ -122,7 +124,15 @@ export class VdAmountInput implements FormValueControl<number | null>, OnInit {
   });
   protected readonly draft = linkedSignal(() => this.raw().text);
   protected readonly text = computed(() => this.draft() ?? this.format(this.value()) ?? '');
-  private readonly feedback = signal(false);
+  /** Messages show after blur, until the text changes, a value arrives or the form is reset. */
+  private readonly feedback = linkedSignal<{ raw: unknown; touched: boolean }, boolean>({
+    source: () => ({
+      raw: this.raw(),
+      touched: this.touchedState() ?? !!this.ngSource()?.().touched,
+    }),
+    computation: ({ raw, touched }, previous) =>
+      !!previous?.value && raw === previous.source.raw && (touched || !previous.source.touched),
+  });
   private readonly outsideRange = computed(() => {
     const value = this.value(),
       min = this.minValue(),
@@ -141,6 +151,7 @@ export class VdAmountInput implements FormValueControl<number | null>, OnInit {
   protected readonly errorId = this.controlId + '-error';
   private readonly field = inject(VD_FIELD, { optional: true });
   protected readonly fieldLabel = inject(VdField, { optional: true })?.label;
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('amount');
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngSource = signal<Signal<VdNgControlState> | null>(null);
@@ -174,12 +185,14 @@ export class VdAmountInput implements FormValueControl<number | null>, OnInit {
     const ng = this.injector.get(NgControl, null, { self: true, optional: true });
     this.ngSource.set(vdNgControlState(ng, this.destroyRef));
   }
+  focus(options?: FocusOptions): void {
+    this.inputRef().nativeElement.focus(options);
+  }
   private format(value: number | null): string | null {
     return value === null ? null : vdFormatAmount(value, this.options());
   }
   protected edit(text: string): void {
     if (this.isDisabled() || this.readonly()) return;
-    this.feedback.set(false);
     this.raw.set({ text });
   }
   protected onKeydown(event: KeyboardEvent): void {

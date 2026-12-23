@@ -19,7 +19,7 @@ export class VdRowLink {
       return;
     if (
       (event.target as Element).closest(
-        'a, button, input, select, textarea, label, summary, [role="menu"], [contenteditable]',
+        'a, button, input, select, textarea, label, summary, dialog, [role="menu"], [popover], .vd-combobox, .vd-multi-select, [contenteditable]:not([contenteditable="false"])',
       )
     )
       return;

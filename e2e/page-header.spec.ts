@@ -9,6 +9,8 @@ test('client actions wrap below the text without horizontal overflow at 320px', 
   const header = page.locator('.vd-page-header').first();
   await expect(header).toBeVisible();
   const text = await header.locator('.vd-page-header__text').boundingBox();
+  const media = await header.locator('.vd-page-header__media').boundingBox();
+  expect(media!.y).toBeLessThan(text!.y + text!.height);
   const actions = await header.locator('.vd-page-header__actions').boundingBox();
   expect(actions!.y).toBeGreaterThanOrEqual(text!.y + text!.height);
   expect(

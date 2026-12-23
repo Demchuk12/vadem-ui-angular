@@ -60,7 +60,7 @@ export function vdParseAmount(
     last >= 0 &&
     (dot < 0 || comma < 0) &&
     (raw.indexOf(mark) !== last ||
-      (mark !== decimal && raw.length - last === 4 && fractionDigits < 3));
+      (mark !== decimal && raw.length - last === 4 && fractionDigits < 3 && raw[0] !== '0'));
   const split = last >= 0 && !grouped;
   let whole = split ? raw.slice(0, last) : raw;
   const fraction = split ? raw.slice(last + 1) : '';
@@ -68,7 +68,9 @@ export function vdParseAmount(
   if (/[.,]/.test(whole)) {
     const secondary = parts.filter((part) => part.type === 'integer').at(-2)?.value.length;
     const valid =
-      secondary === 2 ? /^\d{1,2}([.,])(?:\d{2}\1)*\d{3}$/ : /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/;
+      secondary === 2
+        ? /^[1-9]\d?([.,])(?:\d{2}\1)*\d{3}$/
+        : /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/;
     if (!valid.test(whole)) return null;
     whole = whole.replace(/[.,]/g, '');
   }
