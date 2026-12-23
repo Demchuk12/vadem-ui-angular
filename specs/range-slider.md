@@ -1,6 +1,6 @@
 # Range slider
 
-Status: stable · Pattern: [APG multi-thumb slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
+Status: experimental · Pattern: [APG multi-thumb slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
 
 ## Props and events
 

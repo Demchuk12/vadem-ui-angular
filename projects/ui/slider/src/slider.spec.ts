@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { VdField } from '@vadem/ui/field';
-import { VdSlider, vdSliderFill } from '@vadem/ui/slider';
+import { VdSlider, vdSliderFill } from './slider';
 
 @Component({
   imports: [ReactiveFormsModule, VdField, VdSlider],

@@ -1,6 +1,6 @@
 # Password input
 
-Status: implemented · Pattern: native password input + [toggle button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+Status: stable · Pattern: native password input + [toggle button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
 ## Anatomy
 

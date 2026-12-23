@@ -1,8 +1,2 @@
 export { VdKbd } from './kbd';
-export {
-  vdParseShortcut,
-  vdShortcutAria,
-  vdDetectPlatform,
-  type VdPlatform,
-  type VdShortcutKey,
-} from './core/shortcut';
+export { vdShortcutAria, vdDetectPlatform, type VdPlatform } from './core/shortcut';

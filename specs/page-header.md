@@ -1,6 +1,6 @@
 # Page header
 
-Status: draft · Pattern: native `<header>` with a heading
+Status: experimental · Pattern: native `<header>` with a heading
 
 The head of a page or a record: optional media, the title, supporting text and actions.
 

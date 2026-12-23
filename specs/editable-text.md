@@ -1,6 +1,6 @@
 # Editable text
 
-Status: stable · Pattern: native edit button, labelled single-line input and explicit actions.
+Status: experimental · Pattern: native edit button, labelled single-line input and explicit actions.
 
 ## Anatomy
 

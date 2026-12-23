@@ -128,8 +128,10 @@ the selected or today's date); choosing closes it and returns focus to the field
 
 ## Adapter notes
 
-Angular: `vd-calendar`, `vd-date-picker`. React/Vue: the core (`vdMonthGrid`, `vdCalendarKey`,
-`vdParseDate`, `vdFormatShort`, `vdFirstDayOfWeek`...) is framework-free.
+Angular: `vd-calendar`, `vd-date-picker`. Grid generation and date ordering are internal.
+
+Public date helpers: `vdToday`, `vdToIso`, `vdParseIso`, `vdParseDate`, `vdFormatDate`,
+`vdFormatShort`, `vdAddDays`, `vdAddMonths`.
 
 ## Optional range grid mode
 

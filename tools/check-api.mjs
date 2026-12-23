@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
 import ts from 'typescript';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,23 +22,15 @@ const sortedUnique = (list) => [...new Set(list)].sort((a, b) => a.localeCompare
 
 function memberNames(node) {
   if (!node || !ts.isTypeLiteralNode(node)) return [];
-  return node.members.map((m) => {
-    const name = m.name.getText().replace(/^"|"$/g, '');
-    const optional = m.type && ts.isTypeLiteralNode(m.type) ? requiredFlag(m.type) : false;
-    return optional ? `${name}!` : name;
+  return node.members.map(({ name, type }) => {
+    const fields = type && ts.isTypeLiteralNode(type) ? type.members : [];
+    const alias = fields.find((field) => field.name.text === 'alias')?.type ?? type;
+    const publicName = alias && ts.isLiteralTypeNode(alias) ? alias.literal.text : name.text;
+    const required = fields.some(
+      (field) => field.name.text === 'required' && field.type.getText() === 'true',
+    );
+    return required ? `${publicName}!` : publicName;
   });
-}
-
-function requiredFlag(literal) {
-  return literal.members.some(
-    (m) => m.name?.getText() === 'required' && m.type?.getText() === 'true',
-  );
-}
-
-function outputNames(node) {
-  if (!node || !ts.isTypeLiteralNode(node)) return [];
-  // `{ "value": "valueChange" }` maps the class property to the public event name.
-  return node.members.map((m) => m.type?.getText().replace(/^"|"$/g, '') ?? m.name.getText());
 }
 
 // Class name -> own API and parent, across entry points: VdTimeInput extends VdInput.
@@ -72,7 +65,7 @@ function describe(file) {
         classes.set(statement.name.text, {
           parent,
           inputs: memberNames(inputs),
-          outputs: outputNames(outputs),
+          outputs: memberNames(outputs),
         });
         surface[statement.name.text] = {
           kind: name === 'ɵcmp' ? 'component' : 'directive',
@@ -123,7 +116,10 @@ for (const { classes: surface } of Object.values(snapshot)) {
   }
 }
 
-const next = JSON.stringify(snapshot, null, 2) + '\n';
+const next = await format(JSON.stringify(snapshot), {
+  ...(await resolveConfig(snapshotPath)),
+  filepath: snapshotPath,
+});
 if (process.argv.includes('--update')) {
   writeFileSync(snapshotPath, next);
   console.log(`API snapshot written: ${Object.keys(snapshot).length} entry points.`);

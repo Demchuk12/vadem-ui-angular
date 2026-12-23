@@ -2325,3 +2325,20 @@ by `continue-on-error`.
 - A test may skip an engine only for a protocol or a native feature that engine lacks, with the
   reason in `test.skip` or a comment next to the condition. Use `browserIs` and `leaveKey` from
   `e2e/fixtures.ts`.
+
+### D179 — The 1.0 contract (2026-12-23)
+
+From the roadmap to 1.0, approved by the owner.
+
+- An export is public when an application can use it on its own data. Controllers, geometry and
+  parsers behind a component are not: `core/` stays private until two adapters exist. The few
+  helpers exported only for other entry points are listed in `docs/COMPATIBILITY.md` without a
+  promise.
+- Each spec states `stable` or `experimental`; `check:specs` keeps the site catalog in step.
+  Experimental means tested, but not yet proved by enough use in real apps. Nothing was removed.
+- Hydration is checked in Chromium on the examples of `check:ssr`: no skipped components, and the
+  server's elements are kept. A new component joins both checks through `tools/ssr-examples.mjs`.
+- Size budgets are about 10% above the size on that date. Raise one only with the reason in the
+  same change.
+- 0.15 itself is the release candidate. The publish workflow takes stable versions only, and a
+  separate `rc` channel would serve no one but the owner's apps, which can move to 0.15.

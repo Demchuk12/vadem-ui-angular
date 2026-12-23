@@ -1,20 +1,20 @@
 # Kanban
 
-Status: draft · Pattern: named groups of native lists; each card has a menu button
+Status: stable · Pattern: named groups of native lists; each card has a menu button
 ([APG Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)) and optional pointer dragging.
 
 A board of columns with cards that the application owns: deal pipelines, task boards.
 
 ## Props and events
 
-| Name | Type | Default | Notes |
-| --- | --- | --- | --- |
-| columns | readonly { id; title; cards: readonly { id; label }[] }[] | [] | Immutable; IDs unique across the board |
-| disabled | boolean | false | Disables every move (menus and dragging); card content stays interactive |
-| label, instructions, emptyText, invalidText, upText, downText, moveToText | string | locale: kanban.* | UI copy |
-| countText | (count) => string | locale | Spoken column size, plural-aware |
-| moveLabel | (card) => string | locale | Accessible name of each card's Move button |
-| movedText, canceledText | functions | locale | Announcements |
+| Name                                                                      | Type                                                      | Default          | Notes                                                                    |
+| ------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| columns                                                                   | readonly { id; title; cards: readonly { id; label }[] }[] | []               | Immutable; IDs unique across the board                                   |
+| disabled                                                                  | boolean                                                   | false            | Disables every move (menus and dragging); card content stays interactive |
+| label, instructions, emptyText, invalidText, upText, downText, moveToText | string                                                    | locale: kanban.* | UI copy                                                                  |
+| countText                                                                 | (count) => string                                         | locale           | Spoken column size, plural-aware                                         |
+| moveLabel                                                                 | (card) => string                                          | locale           | Accessible name of each card's Move button                               |
+| movedText, canceledText                                                   | functions                                                 | locale           | Announcements                                                            |
 
 `cardMove` emits `{ cardId, fromColumnId, toColumnId, fromIndex, toIndex, method: 'menu' |
 'pointer' }`. `toIndex` is the card's index in the target column after the move. The board never
@@ -43,14 +43,14 @@ end). A persistent `role=status` outside the columns announces moves.
 
 ## States
 
-| State | Reflected as |
-| --- | --- |
-| idle / disabled / dragging / invalid | host `data-state` |
-| dragged card | card `data-dragging` (dashed slot); `.vd-kanban__ghost` copy follows the pointer |
-| drop position | `data-drop="before|after"` on the neighbouring card (a line in the gap, no geometry change) or `data-drop-target` on an empty column |
-| boundary moves | Move up/down items `aria-disabled` at the column edges |
-| empty column | `li.vd-kanban__empty` with `emptyText` |
-| invalid IDs | `invalidText`, no cards or move controls |
+| State                                | Reflected as                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| idle / disabled / dragging / invalid | host `data-state`                                                                |
+| dragged card                         | card `data-dragging` (dashed slot); `.vd-kanban__ghost` copy follows the pointer |
+| drop position                        | `data-drop="before                                                               | after"`on the neighbouring card (a line in the gap, no geometry change) or`data-drop-target` on an empty column |
+| boundary moves                       | Move up/down items `aria-disabled` at the column edges                           |
+| empty column                         | `li.vd-kanban__empty` with `emptyText`                                           |
+| invalid IDs                          | `invalidText`, no cards or move controls                                         |
 
 ## Keyboard and pointer
 

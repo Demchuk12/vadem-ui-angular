@@ -1,6 +1,6 @@
 # Copy button
 
-Status: implemented · Pattern: native button with a separate polite result status
+Status: stable · Pattern: native button with a separate polite result status
 
 ## Anatomy
 

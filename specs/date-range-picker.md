@@ -1,6 +1,6 @@
 # Date range picker
 
-Status: implemented · Pattern: labelled text inputs and non-modal calendar-grid Popover
+Status: stable · Pattern: labelled text inputs and non-modal calendar-grid Popover
 
 ## Anatomy and props
 

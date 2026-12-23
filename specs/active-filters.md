@@ -1,6 +1,6 @@
 # Active filters
 
-Status: stable · Pattern: named group, native list and remove buttons.
+Status: experimental · Pattern: named group, native list and remove buttons.
 
 ## API
 

@@ -1,6 +1,6 @@
 # Toolbar
 
-Status: implemented · Pattern: [WAI-ARIA Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/)
+Status: experimental · Pattern: [WAI-ARIA Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/)
 
 ## Anatomy and content
 

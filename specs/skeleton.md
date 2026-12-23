@@ -1,6 +1,6 @@
 # Skeleton
 
-Status: implemented · Pattern: decorative placeholder on a native span or div
+Status: stable · Pattern: decorative placeholder on a native span or div
 
 ## Anatomy
 

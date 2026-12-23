@@ -1,1 +1,1 @@
-export { VdSlider, vdSliderFill } from './slider';
+export { VdSlider } from './slider';

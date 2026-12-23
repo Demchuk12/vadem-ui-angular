@@ -4,6 +4,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+const CSS_GZIP_LIMIT = 61_000;
+const MODULE_GZIP_LIMIT = 16_000;
+const TOTAL_MODULES_GZIP_LIMIT = 170_000;
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -12,6 +17,35 @@ function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)],
   );
+}
+
+function checkSize(label, data, limit) {
+  const size = gzipSync(data).length;
+  assert(size <= limit, `${label}: ${size} gzip bytes exceeds the limit of ${limit} bytes`);
+}
+
+function checkBudgets(packageDir) {
+  const styles = join(packageDir, 'styles');
+  const css = files(styles)
+    .filter((file) => file.endsWith('.css'))
+    .sort();
+  checkSize(
+    join(styles, '**/*.css'),
+    Buffer.concat(css.map((file) => readFileSync(file))),
+    CSS_GZIP_LIMIT,
+  );
+
+  const fesm = join(packageDir, 'fesm2022');
+  const modules = readdirSync(fesm)
+    .filter((file) => file.endsWith('.mjs'))
+    .sort()
+    .map((file) => {
+      const path = join(fesm, file);
+      const data = readFileSync(path);
+      checkSize(path, data, MODULE_GZIP_LIMIT);
+      return data;
+    });
+  checkSize(join(fesm, '*.mjs'), Buffer.concat(modules), TOTAL_MODULES_GZIP_LIMIT);
 }
 
 export async function checkPackage(packageDir = join(root, 'dist/ui')) {
@@ -66,6 +100,7 @@ export async function checkPackage(packageDir = join(root, 'dist/ui')) {
     existsSync(join(packageDir, 'schematics/collection.json')),
     'Missing schematics/collection.json',
   );
+  checkBudgets(packageDir);
   const { ngAdd } = createRequire(import.meta.url)(join(packageDir, 'schematics/ng-add/index.cjs'));
   const mem = new Map([
     [

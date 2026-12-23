@@ -1,6 +1,6 @@
 # Tooltip
 
-Status: stable · Pattern: [APG Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) on Popover API + CSS anchor positioning
+Status: experimental · Pattern: [APG Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) on Popover API + CSS anchor positioning
 
 Short, plain-text hint for a control. Not for rich or interactive content (use a popover/menu).
 
@@ -57,7 +57,9 @@ Short, plain-text hint for a control. Not for rich or interactive content (use a
 `--vd-tooltip-bg` (`--vd-color-surface-strong`, dark in both themes), `--vd-tooltip-fg`,
 `--vd-tooltip-offset`, `--vd-tooltip-shift`, `--vd-tooltip-max-width`.
 
-## Core
+## Internal core
+
+`vdResetTooltipWarmth` is internal to tests.
 
 `core/tooltip-controller.ts`: `new VdTooltipController(trigger, tooltipEl, { showDelay, hideDelay })`
 with `show()`, `hide()`, `destroy()`; uses `showPopover()` / `hidePopover()`.

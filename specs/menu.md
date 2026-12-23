@@ -61,7 +61,7 @@ programmatically); separators `role="separator"`; disabled items `aria-disabled`
 
 `--vd-menu-padding`, `--vd-menu-radius` (items are concentric), `--vd-menu-min-width`.
 
-## Core
+## Internal core
 
 `core/menu-controller.ts`: `new VdMenuController(trigger, menu, { items, onOpenChange })`.
 Not yet: submenus, checkbox/radio items.

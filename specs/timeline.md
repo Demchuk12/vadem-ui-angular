@@ -1,6 +1,6 @@
 # Timeline
 
-Status: implemented · Pattern: native ordered list (`ol` / `li`) with native `time` metadata.
+Status: stable · Pattern: native ordered list (`ol` / `li`) with native `time` metadata.
 
 ## Anatomy
 

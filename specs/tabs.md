@@ -93,9 +93,9 @@ List labels scroll locally when necessary; orientation and arrow-key behavior re
 `--vd-tabs-fg-hover`, `--vd-tabs-fg-active`, `--vd-tabs-indicator`, `--vd-tabs-indicator-size`,
 `--vd-tabs-radius`.
 
-## Core
+## Internal core
 
-`core/roving-keys.ts`: `vdRovingTarget(key, current, disabled[], { orientation, dir, loop })`
+Shared keyboard helpers from `@vadem/ui/keyboard`: `vdRovingTarget(key, current, disabled[], { orientation, dir, loop })`
 returns the index to focus, or `null` for unhandled keys; `vdIsActivationKey(key)`. Pure
 functions, reused by future toolbars/segmented controls and other adapters.
 

@@ -1,6 +1,6 @@
 # Locale
 
-Status: draft · Pattern: shared configuration (no DOM)
+Status: stable · Pattern: shared configuration (no DOM)
 
 Default user-facing strings of all components: accessible names, announcements, empty and error
 text, and count phrases. One locale object is active per application or per subtree; a text

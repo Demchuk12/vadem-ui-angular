@@ -1,7 +1,7 @@
 # Compatibility and public API policy
 
-Current package line: `0.x`. This policy documents the current support boundary and the
-proposed stability commitment for 1.0; it does not declare every component stable today.
+Current package line: `0.x`. This policy documents the support boundary and the promise that 1.0
+makes; the status in each `specs/<component>.md` says how far it covers that component.
 
 ## Supported environment
 
@@ -12,9 +12,10 @@ proposed stability commitment for 1.0; it does not declare every component stabl
   This is a reproducible starting point, not proof of every version in the peer range.
 - Intended browser targets: the last two Chrome/Edge/Firefox versions and Safari 26+.
   Every change is tested in the Chromium, Firefox and WebKit builds of Playwright; touch gestures and
-  the real clipboard only in Chromium. Playwright's WebKit is not Safari: actual Safari, manual
-  screen readers, and hydration validation remain roadmap work. Server rendering is checked in CI
-  (`npm run check:ssr`).
+  the real clipboard only in Chromium. Playwright's WebKit is not Safari: actual Safari and
+  screen readers are checked by hand with `docs/MANUAL_CHECKS.md`, which records what was checked.
+  CI checks server rendering in Node (`npm run check:ssr`) and hydration in Chromium
+  (`npm run check:hydration`).
 - Known differences between browsers, all native behavior: without the `overlay` property (Firefox,
   Safari) dialogs, popovers and menus close at once instead of fading out; in Safari the arrow keys
   stop at the ends of a radio group or segmented control instead of wrapping; the segments of a time
@@ -34,9 +35,15 @@ curves `--vd-l-*` and `--vd-c-*` and the hue/chroma knobs (`--vd-hue-*`, `--vd-c
 applications can build their own ramps on the same curve. Step values may be retuned in minor
 releases; the step names do not change without a major release. Other primitives are internal.
 
-Unexported implementation files are private. Exported helpers need the same contract review
-as components; placing their source in a `core/` directory does not make an exported symbol
-private. Do not import source files or generated `fesm2022`/`types` paths directly.
+Helpers an application can call on its own data are public. The following exports exist only
+for other entry points and fall outside the compatibility promise: `@vadem/ui/keyboard`,
+`VdTooltipController`, `VD_TOOLTIP_DEFAULTS`, `vdCalendarKey`, `vdClampDate`, `vdFirstDayOfWeek`,
+`vdWeekdayNames`, `vdNgControlState` and `vdUniqueId`. Do not import source files or generated
+`fesm2022` or `types` paths directly.
+
+An output in the present tense (`cardMove`, `fileRemove`, `clear`, `dismiss`) asks the application
+to do something. An output in the past tense (`canceled`, `copied`, `closed`) reports what
+already happened.
 
 ## API snapshot
 
@@ -44,14 +51,18 @@ private. Do not import source files or generated `fesm2022`/`types` paths direct
 directive's selector, inputs (`!` = required) and outputs, read from the built types. CI and the
 publish workflow run `npm run check:api` after `build:ui` and fail on any difference. After an
 intentional change run `npm run update:api`, review the diff, and describe it in `CHANGELOG.md`
-(a removed or renamed entry is breaking after 1.0). It does not cover CSS hooks, tokens, locale
+(removing or renaming a stable entry is a breaking change). It does not cover CSS hooks, tokens, locale
 keys or behavior; those stay governed by the specs.
 
 ## Version changes
 
 Before 1.0, API changes may occur between minor releases. Keep release notes explicit and
-avoid unrelated API churn in patches. After the 1.0 contract review, use compatible fixes for
-patches, compatible additions for minors, and a major release for breaking public contracts.
+avoid unrelated API churn in patches. From 1.0, the status in each spec sets the compatibility promise:
+
+- **Stable** components accept breaking changes only in a major version.
+- **Experimental** components are tested but may change in a minor version. Document these changes in `CHANGELOG.md`.
+
+A status under a feature heading applies to that feature alone.
 Provide migration guidance and deprecations before removals where practicable.
 
 The library package manifest is the release version source. Synchronize `VD_VERSION` with

@@ -1,6 +1,6 @@
 # Item list
 
-Status: draft · Pattern: native `<ul>` / `<ol>`
+Status: experimental · Pattern: native `<ul>` / `<ol>`
 
 Records in a column: operations, notifications, files, people. Each row has optional media, a title,
 supporting text and something at the end. For columns of comparable data use Table; for navigation
