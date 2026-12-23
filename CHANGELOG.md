@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.12.0 - 2026-12-23
+
+### Added
+
+- Date picker: `size`, `readonly` and `touched`, as in the date range picker.
+- Icons: `grip-vertical`.
+
+### Changed
+
+- One height per `size` across controls: 32, 40 and 48px. Segmented (was 30 and 42px), small
+  multi-select and color picker (34px) and an empty tag input (48px at the default size) changed.
+- Multi-select chips are neutral, like the tags of the tag input. Restyle them with
+  `--vd-multi-select-chip-bg`, `-fg` and the new `-border`.
+- Schedule: the view switch is a segmented control, so its options are radio buttons instead of
+  toggle buttons. Tests that look for buttons there need an update.
+- Reorder list: the drag handle shows a grip instead of up and down arrows.
+
+### Fixed
+
+- Date picker: the calendar closes when the control becomes disabled or read-only.
+
 ## 0.11.3 - 2026-12-23
 
 ### Fixed

@@ -323,6 +323,7 @@
       "vdClampDate",
       "vdDateOrder",
       "VdDatePicker",
+      "VdDatePickerSize (type)",
       "vdFirstDayOfWeek",
       "vdFormatDate",
       "vdFormatShort",
@@ -373,7 +374,10 @@
           "openLabel",
           "placeholder",
           "previousLabel",
+          "readonly",
           "required",
+          "size",
+          "touched",
           "value"
         ],
         "outputs": [

@@ -2282,3 +2282,16 @@ tests cannot see that because jsdom has the browser globals.
 - Hydration in a browser is not covered.
 - Disabled menu items stay focusable (`aria-disabled`), so the menu stops their click in the capture
   phase on the menu element. A listener in the bubbling phase ran after the application's handler.
+
+### D176 — One height per control size; neutral chips (2026-12-23)
+
+From the audit of 2026-12-23, approved by the owner.
+
+- Controls with inner parts (segmented, multi-select, color picker, tag input) derive those parts
+  from `--vd-control-height-*` minus their own padding and border, so the outer box always matches
+  Input and Button. `e2e/control-heights.spec.ts` measures every control; add new ones there.
+- Selected values in a field are content, not state, so their chips are neutral everywhere. Accent
+  stays for state (D141).
+- The Schedule view is one choice of several, which is a radio group, not a set of toggles.
+- The API snapshot follows `extends` across entry points. Before, removing `size` from `vd-select`
+  would have passed CI, because it is declared in a shared base class.
