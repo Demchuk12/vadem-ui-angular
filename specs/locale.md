@@ -27,6 +27,8 @@ Timeline items use `timeline.statusLabel[status]` when `statusLabel` is missing,
 whitespace-only. Upload lists use `uploadList.labels` for statuses, actions and empty text.
 An explicit `labels` object replaces that entire group without affecting `uploadList.label`.
 
+`itemList.unreadLabel` names the unread marker on a list item.
+
 `amountInput.errorLabel` is the message for unreadable text.
 `amountInput.rangeLabel(min: string | null, max: string | null): string` receives formatted
 bounds, with `null` for an absent bound.

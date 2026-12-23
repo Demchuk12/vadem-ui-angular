@@ -55,6 +55,9 @@
 @import './upload-list.css';
 @import './description-list.css';
 @import './autocomplete.css';
+@import './item-list.css';
+@import './page-header.css';
+@import './tab-bar.css';
 @import './navigation-list.css';
 @import './sidebar.css';
 @import './kanban.css';

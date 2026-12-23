@@ -77,6 +77,9 @@ export const NAV: DemoNavGroup[] = [
       { path: 'segmented', label: 'Segmented' },
       { path: 'stepper', label: 'Stepper' },
       { path: 'breadcrumbs', label: 'Breadcrumbs' },
+      { path: 'item-list', label: 'Item list' },
+      { path: 'page-header', label: 'Page header' },
+      { path: 'tab-bar', label: 'Tab bar' },
       { path: 'navigation-list', label: 'Navigation list' },
       { path: 'sidebar', label: 'Sidebar' },
       { path: 'pagination', label: 'Pagination' },
@@ -195,6 +198,21 @@ const galleryRoutes: Routes = [
     path: 'sidebar',
     title: 'Sidebar · Vadem',
     loadComponent: () => import('./pages/sidebar'),
+  },
+  {
+    path: 'item-list',
+    title: 'Item list · Vadem',
+    loadComponent: () => import('./pages/item-list'),
+  },
+  {
+    path: 'page-header',
+    title: 'Page header · Vadem',
+    loadComponent: () => import('./pages/page-header'),
+  },
+  {
+    path: 'tab-bar',
+    title: 'Tab bar · Vadem',
+    loadComponent: () => import('./pages/tab-bar'),
   },
   {
     path: 'navigation-list',

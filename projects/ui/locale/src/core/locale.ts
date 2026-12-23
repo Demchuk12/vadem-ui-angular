@@ -109,6 +109,7 @@ export interface VdLocale {
   };
   expandableText: { expandLabel: string; collapseLabel: string };
   formErrorSummary: { title: string; description: string };
+  itemList: { unreadLabel: string };
   kanban: {
     label: string;
     instructions: string;
@@ -347,6 +348,7 @@ export const vdLocaleEn: VdLocale = {
     title: 'Check the form',
     description: 'Correct the following fields before continuing.',
   },
+  itemList: { unreadLabel: 'Unread' },
   kanban: {
     label: 'Board',
     instructions:
@@ -599,6 +601,7 @@ export const vdLocaleUk: VdLocale = {
     title: 'Перевірте форму',
     description: 'Виправте ці поля, перш ніж продовжити.',
   },
+  itemList: { unreadLabel: 'Не прочитано' },
   kanban: {
     label: 'Дошка',
     instructions:
