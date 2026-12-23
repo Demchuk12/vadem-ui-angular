@@ -9,6 +9,7 @@ import {
   Signal,
   ViewEncapsulation,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   forwardRef,
@@ -23,10 +24,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/for
 import { VdButton } from '@vadem/ui/button';
 import { VdNgControlState, vdNgControlState, vdUniqueId } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
-import { VdInput, VdInputGroup } from '@vadem/ui/input';
+import { VdInput, VdInputGroup, VdInputSize } from '@vadem/ui/input';
 import { VdCalendar } from './calendar';
 import { VdIsoDate, vdFormatShort, vdParseDate } from './core/date';
 import { vdTexts } from '@vadem/ui/locale';
+
+export type VdDatePickerSize = VdInputSize;
 
 const NO_NG_STATE: VdNgControlState = {
   invalid: false,
@@ -51,11 +54,12 @@ const NO_NG_STATE: VdNgControlState = {
         type="text"
         inputmode="numeric"
         autocomplete="off"
+        [size]="size()"
+        [readOnly]="readonly()"
         [value]="text()"
         [placeholder]="placeholderText()"
         [disabled]="isDisabled()"
         [invalid]="showInvalid()"
-        [touched]="touchedState()"
         [required]="isRequired()"
         [attr.aria-label]="ariaLabel() ?? null"
         (input)="onType($event)"
@@ -72,7 +76,7 @@ const NO_NG_STATE: VdNgControlState = {
         aria-haspopup="dialog"
         [attr.aria-label]="t().openLabel"
         [attr.aria-expanded]="open()"
-        [disabled]="isDisabled()"
+        [disabled]="locked()"
         (pointerdown)="rememberState()"
         (click)="toggle()"
       >
@@ -117,6 +121,11 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   readonly dateDisabled = input<(date: VdIsoDate) => boolean>(() => false);
   readonly locale = input<string>(inject(LOCALE_ID));
   readonly firstDayOfWeek = input<number | undefined>(undefined);
+  readonly size = input<VdDatePickerSize>('md');
+  readonly readonly = input(false, { transform: booleanAttribute });
+  readonly touched = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
@@ -149,12 +158,14 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   private readonly ngState = computed(() => this.ngSource()?.() ?? NO_NG_STATE);
 
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly locked = computed(() => this.isDisabled() || this.readonly());
   protected readonly isRequired = computed(() => this.required() || this.ngState().required);
   protected readonly showInvalid = computed(
-    () => this.invalid() || this.parseError() || (this.ngState().invalid && this.ngState().touched),
+    () =>
+      (this.invalid() && this.touched() !== false) ||
+      this.parseError() ||
+      (this.ngState().invalid && this.ngState().touched),
   );
-  /** Gate for the inner input: never hide our own invalid state. */
-  protected readonly touchedState = computed(() => (this.showInvalid() ? true : undefined));
   protected readonly placeholderText = computed(
     () => this.placeholder() ?? vdFormatShort(`${new Date().getFullYear()}-12-31`, this.locale()),
   );
@@ -172,6 +183,12 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   private onTouched: () => void = () => undefined;
 
   constructor() {
+    afterRenderEffect(() => {
+      if (!this.locked()) return;
+      this.openAtPress = null;
+      const panel = this.panel().nativeElement;
+      if (panel.matches(':popover-open')) panel.hidePopover();
+    });
     afterNextRender(() => {
       const panel = this.panel().nativeElement;
       (this.group().nativeElement as HTMLElement).style.setProperty('anchor-name', this.anchorName);
@@ -198,6 +215,7 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   }
 
   protected toggle(): void {
+    if (this.locked()) return;
     const panel = this.panel().nativeElement;
     const wasOpen = this.openAtPress ?? panel.matches(':popover-open');
     this.openAtPress = null;
@@ -210,6 +228,7 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   }
 
   protected pick(date: VdIsoDate | null): void {
+    if (this.locked()) return;
     this.setValue(date);
     this.panel().nativeElement.hidePopover();
     this.field().nativeElement.focus();
@@ -218,6 +237,7 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   // ------------------------------------------------------------------- typing
 
   protected onType(event: Event): void {
+    if (this.locked()) return;
     this.text.set((event.target as HTMLInputElement).value);
     this.parseError.set(false);
   }
@@ -229,6 +249,7 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
 
   /** Turns the typed text into the value (or flags it). */
   protected commit(): void {
+    if (this.locked()) return;
     const text = this.text().trim();
     if (!text) {
       this.parseError.set(false);

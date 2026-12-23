@@ -70,9 +70,22 @@ table where `Intl.Locale#getWeekInfo` is missing.
 Shared: `value` (two-way, ISO or null), `min`, `max`, `dateDisabled: (iso) => boolean`, `locale`,
 `firstDayOfWeek` (0 = Sunday), `previousLabel`, `nextLabel`.
 
-`vd-date-picker` also: `disabled`, `invalid`, `required`, `placeholder` (default: an example
-date in the locale format, e.g. "31.12.2026"), `aria-label`, `openLabel`, `dialogLabel`. It is a
-ControlValueAccessor (`formControlName`, `ngModel`) and registers its text input with `vd-field`.
+Additional `vd-date-picker` props:
+
+| Prop        | Type         | Default                        | Behavior                                                                               |
+| ----------- | ------------ | ------------------------------ | -------------------------------------------------------------------------------------- |
+| size        | sm / md / lg | md                             | Field height of 32 / 40 / 48 px at default density                                     |
+| readonly    | boolean      | false                          | Focusable text, no editing or commits, calendar closed and trigger disabled            |
+| disabled    | boolean      | false                          | Disables both controls and closes the calendar                                         |
+| invalid     | boolean      | false                          | Shows an external error unless explicitly gated by `touched`                           |
+| touched     | boolean      | undefined                      | Only false hides external errors. Parse errors and touched form errors remain visible. |
+| required    | boolean      | false                          | Marks the text field as required                                                       |
+| placeholder | string       | Locale example date            | For example, "31.12.2026"                                                              |
+| aria-label  | string       | —                              | Names the field without a visible label                                                |
+| openLabel   | string       | locale: datePicker.openLabel   | Calendar button name                                                                   |
+| dialogLabel | string       | locale: datePicker.dialogLabel | Calendar dialog name                                                                   |
+
+The picker is a ControlValueAccessor (`formControlName`, `ngModel`) and registers its text input with `vd-field`.
 
 ## Keyboard
 

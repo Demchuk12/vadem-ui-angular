@@ -33,6 +33,30 @@ describe('VdSchedule', () => {
     return { fixture, root: fixture.nativeElement as HTMLElement };
   }
 
+  it('keeps the named radio group in sync with the view model', () => {
+    const { fixture, root } = setup();
+    const group = root.querySelector('[role="radiogroup"]')!;
+    expect(group.getAttribute('aria-label')).toBeTruthy();
+    const [month, week] = group.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    expect(month.checked).toBe(true);
+    expect(week.name).toBe(month.name);
+    week.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.view()).toBe('week');
+    expect(week.checked).toBe(true);
+    fixture.componentInstance.view.set('month');
+    fixture.detectChanges();
+    expect(month.checked).toBe(true);
+    expect(week.checked).toBe(false);
+  });
+
+  it('hides the switch for a single view', () => {
+    const fixture = TestBed.createComponent(VdSchedule);
+    fixture.componentRef.setInput('views', ['month']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="radiogroup"]')).toBeNull();
+  });
+
   it('renders a 6-week month with Monday first for en-GB and labelled days', () => {
     const { root } = setup();
     expect(root.querySelectorAll('.vd-schedule__cell')).toHaveLength(42);

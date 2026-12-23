@@ -28,6 +28,7 @@ import {
 import { vdUniqueId } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
 import { vdTexts } from '@vadem/ui/locale';
+import { VdSegment, VdSegmented } from '@vadem/ui/segmented';
 import {
   VD_DAY_MINUTES,
   VdIsoDate,
@@ -82,7 +83,7 @@ interface Preview {
  */
 @Component({
   selector: 'vd-schedule',
-  imports: [VdButton, VdIcon],
+  imports: [VdButton, VdIcon, VdSegmented, VdSegment],
   template: `
     <div class="vd-schedule__toolbar">
       <div class="vd-schedule__nav">
@@ -116,20 +117,17 @@ interface Preview {
         </p>
       </div>
       @if (views().length > 1) {
-        <div class="vd-schedule__views" role="group" [attr.aria-label]="t().viewLabel">
+        <vd-segmented
+          size="sm"
+          class="vd-schedule__views"
+          [attr.aria-label]="t().viewLabel"
+          [value]="view()"
+          (valueChange)="selectView($event)"
+        >
           @for (option of views(); track option) {
-            <button
-              vdButton
-              size="sm"
-              type="button"
-              [variant]="option === view() ? 'secondary' : 'ghost'"
-              [attr.aria-pressed]="option === view()"
-              (click)="view.set(option)"
-            >
-              {{ viewText(option) }}
-            </button>
+            <vd-segment [value]="option">{{ viewText(option) }}</vd-segment>
           }
-        </div>
+        </vd-segmented>
       }
     </div>
 
@@ -675,7 +673,9 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
       : null;
     const lineHeight = viewStyle ? parseFloat(viewStyle.lineHeight) : NaN;
     const clearance =
-      offset > 0 ? Math.min(hourHeight / 2, Math.ceil(Number.isFinite(lineHeight) ? lineHeight : 16)) : 0;
+      offset > 0
+        ? Math.min(hourHeight / 2, Math.ceil(Number.isFinite(lineHeight) ? lineHeight : 16))
+        : 0;
     scroller.scrollTop = Math.max(0, hourHeight * offset - clearance);
 
     if (compact) {
@@ -924,6 +924,11 @@ export class VdSchedule<E extends VdScheduleEvent = VdScheduleEvent> {
   }
 
   // ---------------------------------------------------------------- formatting
+
+  protected selectView(value: string | null): void {
+    const view = this.views().find((option) => option === value);
+    if (view) this.view.set(view);
+  }
 
   protected viewText(view: VdScheduleView): string {
     const t = this.t();

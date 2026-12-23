@@ -1,5 +1,5 @@
 export { VdCalendar } from './calendar';
-export { VdDatePicker } from './date-picker';
+export { VdDatePicker, type VdDatePickerSize } from './date-picker';
 export {
   type VdCalendarDay,
   type VdIsoDate,
