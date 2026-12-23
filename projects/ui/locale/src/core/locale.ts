@@ -179,11 +179,23 @@ export interface VdLocale {
     duplicateMessage: (tag: string) => string;
   };
   timeInput: { pickerLabel: string; hoursLabel: string; minutesLabel: string; emptyLabel: string };
-  timeline: { label: string };
+  timeline: {
+    label: string;
+    statusLabel: Record<'neutral' | 'success' | 'warning' | 'danger' | 'info', string>;
+  };
   toast: { label: string; closeLabel: string };
   toolbar: { label: string };
   tree: { label: string };
-  uploadList: { label: string };
+  uploadList: {
+    label: string;
+    labels: {
+      status: Readonly<Record<'queued' | 'uploading' | 'success' | 'error' | 'canceled', string>>;
+      cancel: string;
+      retry: string;
+      remove: string;
+      empty: string;
+    };
+  };
 }
 
 /** Picks a plural form with the platform's CLDR rules ("one", "few", "many", "other"...). */
@@ -407,11 +419,35 @@ export const vdLocaleEn: VdLocale = {
     minutesLabel: 'Minutes',
     emptyLabel: 'No available times',
   },
-  timeline: { label: 'Activity timeline' },
+  timeline: {
+    label: 'Activity timeline',
+    statusLabel: {
+      neutral: 'Event',
+      success: 'Completed',
+      warning: 'Attention required',
+      danger: 'Error',
+      info: 'Update',
+    },
+  },
   toast: { label: 'Notifications', closeLabel: 'Close' },
   toolbar: { label: 'Toolbar' },
   tree: { label: 'Tree' },
-  uploadList: { label: 'Uploads' },
+  uploadList: {
+    label: 'Uploads',
+    labels: {
+      status: {
+        queued: 'Queued',
+        uploading: 'Uploading',
+        success: 'Uploaded',
+        error: 'Upload failed',
+        canceled: 'Canceled',
+      },
+      cancel: 'Cancel',
+      retry: 'Retry',
+      remove: 'Remove',
+      empty: 'Choose files to start uploading.',
+    },
+  },
 };
 
 export const vdLocaleUk: VdLocale = {
@@ -637,9 +673,33 @@ export const vdLocaleUk: VdLocale = {
     minutesLabel: 'Хвилини',
     emptyLabel: 'Немає доступного часу',
   },
-  timeline: { label: 'Хронологія подій' },
+  timeline: {
+    label: 'Хронологія подій',
+    statusLabel: {
+      neutral: 'Подія',
+      success: 'Завершено',
+      warning: 'Потребує уваги',
+      danger: 'Помилка',
+      info: 'Оновлення',
+    },
+  },
   toast: { label: 'Сповіщення', closeLabel: 'Закрити' },
   toolbar: { label: 'Панель інструментів' },
   tree: { label: 'Дерево' },
-  uploadList: { label: 'Завантаження' },
+  uploadList: {
+    label: 'Завантаження',
+    labels: {
+      status: {
+        queued: 'У черзі',
+        uploading: 'Завантажується',
+        success: 'Завантажено',
+        error: 'Не вдалося завантажити',
+        canceled: 'Скасовано',
+      },
+      cancel: 'Скасувати',
+      retry: 'Повторити',
+      remove: 'Видалити',
+      empty: 'Виберіть файли, щоб почати завантаження.',
+    },
+  },
 };

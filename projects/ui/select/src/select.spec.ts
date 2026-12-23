@@ -108,6 +108,28 @@ describe('VdSelect / VdCombobox', () => {
     expect(trigger.textContent).toContain('Одеса');
   });
 
+  it('Escape on an open list stays inside; on a closed one it reaches the parent', () => {
+    const { root, trigger, input, key } = setup();
+    const outer = vi.fn();
+    root.addEventListener('keydown', (event) => event.key === 'Escape' && outer());
+    for (const control of [trigger, input]) {
+      outer.mockClear();
+      key(control, 'ArrowDown');
+      key(control, 'Escape');
+      expect(outer).not.toHaveBeenCalled();
+      key(control, 'Escape');
+      expect(outer).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('combobox keeps Enter for the composition in progress', () => {
+    const { host, input, key } = setup();
+    key(input, 'ArrowDown');
+    key(input, 'Enter', { isComposing: true });
+    expect(host.country()).toBeNull();
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('shows the field error after touch', async () => {
     const { fixture, host, trigger, root } = setup();
     host.city.markAsTouched();

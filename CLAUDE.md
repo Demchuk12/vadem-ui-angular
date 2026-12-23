@@ -40,7 +40,8 @@ Commands: `npm start` (demo, :4200) · `npm run lint` · `npm test` · `npm run 
 `npm run brand:export` (logo rasters).
 Package checks after `build:ui`: `npm run check:package` (version/exports/assets),
 `npm run check:api` (public API snapshot `docs/api-surface.json`; `npm run update:api` after an
-intentional change) and `npm run check:consumer` (isolated tarball app + Chromium). See
+intentional change), `npm run check:ssr` (renders examples in Node; add new components to it) and
+`npm run check:consumer` (isolated tarball app + Chromium). See
 `docs/PUBLISHING.md`.
 Support and public API policy: `docs/COMPATIBILITY.md`.
 Gallery routes are listed once in `tools/gallery-routes.json`.

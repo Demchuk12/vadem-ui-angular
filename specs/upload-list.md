@@ -11,12 +11,12 @@ objects, validates files, schedules work or infers success from 100% progress.
 filename in `bdi`, decorative icon, optional size/message, status, progress and native buttons.
 The empty state is one explanatory list item. Long filenames wrap, retaining their extension.
 
-| Prop     | Type                         | Default | Notes                                                                                                                            |
-| -------- | ---------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| files    | readonly upload record array | []      | Unique stable string id, name, status; optional numeric size, preformatted sizeText, progress, message. Duplicate names allowed. |
-| label    | string                       | Uploads | Accessible list name.                                                                                                            |
-| labels   | localized labels object      | English | Five status names, cancel, retry, remove, empty. Action names include the filename.                                              |
-| disabled | boolean                      | false   | Disables actions while preserving status information.                                                                            |
+| Prop     | Type                         | Default                     | Notes                                                                                                                            |
+| -------- | ---------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| files    | readonly upload record array | []                          | Unique stable string id, name, status; optional numeric size, preformatted sizeText, progress, message. Duplicate names allowed. |
+| label    | string                       | `locale: uploadList.label`  | Accessible list name.                                                                                                            |
+| labels   | localized labels object      | `locale: uploadList.labels` | Replaces all five status names, cancel, retry, remove and empty text together. Action names include the filename.                |
+| disabled | boolean                      | false                       | Disables actions while preserving status information.                                                                            |
 
 Statuses: queued, uploading, success, error, canceled. Uploading progress is clamped to 0..100;
 finite values are rounded to whole percentages. Absent/null/non-finite values are indeterminate. Only explicit success means finished.

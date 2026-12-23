@@ -1,9 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.11.3 - 2026-12-23
 
 ### Fixed
 
+- Donut chart: rendering on the server no longer stops Node with `cancelAnimationFrame is not defined`.
+- Stepper: server HTML contains the status text of completed and invalid steps.
+- Timeline and upload list: status names follow the active locale instead of staying English.
+- Menu: a disabled item no longer runs the application's own click handler.
+- Tooltip: keeps descriptions set by a binding or a field, and describes an input named by its
+  `<label>` instead of replacing that name.
+- Select and combobox: the `Escape` that closes the list no longer reaches a parent bar or panel;
+  `Enter` during an IME composition no longer picks an option.
+- Form error summary and option group labels: two undefined tokens replaced; group labels keep
+  their source casing.
 - Copy button: a one-line label stays level with the icon when another state wraps to two lines.
 
 ## 0.11.2 - 2026-12-22

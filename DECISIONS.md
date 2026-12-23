@@ -2269,3 +2269,16 @@ From the second design audit of 2026-12-22, approved by the owner:
   `tools/build-pages.mjs` writes the Ukrainian head into `uk/index.html`, because link previews and
   crawlers do not wait for the application.
 - The site catalog counts components, not rows: `Badge & Card` is two.
+
+### D175 — Server rendering is checked in Node (2026-12-23)
+
+From the audit of 2026-12-23. The donut chart broke server rendering of a consumer page, and unit
+tests cannot see that because jsdom has the browser globals.
+
+- `tools/check-ssr.mjs` renders the built package with `renderApplication` and fails on any error or
+  `console.error`. It runs in CI and before publishing. New components get an example there.
+- `@angular/platform-server` is a development dependency only, approved by the owner. The package
+  still depends on Angular core packages alone.
+- Hydration in a browser is not covered.
+- Disabled menu items stay focusable (`aria-disabled`), so the menu stops their click in the capture
+  phase on the menu element. A listener in the bubbling phase ran after the application's handler.

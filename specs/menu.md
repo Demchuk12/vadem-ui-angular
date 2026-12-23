@@ -42,7 +42,9 @@ Item slots: leading `vd-icon`, trailing `[slot="end"]` (shortcut/meta, mono).
 | `Escape`          |                        | close, focus trigger                |
 | `Tab`             |                        | close, focus moves on               |
 
-Pointer: hovering an item focuses it (one shared "current" item); click activates.
+Pointer: hovering an enabled item focuses it. Clicking it runs its handler before the menu
+closes and restores focus. Disabled items block clicks before item handlers or link navigation
+can run and leave the menu open.
 
 ## States
 

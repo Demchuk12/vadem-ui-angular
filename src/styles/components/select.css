@@ -253,8 +253,6 @@
     color: var(--vd-color-text-muted);
     font-size: var(--vd-text-xs);
     font-weight: var(--vd-weight-semibold);
-    letter-spacing: var(--vd-tracking-wide);
-    text-transform: uppercase;
     user-select: none;
   }
 

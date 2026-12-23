@@ -4,7 +4,7 @@ Status: draft · Pattern: shared configuration (no DOM)
 
 Default user-facing strings of all components: accessible names, announcements, empty and error
 text, and count phrases. One locale object is active per application or per subtree; a text
-input set on a component instance always wins.
+input on a component instance can override its default.
 
 ## Shape
 
@@ -22,6 +22,10 @@ Ukrainian needs one/few/many ("1 підказка", "3 підказки", "5 п�
 For every text input: value set on the instance, otherwise the active locale entry of the same
 name. Inputs that have no locale entry (placeholders left empty by default, value formatters
 such as `valueText`) are unchanged.
+
+Timeline items use `timeline.statusLabel[status]` when `statusLabel` is missing, empty or
+whitespace-only. Upload lists use `uploadList.labels` for statuses, actions and empty text.
+An explicit `labels` object replaces that entire group without affecting `uploadList.label`.
 
 ## Adding a language
 

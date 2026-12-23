@@ -42,6 +42,8 @@ the built-in clear button or `Escape`.
 - Uses `role="region"` with a localized accessible name (`label`).
 - Selection count lives in a `role="status"` (`aria-live="polite"`, `aria-atomic="true"`) node.
 - Pressing `Escape` inside the bar stops propagation and emits `clear`.
+- The bar hides once the count is 0, so the consumer moves focus on `clear`, usually to the list or
+  its filter.
 - `@starting-style` entrance disables automatically under `prefers-reduced-motion: reduce`;
   `forced-colors: active` enforces `CanvasText` border contrast.
 

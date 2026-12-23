@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   ViewEncapsulation,
-  DestroyRef,
   afterRenderEffect,
   booleanAttribute,
   computed,
@@ -272,20 +271,17 @@ export class VdDonutChart {
    * from the last figure. Without motion the figure is set at once.
    */
   private replayOnNewParts(): void {
-    let frame = 0;
     let shape: string | null = null;
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
     const still = () =>
       typeof matchMedia !== 'function' ||
       typeof requestAnimationFrame !== 'function' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    effect(() => {
+    effect((onCleanup) => {
       const to = this.total();
       const next = this.shape();
       const fresh = next !== shape;
       shape = next;
-      cancelAnimationFrame(frame);
       const from = fresh ? 0 : untracked(this.shown);
       if (still() || from === to) {
         this.shown.set(to);
@@ -299,7 +295,8 @@ export class VdDonutChart {
         if (t < 1) frame = requestAnimationFrame(step);
       };
       this.shown.set(from);
-      frame = requestAnimationFrame(step);
+      let frame = requestAnimationFrame(step);
+      onCleanup(() => cancelAnimationFrame(frame));
     });
 
     // The first appearance runs on its own; later sets restart the animations already in place.

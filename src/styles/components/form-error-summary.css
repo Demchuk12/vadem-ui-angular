@@ -7,7 +7,7 @@
     --vd-form-error-summary-padding: var(--vd-space-4);
     --vd-form-error-summary-gap: var(--vd-space-3);
     --vd-form-error-summary-radius: var(--vd-radius-lg);
-    --vd-form-error-summary-title-size: var(--vd-text-base);
+    --vd-form-error-summary-title-size: var(--vd-text-md);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
