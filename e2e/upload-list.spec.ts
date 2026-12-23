@@ -62,9 +62,12 @@ test('removing rows recovers adjacent focus and then the named empty list', asyn
 test('duplicate filenames remain independent; progress is native and non-chatty', async ({
   page,
 }) => {
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
   await openGallery(page, 'upload-list');
+  // Without a pause the clock keeps running and a slow machine skips past the first step.
+  await page.clock.pauseAt(60_000);
   await page.getByTestId('upload-input').setInputFiles([picked, picked]);
+  await page.clock.runFor(50);
   const items = row(page, 'Звіт.csv');
   await expect(items).toHaveCount(2);
   await items
@@ -81,6 +84,7 @@ test('duplicate filenames remain independent; progress is native and non-chatty'
     .first()
     .getByRole('button', { name: /^Видалити / })
     .click();
+  await page.clock.runFor(50);
   await expect(items).toHaveCount(1);
   await expect(items).toHaveAttribute('data-state', 'success');
   const unknown = row(page, 'Протокол_випробувань.pdf').getByRole('progressbar');
@@ -88,7 +92,7 @@ test('duplicate filenames remain independent; progress is native and non-chatty'
   const arabic = page.getByRole('list', { name: 'مرفقات المشروع', exact: true });
   await arabic.getByRole('button', { name: /^إعادة المحاولة / }).click();
   await page.getByRole('button', { name: 'Відновити приклад', exact: true }).click();
-  await page.clock.runFor(1500);
+  await page.clock.runFor(1600);
   await expect(arabic.locator('[data-state=success]')).toHaveCount(2);
 });
 
