@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openGallery, type Theme } from './fixtures';
+import { browserIs, openGallery, type Theme } from './fixtures';
 
 async function openSplitter(page: Page, theme: Theme = 'dark') {
   await openGallery(page, 'splitter', theme);
@@ -55,7 +55,7 @@ test('mouse drag uses pane span, captures outside the rail and clamps', async ({
   await expect
     .poll(async () => Number(await handle.getAttribute('aria-valuenow')))
     .toBeCloseTo(60, 1);
-  await page.mouse.move(start.x + span * 2, start.y);
+  await page.mouse.move(page.viewportSize()!.width - 1, start.y);
   await expect(handle).toHaveAttribute('aria-valuenow', '80');
   await page.mouse.up();
   await expect(workspace(page)).not.toHaveAttribute('data-dragging');
@@ -123,6 +123,7 @@ test('external model/bounds and disabled/fixed state do not resize or disable co
   await expect(fixed).toHaveAttribute('aria-valuenow', '35');
 });
 test('touch drag and pointer cancellation release interaction state', async ({ page, context }) => {
+  test.skip(!browserIs('chromium'), 'Touch input is sent through the Chromium protocol');
   await openSplitter(page);
   const handle = files(page);
   const box = (await handle.boundingBox())!;

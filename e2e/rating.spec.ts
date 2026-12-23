@@ -158,6 +158,7 @@ test('forced colors preserve solid stars and focus; reduced motion disables tran
 
 for (const theme of ['dark', 'light'] as const) {
   test(`Rating axe with required error and every state (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openRating(page, theme);
     await save(page).click();
     const result = await new AxeBuilder({ page })

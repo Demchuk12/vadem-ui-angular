@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openGallery, type Theme } from './fixtures';
+import { browserIs, openGallery, type Theme } from './fixtures';
 
 type ClipboardTestWindow = Window & {
   copyWrites: string[];
@@ -57,6 +57,7 @@ test('real Chromium clipboard receives the command and exact table identifier', 
   page,
   context,
 }) => {
+  test.skip(!browserIs('chromium'), 'Only Chromium grants clipboard access to tests');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openGallery(page, 'copy-button');
   const button = command(page).getByRole('button');

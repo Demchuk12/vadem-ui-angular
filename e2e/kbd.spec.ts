@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { browserIs, openGallery } from './fixtures';
 
 const MAC_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
@@ -29,6 +29,7 @@ test.describe('on macOS', () => {
 });
 
 test('other platforms show names with separators; sequences say "then"', async ({ page }) => {
+  test.skip(browserIs('webkit'), 'WebKit identifies itself as a Mac');
   await openGallery(page, 'kbd');
   const auto = page.locator('.demo-section__head vd-kbd .vd-kbd');
   await expect(auto).toHaveAttribute('data-platform', 'other');

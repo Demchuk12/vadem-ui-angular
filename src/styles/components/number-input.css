@@ -7,7 +7,7 @@
     padding-inline: var(--vd-number-input-padding);
   }
   .vd-number-input > .vd-button[slot] {
-    inline-size: min(var(--vd-number-input-button-size), 20%);
+    inline-size: clamp(var(--vd-space-6), 20%, var(--vd-number-input-button-size));
     margin-inline: 0;
     padding-inline: 0;
   }

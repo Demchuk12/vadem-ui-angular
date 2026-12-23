@@ -57,6 +57,17 @@ describe('VdSheetDrag', () => {
     expect(dismissed()).toBe(0);
   });
 
+  it('snaps back when a quick short drag pauses before the release', () => {
+    const { header, fire, dismissed } = setup();
+    at(0);
+    fire('pointerdown', header, 100);
+    at(20);
+    fire('pointermove', header, 140);
+    at(320);
+    fire('pointerup', header, 140);
+    expect(dismissed()).toBe(0);
+  });
+
   it('ignores taps, presses on buttons, outside the handle, or when not a sheet', () => {
     const tap = setup();
     at(0);

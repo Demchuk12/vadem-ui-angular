@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openGallery, type Theme } from './fixtures';
+import { browserIs, openGallery, type Theme } from './fixtures';
 
 const code = (page: Page) => page.getByLabel('Код підтвердження');
 async function openOtp(page: Page, theme: Theme = 'dark', dir = 'ltr') {
@@ -39,6 +39,7 @@ test('actual clipboard paste replaces the selected code without auto-submit', as
   page,
   context,
 }) => {
+  test.skip(!browserIs('chromium'), 'Only Chromium grants clipboard access to tests');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openOtp(page);
   await page.evaluate(() => navigator.clipboard.writeText('004281'));

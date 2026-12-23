@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import routes from '../tools/gallery-routes.json' with { type: 'json' };
 
 export type Theme = 'dark' | 'light';
@@ -16,4 +16,12 @@ export async function openGallery(page: Page, route: string, theme: Theme = 'dar
     [theme, dir],
   );
   await page.goto(`/${route}`, { waitUntil: 'networkidle' });
+  // Pages load lazily: the network can go quiet before the first render on a busy machine.
+  await page.locator('main h1').first().waitFor();
 }
+
+export const browserIs = (name: 'chromium' | 'firefox' | 'webkit') =>
+  test.info().project.name === name;
+
+/** Leaves a control. Firefox under Playwright never tabs from the last control to the browser UI. */
+export const leaveKey = () => (browserIs('firefox') ? 'Shift+Tab' : 'Tab');

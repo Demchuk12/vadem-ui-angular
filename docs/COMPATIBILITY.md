@@ -11,9 +11,14 @@ proposed stability commitment for 1.0; it does not declare every component stabl
   The isolated consumer uses the top-level Angular/build versions installed by the lockfile.
   This is a reproducible starting point, not proof of every version in the peer range.
 - Intended browser targets: the last two Chrome/Edge/Firefox versions and Safari 26+.
-  Current automated browser evidence is Chromium. Firefox, WebKit, actual Safari, manual
+  Every change is tested in the Chromium, Firefox and WebKit builds of Playwright; touch gestures and
+  the real clipboard only in Chromium. Playwright's WebKit is not Safari: actual Safari, manual
   screen readers, and hydration validation remain roadmap work. Server rendering is checked in CI
   (`npm run check:ssr`).
+- Known differences between browsers, all native behavior: without the `overlay` property (Firefox,
+  Safari) dialogs, popovers and menus close at once instead of fading out; in Safari the arrow keys
+  stop at the ends of a radio group or segmented control instead of wrapping; the segments of a time
+  input step by one minute in Firefox.
 - English is the default library locale; Ukrainian is included. Applications own their
   content, document language/direction, Angular locale configuration, and persistence.
 

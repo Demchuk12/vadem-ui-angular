@@ -14,6 +14,7 @@ async function open(page: import('@playwright/test').Page) {
 }
 
 async function lookup(page: import('@playwright/test').Page, text = 'Ки') {
+  await address(page).scrollIntoViewIfNeeded();
   await address(page).fill(text);
   await page.clock.runFor(650);
   await expect(suggestions(page)).toHaveAttribute('aria-busy', 'false');
@@ -122,6 +123,8 @@ test('native form reset, disabled, readonly and Signal Forms external writes', a
   await open(page);
   const input = address(page);
   await lookup(page);
+  // The open list may cover the button.
+  await input.press('Escape');
   await page.getByRole('button', { name: 'Лише читання', exact: true }).click();
   await input.focus();
   await input.press('ArrowDown');

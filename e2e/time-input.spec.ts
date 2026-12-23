@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openGallery, type Theme } from './fixtures';
+import { browserIs, openGallery, type Theme } from './fixtures';
 
 const meeting = (page: Page) => page.getByLabel('Час зустрічі');
 async function openTime(page: Page, theme: Theme = 'dark', dir = 'ltr') {
@@ -14,14 +14,17 @@ test('native segment editing, keyboard exit and explicit form submission', async
   await openTime(page);
   const input = meeting(page);
   await input.focus();
-  await input.press('ArrowUp');
-  await expect(input).toHaveValue('10:30');
-  await input.press('ArrowDown');
-  await expect(input).toHaveValue('09:30');
   expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
-  await input.press('ArrowRight');
-  await input.press('ArrowUp');
-  await expect(input).toHaveValue('09:45');
+  // Segments and their step are native, and only Chromium steps minutes by the step attribute.
+  if (browserIs('chromium')) {
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue('10:30');
+    await input.press('ArrowDown');
+    await expect(input).toHaveValue('09:30');
+    await input.press('ArrowRight');
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue('09:45');
+  }
   await input.fill('10:15');
   await expect(page.getByTestId('time-status')).toHaveText('Оберіть час і збережіть зміни');
   for (
@@ -165,6 +168,7 @@ test('forced colors preserves keyboard outline and reduced motion removes transi
 
 for (const theme of ['dark', 'light'] as const)
   test(`time input axe (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openTime(page, theme);
     await meeting(page).fill('08:00');
     await save(page).focus();

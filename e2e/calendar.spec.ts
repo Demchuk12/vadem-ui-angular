@@ -36,6 +36,8 @@ test.describe('date picker', () => {
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
     const previous = calendar.getByRole('button', { name: 'Попередній місяць', exact: true });
     await previous.focus();
+    // Focus alone may leave a partly visible button where it is.
+    await previous.evaluate((el) => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
     const ring = await previous.evaluate((el) => {
       const host = el.closest('vd-calendar')!.getBoundingClientRect();
       const button = el.getBoundingClientRect(),
