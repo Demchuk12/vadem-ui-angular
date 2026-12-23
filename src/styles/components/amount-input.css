@@ -1,0 +1,21 @@
+@layer vd.components {
+  .vd-amount-input {
+    --vd-amount-input-currency-fg: var(--vd-color-text-muted);
+    --vd-amount-input-error-fg: var(--vd-color-danger-text);
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-amount-input__group > .vd-input {
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .vd-amount-input__currency {
+    color: var(--vd-amount-input-currency-fg);
+  }
+  .vd-amount-input__error {
+    margin-block: var(--vd-space-2) 0;
+    color: var(--vd-amount-input-error-fg);
+    font-size: var(--vd-text-sm);
+    overflow-wrap: anywhere;
+  }
+}

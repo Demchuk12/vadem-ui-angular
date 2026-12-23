@@ -33,6 +33,7 @@ export const NAV: DemoNavGroup[] = [
       { path: 'search-input', label: 'Search input' },
       { path: 'otp-input', label: 'OTP input' },
       { path: 'number-input', label: 'Number input' },
+      { path: 'amount-input', label: 'Amount input' },
       { path: 'tag-input', label: 'Tag input' },
       { path: 'time-input', label: 'Time input' },
       { path: 'calendar', label: 'Date picker' },
@@ -266,6 +267,11 @@ const galleryRoutes: Routes = [
   { path: 'icons', title: 'Icons · Vadem', loadComponent: () => import('./pages/icons') },
   { path: 'button', title: 'Button · Vadem', loadComponent: () => import('./pages/button') },
   { path: 'input', title: 'Input · Vadem', loadComponent: () => import('./pages/input') },
+  {
+    path: 'amount-input',
+    title: 'Amount input · Vadem',
+    loadComponent: () => import('./pages/amount-input'),
+  },
   {
     path: 'number-input',
     title: 'Number input · Vadem',

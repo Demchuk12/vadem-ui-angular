@@ -72,9 +72,9 @@ const EXAMPLES = [
     /1.?234/,
   ],
   [
-    ['color-picker', 'rating', 'range-slider', 'tag-input'],
-    '<vd-color-picker /><vd-rating label="Rate" /><vd-range-slider label="Range" /><vd-tag-input />',
-    'Rate',
+    ['amount-input', 'color-picker', 'rating', 'range-slider', 'tag-input'],
+    '<vd-amount-input currency="USD" [value]="1234.5" /><vd-color-picker /><vd-rating label="Rate" /><vd-range-slider label="Range" /><vd-tag-input />',
+    /vd-amount-input__currency.*Rate/,
   ],
   [
     ['command', 'editable-text', 'expandable-text'],

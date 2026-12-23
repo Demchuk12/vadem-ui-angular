@@ -27,6 +27,10 @@ Timeline items use `timeline.statusLabel[status]` when `statusLabel` is missing,
 whitespace-only. Upload lists use `uploadList.labels` for statuses, actions and empty text.
 An explicit `labels` object replaces that entire group without affecting `uploadList.label`.
 
+`amountInput.errorLabel` is the message for unreadable text.
+`amountInput.rangeLabel(min: string | null, max: string | null): string` receives formatted
+bounds, with `null` for an absent bound.
+
 ## Adding a language
 
 Create a full `VdLocale` object; the type lists every required key, so a missing string is a

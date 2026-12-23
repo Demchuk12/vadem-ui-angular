@@ -17,6 +17,7 @@
   "color-picker",
   "date-range-picker",
   "number-input",
+  "amount-input",
   "tag-input",
   "choice",
   "card",

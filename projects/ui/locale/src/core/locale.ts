@@ -20,6 +20,10 @@ export interface VdLocale {
     pendingText: string;
     errorText: string;
   };
+  amountInput: {
+    errorLabel: string;
+    rangeLabel: (min: string | null, max: string | null) => string;
+  };
   autocomplete: {
     label: string;
     loadingText: string;
@@ -223,6 +227,15 @@ export const vdLocaleEn: VdLocale = {
     cancelLabel: 'Cancel',
     pendingText: 'Working… Please wait.',
     errorText: 'The action could not be completed. Try again or cancel.',
+  },
+  amountInput: {
+    errorLabel: 'Enter an amount, such as 1,234.50.',
+    rangeLabel: (min, max) =>
+      min === null
+        ? `At most ${max}.`
+        : max === null
+          ? `At least ${min}.`
+          : `From ${min} to ${max}.`,
   },
   autocomplete: {
     label: 'Suggestions',
@@ -465,6 +478,15 @@ export const vdLocaleUk: VdLocale = {
     cancelLabel: 'Скасувати',
     pendingText: 'Виконуємо дію… Зачекайте.',
     errorText: 'Не вдалося виконати дію. Спробуйте ще раз або скасуйте.',
+  },
+  amountInput: {
+    errorLabel: 'Введіть суму, наприклад 1 234,50.',
+    rangeLabel: (min, max) =>
+      min === null
+        ? `Не більше ніж ${max}.`
+        : max === null
+          ? `Не менше ніж ${min}.`
+          : `Від ${min} до ${max}.`,
   },
   autocomplete: {
     label: 'Підказки',

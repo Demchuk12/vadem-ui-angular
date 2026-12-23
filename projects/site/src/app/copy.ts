@@ -431,6 +431,7 @@ export const CATALOG: Record<keyof Copy['catalog']['groups'], { name: string; ro
     { name: 'Search input', route: 'search-input' },
     { name: 'Password input', route: 'password-input' },
     { name: 'Number input', route: 'number-input' },
+    { name: 'Amount input', route: 'amount-input' },
     { name: 'OTP input', route: 'otp-input' },
     { name: 'Time input', route: 'time-input' },
     { name: 'Tag input', route: 'tag-input' },

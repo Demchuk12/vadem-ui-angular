@@ -15,6 +15,7 @@ const CONTROLS: {
   { route: 'input', root: 'input.vd-input' },
   { route: 'search-input', root: '.vd-input-group' },
   { route: 'number-input', root: '.vd-input-group' },
+  { route: 'amount-input', root: '.vd-amount-input', box: '.vd-amount-input__group' },
   { route: 'select', root: '.vd-select', box: '.vd-select__trigger' },
   { route: 'select', root: '.vd-combobox', box: '.vd-combobox__field' },
   {
