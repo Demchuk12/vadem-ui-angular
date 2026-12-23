@@ -6,7 +6,10 @@
     --vd-segmented-radius: var(--vd-radius-lg);
     --vd-segmented-bg: var(--vd-color-fill);
     --vd-segmented-border: var(--vd-color-border);
-    --vd-segment-height: var(--vd-control-height-sm);
+    --vd-segmented-height: var(--vd-control-height-md);
+    --vd-segment-height: calc(
+      var(--vd-segmented-height) - 2 * (var(--vd-segmented-padding) + var(--vd-border-width))
+    );
     --vd-segment-padding-inline: var(--vd-space-3);
     --vd-segment-font-size: var(--vd-text-sm);
     --vd-segment-fg: var(--vd-color-text-muted);
@@ -36,7 +39,7 @@
   .vd-segmented[data-size='sm'] {
     --vd-segmented-padding: var(--vd-space-0-5);
     --vd-segmented-radius: var(--vd-radius-md);
-    --vd-segment-height: calc(var(--vd-control-height-sm) - var(--vd-space-2));
+    --vd-segmented-height: var(--vd-control-height-sm);
     --vd-segment-padding-inline: var(--vd-space-2);
     --vd-segment-font-size: var(--vd-text-xs);
   }

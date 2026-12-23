@@ -2,14 +2,20 @@
 @layer vd.components {
   .vd-multi-select {
     --vd-multi-select-gap: var(--vd-space-1);
-    --vd-multi-select-chip-bg: var(--vd-color-action-subtle);
-    --vd-multi-select-chip-fg: var(--vd-color-action-text);
+    --vd-multi-select-chip-bg: var(--vd-color-fill);
+    --vd-multi-select-chip-fg: var(--vd-color-text);
+    --vd-multi-select-chip-border: var(--vd-color-border);
     --vd-multi-select-chip-radius: max(
       var(--vd-radius-xs),
       calc(var(--vd-select-radius) - var(--vd-space-1))
     );
     --vd-multi-select-remove-size: var(--vd-space-6);
     --vd-multi-select-input-width: calc(var(--vd-control-height-lg) * 2);
+    --vd-multi-select-padding-block: var(--vd-space-1);
+  }
+
+  .vd-multi-select[data-size='sm'] {
+    --vd-multi-select-padding-block: var(--vd-space-0-5);
   }
 
   .vd-multi-select__field {
@@ -18,7 +24,7 @@
     align-items: center;
     gap: var(--vd-multi-select-gap);
     min-block-size: var(--vd-select-height);
-    padding: var(--vd-space-1) var(--vd-select-padding-inline);
+    padding: var(--vd-multi-select-padding-block) var(--vd-select-padding-inline);
     border: var(--vd-border-width) solid var(--vd-select-border);
     border-radius: var(--vd-select-radius);
     background: var(--vd-select-bg);
@@ -58,6 +64,7 @@
     gap: var(--vd-multi-select-gap);
     max-inline-size: 100%;
     padding-inline-start: var(--vd-space-2);
+    border: var(--vd-border-width) solid var(--vd-multi-select-chip-border);
     border-radius: var(--vd-multi-select-chip-radius);
     background: var(--vd-multi-select-chip-bg);
     color: var(--vd-multi-select-chip-fg);

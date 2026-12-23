@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Public API snapshot: exports, component/directive selectors, inputs and outputs of every
-// entry point, read from the built type declarations (dist/ui/types). Run after `build:ui`.
+// Public API snapshot: exports, component/directive selectors, inputs and outputs (inherited ones
+// included) of every entry point, read from the built type declarations (dist/ui/types). Run after `build:ui`.
 //   node tools/check-api.mjs           fail when the snapshot differs from docs/api-surface.json
 //   node tools/check-api.mjs --update  rewrite the snapshot after an intentional API change
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -40,6 +40,14 @@ function outputNames(node) {
   return node.members.map((m) => m.type?.getText().replace(/^"|"$/g, '') ?? m.name.getText());
 }
 
+// Class name -> own API and parent, across entry points: VdTimeInput extends VdInput.
+const classes = new Map();
+
+function inherited(name, key) {
+  const cls = classes.get(name);
+  return cls ? [...cls[key], ...inherited(cls.parent, key)] : [];
+}
+
 function describe(file) {
   const source = ts.createSourceFile(
     file,
@@ -48,23 +56,27 @@ function describe(file) {
     true,
   );
   const exports = [];
-  const declared = new Map();
   const surface = {};
 
   for (const statement of source.statements) {
     if (ts.isClassDeclaration(statement) && statement.name) {
-      declared.set(statement.name.text, statement);
       for (const member of statement.members) {
         const name = member.name?.getText();
         if (name !== 'ɵcmp' && name !== 'ɵdir') continue;
         const ref = member.type;
         if (!ref || !ts.isTypeReferenceNode(ref) || !ref.typeArguments) continue;
         const [, selector, , inputs, outputs] = ref.typeArguments;
+        const parent = statement.heritageClauses
+          ?.find((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)
+          ?.types[0].expression.getText();
+        classes.set(statement.name.text, {
+          parent,
+          inputs: memberNames(inputs),
+          outputs: outputNames(outputs),
+        });
         surface[statement.name.text] = {
           kind: name === 'ɵcmp' ? 'component' : 'directive',
           selector: selector ? selector.getText().replace(/^"|"$/g, '') : 'never',
-          inputs: sortedUnique(memberNames(inputs)),
-          outputs: sortedUnique(outputNames(outputs)),
         };
       }
     }
@@ -102,6 +114,13 @@ for (const file of readdirSync(typesDir)
   .sort()) {
   const entry = file.replace(/^vadem-ui-?/, '').replace(/\.d\.ts$/, '');
   snapshot[entry ? `@vadem/ui/${entry}` : '@vadem/ui'] = describe(join(typesDir, file));
+}
+
+for (const { classes: surface } of Object.values(snapshot)) {
+  for (const [name, api] of Object.entries(surface)) {
+    api.inputs = sortedUnique(inherited(name, 'inputs'));
+    api.outputs = sortedUnique(inherited(name, 'outputs'));
+  }
 }
 
 const next = JSON.stringify(snapshot, null, 2) + '\n';

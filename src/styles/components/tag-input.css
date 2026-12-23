@@ -2,7 +2,7 @@
   .vd-tag-input {
     --vd-tag-input-radius: var(--vd-radius-md);
     --vd-tag-input-gap: var(--vd-space-1);
-    --vd-tag-input-padding: var(--vd-space-1-5);
+    --vd-tag-input-padding: var(--vd-space-1);
     --vd-tag-input-tag-bg: var(--vd-color-fill);
     --vd-tag-input-tag-fg: var(--vd-color-text);
     --vd-tag-input-tag-border: var(--vd-color-border);
@@ -17,11 +17,15 @@
   }
   .vd-tag-input[data-size='sm'] {
     --vd-tag-input-radius: var(--vd-radius-sm);
+    --vd-tag-input-padding: var(--vd-space-0-5);
   }
   .vd-tag-input[data-size='lg'] {
     --vd-tag-input-radius: var(--vd-radius-lg);
   }
   .vd-tag-input__field {
+    --vd-tag-input-row-height: calc(
+      var(--vd-input-height) - 2 * (var(--vd-tag-input-padding) + var(--vd-border-width))
+    );
     flex-wrap: wrap;
     gap: var(--vd-tag-input-gap);
     padding-block: var(--vd-tag-input-padding);
@@ -104,13 +108,11 @@
     flex: 1 1 var(--vd-tag-input-input-width);
     inline-size: 0;
     min-inline-size: min(100%, var(--vd-tag-input-input-width));
-    min-block-size: calc(var(--vd-input-height) - var(--vd-space-1) - var(--vd-border-width) * 2);
+    min-block-size: var(--vd-tag-input-row-height);
     padding-block: 0;
   }
   .vd-tag-input__field > .vd-tag-input__add {
-    --vd-button-height: calc(
-      var(--vd-input-height) - var(--vd-space-1) - var(--vd-border-width) * 2
-    );
+    --vd-button-height: var(--vd-tag-input-row-height);
     margin-inline: 0;
     max-inline-size: 100%;
     padding-inline: var(--vd-space-2);

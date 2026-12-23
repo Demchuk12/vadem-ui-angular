@@ -303,6 +303,11 @@ body {
   max-inline-size: 72rem;
 }
 
+/* Keep whole words in table columns; `anywhere` would let them shrink to single letters. */
+.demo-main :is(th, td) {
+  overflow-wrap: break-word;
+}
+
 .demo-main:focus {
   outline: none;
 }

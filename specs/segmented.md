@@ -77,7 +77,8 @@ Native radio navigation keeps DOM order in both directions; labels retain their 
 ellipsis behavior within each segment. The group never expands the document width.
 
 `--vd-segmented-padding`, `--vd-segmented-radius`, `--vd-segmented-bg`, `--vd-segmented-border`,
-`--vd-segment-height`, `--vd-segment-padding-inline`, `--vd-segment-font-size`, `--vd-segment-fg`,
+`--vd-segmented-height` (outer height, one of the control heights), `--vd-segment-height`,
+`--vd-segment-padding-inline`, `--vd-segment-font-size`, `--vd-segment-fg`,
 `--vd-segment-fg-hover`, `--vd-segment-fg-checked`, `--vd-segment-bg-checked`.
 
 ## Adapter notes
