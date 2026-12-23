@@ -115,6 +115,7 @@
     --vd-button-height: var(--vd-tag-input-row-height);
     margin-inline: 0;
     max-inline-size: 100%;
+    padding-block: 0;
     padding-inline: var(--vd-space-2);
   }
   .vd-tag-input[data-disabled] > .vd-tag-input__field {
