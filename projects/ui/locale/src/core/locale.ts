@@ -166,7 +166,7 @@ export interface VdLocale {
     canceledText: (title: string) => string;
   };
   searchInput: { clearLabel: string; loadingLabel: string };
-  select: { emptyText: string };
+  select: { emptyText: string; loadingText: string };
   multiSelect: {
     removeLabel: (label: string) => string;
     selectionLabel: (count: number) => string;
@@ -411,7 +411,7 @@ export const vdLocaleEn: VdLocale = {
     canceledText: (title) => `Change canceled: ${title}.`,
   },
   searchInput: { clearLabel: 'Clear search', loadingLabel: 'Searching' },
-  select: { emptyText: 'No options' },
+  select: { emptyText: 'No options', loadingText: 'Loading…' },
   multiSelect: {
     removeLabel: (label) => `Remove ${label}`,
     selectionLabel: (count) => `${count} selected`,
@@ -675,7 +675,7 @@ export const vdLocaleUk: VdLocale = {
     canceledText: (title) => `Зміну скасовано: ${title}.`,
   },
   searchInput: { clearLabel: 'Очистити пошук', loadingLabel: 'Пошук' },
-  select: { emptyText: 'Немає варіантів' },
+  select: { emptyText: 'Немає варіантів', loadingText: 'Завантаження…' },
   multiSelect: {
     removeLabel: (label) => `Вилучити ${label}`,
     selectionLabel: (count) => `Обрано: ${count}`,

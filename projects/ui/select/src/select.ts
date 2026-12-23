@@ -43,8 +43,8 @@ import type { VdOption } from './option';
       (blur)="onBlur()"
     >
       <ng-content select="[slot=start]" />
-      <span class="vd-select__value" [attr.data-placeholder]="selectedLabel() ? null : ''">
-        {{ selectedLabel() || placeholder() }}
+      <span class="vd-select__value" [attr.data-placeholder]="renderedLabel() ? null : ''">
+        {{ renderedLabel() || placeholder() }}
       </span>
       <vd-icon name="chevron-down" class="vd-select__chevron" />
     </button>

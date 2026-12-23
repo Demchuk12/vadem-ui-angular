@@ -62,14 +62,14 @@ Enter/Space on a sort button sorts.
 
 ## States
 
-| State                 | Reflected as                                                      |
-| --------------------- | ----------------------------------------------------------------- |
-| sorted column         | `aria-sort` + `data-sorted` on the `th`; arrow icon in accent     |
-| unsorted, hover/focus | visible up-down icon, stronger on hover or keyboard focus                                  |
-| row hover             | `--vd-table-row-hover`                                            |
-| selected row          | `data-selected` - accent-subtle background and inline-start marker                        |
-| empty                 | `.vd-table__empty` - centered muted text                          |
-| sticky header         | `data-sticky-header` - header cells stick to the scroll container |
+| State                 | Reflected as                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| sorted column         | `aria-sort` + `data-sorted` on the `th`; arrow icon in accent      |
+| unsorted, hover/focus | visible up-down icon, stronger on hover or keyboard focus          |
+| row hover             | `--vd-table-row-hover`                                             |
+| selected row          | `data-selected` - accent-subtle background and inline-start marker |
+| empty                 | `.vd-table__empty` - centered muted text                           |
+| sticky header         | `data-sticky-header` - header cells stick to the scroll container  |
 
 ## ARIA contract
 
@@ -82,6 +82,16 @@ Enter/Space on a sort button sorts.
 - The scroll region is a positioned container (`position: relative`), so visually hidden labels in
   clipped columns scroll with the table instead of widening the page.
 - Announcing re-sorts is optional; `aria-sort` changes are exposed to AT.
+
+## Row link
+
+`tr[vdRowLink]` adds mouse room to a link that already exists in the row: a click anywhere in the row
+activates the first `a[href]` inside it. The keyboard and screen readers use the link itself, so the
+row gets no role, name or tab stop.
+
+It does nothing when the click was already handled (`defaultPrevented`), used a modifier key or a
+non-primary button, landed on another control or its label, or ended a text selection. Without a link
+in the row there is no pointer cursor and no action.
 
 ## Component tokens
 

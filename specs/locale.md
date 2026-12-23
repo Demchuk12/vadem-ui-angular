@@ -23,6 +23,9 @@ For every text input: value set on the instance, otherwise the active locale ent
 name. Inputs that have no locale entry (placeholders left empty by default, value formatters
 such as `valueText`) are unchanged.
 
+Select, Combobox and Multi-select share `select.emptyText`. Only remote Combobox uses
+`select.loadingText` ("Loading…" in English, "Завантаження…" in Ukrainian).
+
 Timeline items use `timeline.statusLabel[status]` when `statusLabel` is missing, empty or
 whitespace-only. Upload lists use `uploadList.labels` for statuses, actions and empty text.
 An explicit `labels` object replaces that entire group without affecting `uploadList.label`.

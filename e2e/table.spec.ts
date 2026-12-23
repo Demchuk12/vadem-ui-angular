@@ -2,6 +2,24 @@ import { expect, test } from '@playwright/test';
 import { openGallery } from './fixtures';
 
 test.describe('table', () => {
+  test('row clicks follow the invoice link while the checkbox stays independent', async ({
+    page,
+  }) => {
+    await openGallery(page, 'table');
+    const row = page.locator('tr.vd-table__row-link').first();
+    const checkbox = row.getByRole('checkbox');
+    const checked = await checkbox.isChecked();
+    await checkbox.click();
+    await expect(checkbox).toBeChecked({ checked: !checked });
+    await expect(page).toHaveURL(/\/table$/);
+    const link = row.getByRole('link');
+    const url = await link.evaluate((el: HTMLAnchorElement) => el.href);
+    await expect(row).toHaveCSS('cursor', 'pointer');
+    await row.locator('[vdTableColumn=amount]').click();
+    await expect(page).toHaveURL(url);
+    await expect(checkbox).toBeChecked({ checked: !checked });
+  });
+
   test('sort buttons work from the keyboard and set aria-sort on one column', async ({ page }) => {
     await openGallery(page, 'table');
     const client = page.getByRole('columnheader', { name: 'Клієнт' });

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdSort, vdNextSort } from './core/sort';
+import { VdRowLink } from './row-link';
 
 export type VdTableSize = 'sm' | 'md';
 
@@ -99,4 +100,11 @@ export class VdTableEmpty {}
 })
 export class VdTableScroll {}
 
-export const VD_TABLE = [VdTable, VdSortHeader, VdRow, VdTableEmpty, VdTableScroll] as const;
+export const VD_TABLE = [
+  VdTable,
+  VdSortHeader,
+  VdRow,
+  VdRowLink,
+  VdTableEmpty,
+  VdTableScroll,
+] as const;
