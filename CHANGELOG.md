@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.13.0 - 2026-12-23
+
+### Added
+
+- Amount input (`@vadem/ui/amount-input`): a money field with a `number | null` value in major
+  units. It reads `1 234,5` and `1,234.50`, groups digits only while unfocused, and checks
+  `minValue` and `maxValue`.
+- Item list (`@vadem/ui/item-list`): records on a native list with media, title, description, end
+  content, an unread marker and one link that covers the row.
+- Page header (`@vadem/ui/page-header`): media, heading, description and actions that wrap on a
+  narrow page.
+- Tab bar (`@vadem/ui/tab-bar`): bottom navigation for phones with a safe area and an optional main
+  action.
+- Combobox: `remote` search with `queryChange`, `loading`, `errorText`, `selectedLabel` and
+  `loadingText`. Without `remote` nothing changes.
+- Table: `tr[vdRowLink]` follows the link of a row from a click anywhere in it.
+- Locale: `amountInput`, `itemList` and `select.loadingText`. A custom `VdLocale` object written
+  without spreading a built-in pack must add them.
+
 ## 0.12.0 - 2026-12-23
 
 ### Added
