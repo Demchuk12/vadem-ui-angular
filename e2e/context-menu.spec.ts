@@ -126,6 +126,7 @@ test('RTL opens toward inline-end of the pointer', async ({ page }) => {
 
 for (const theme of ['dark', 'light'] as const) {
   test(`axe with the context menu open (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'menu', theme);
     await row(page, 0).focus();
     await page.keyboard.press('Shift+F10');

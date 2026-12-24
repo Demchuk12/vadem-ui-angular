@@ -34,6 +34,7 @@ test('safe initial focus, explicit cancel, keyboard order and focus restore', as
 test('pending blocks cancellation, duplicate activation and Escape; success closes', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGallery(page, 'alert-dialog');
   const trigger = page.getByRole('button', { name: 'Тривале виконання', exact: true });
   await trigger.click();
@@ -65,6 +66,7 @@ test('pending blocks cancellation, duplicate activation and Escape; success clos
 });
 
 test('failure remains open with focus retained, safe copy and working retry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGallery(page, 'alert-dialog');
   await page.getByRole('button', { name: 'Помилка й повторна спроба', exact: true }).click();
   const dialog = page.getByRole('alertdialog'),
@@ -108,6 +110,7 @@ test('synchronous exceptions remain recoverable and primary variant is opt-in', 
 for (const theme of ['dark', 'light'] as const)
   for (const dir of ['ltr', 'rtl']) {
     test(`320px, 200% text, keyboard scroll and axe (${theme}, ${dir})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 320, height: 1000 });
       await openGallery(page, 'alert-dialog', theme, dir);
       await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
