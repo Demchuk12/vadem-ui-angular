@@ -99,7 +99,8 @@ export class VdSheetDrag {
   private readonly onUp = (event: PointerEvent) => {
     if (event.pointerId !== this.pointerId) return;
     const dismiss =
-      this.dragging && vdSheetShouldDismiss(this.offset, this.height, this.velocity());
+      this.dragging &&
+      vdSheetShouldDismiss(this.offset, this.height, this.velocity(event.timeStamp));
     this.reset();
     // With the drag state cleared, CSS transitions run from the current offset: to the closed
     // position when dismissing, back to 0 otherwise.
@@ -110,12 +111,12 @@ export class VdSheetDrag {
     if (event.pointerId === this.pointerId) this.reset();
   };
 
-  /** Downward speed over the most recent samples, px/ms. */
-  private velocity(): number {
+  /** Downward speed from the recent samples to the release, px/ms. A pause slows it down. */
+  private velocity(released: number): number {
     const first = this.samples[0];
     const last = this.samples[this.samples.length - 1];
-    if (!first || !last || last.t === first.t) return 0;
-    return (last.y - first.y) / (last.t - first.t);
+    if (!first || !last || released === first.t) return 0;
+    return (last.y - first.y) / (released - first.t);
   }
 
   private reset(): void {

@@ -154,6 +154,7 @@ test.describe('schedule', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', 'dark', 'rtl');
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 
@@ -211,6 +212,7 @@ test.describe('schedule', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'workshop/schedule', 'light');
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 

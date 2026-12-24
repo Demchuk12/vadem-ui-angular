@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { browserIs, openGallery } from './fixtures';
 
 const board = (page: Page) => page.locator('vd-kanban').first();
 const IDS: Record<string, string> = {
@@ -210,6 +210,7 @@ test.describe('kanban on touch', () => {
   const sessions = new Map<Page, import('@playwright/test').CDPSession>();
 
   test('long press lifts a card and dragging with a finger moves it', async ({ page }) => {
+    test.skip(!browserIs('chromium'), 'Touch input is sent through the Chromium protocol');
     await openGallery(page, 'kanban');
     const source = cardIn(page, 'Новий лід', 'Аудит безпеки').locator('.demo-deal__company');
     await source.scrollIntoViewIfNeeded();
@@ -229,6 +230,7 @@ test.describe('kanban on touch', () => {
   });
 
   test('a quick swipe scrolls the board instead of dragging', async ({ page }) => {
+    test.skip(!browserIs('chromium'), 'Touch input is sent through the Chromium protocol');
     await openGallery(page, 'kanban');
     const scroller = board(page).locator('.vd-kanban__columns');
     const card = cardIn(page, 'Новий лід', 'Аудит безпеки').locator('.demo-deal__company');

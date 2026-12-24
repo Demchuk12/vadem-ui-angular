@@ -2311,3 +2311,17 @@ apps.
 - Remote combobox search only reports the text and shows states. Requests, cancellation and stale
   answers belong to the application, like all data (see `specs/select.md`).
 - The tab bar is navigation with links, not the ARIA tabs pattern.
+
+### D178 — Firefox and WebKit are required (2026-12-23)
+
+From the roadmap to 1.0, approved by the owner. Both engines had 61 failing tests on `main`, hidden
+by `continue-on-error`.
+
+- Three were defects of the library: a popup outside the window in Firefox, the pause before the
+  release of a bottom sheet, and number input buttons under 24px. The rest were assumptions about
+  Chromium in the tests.
+- A centered `@position-try` fallback uses `position-area: span-all`, not `none`. With `none`
+  Firefox keeps the scroll offset of the anchor and moves the popup by the page scroll.
+- A test may skip an engine only for a protocol or a native feature that engine lacks, with the
+  reason in `test.skip` or a comment next to the condition. Use `browserIs` and `leaveKey` from
+  `e2e/fixtures.ts`.

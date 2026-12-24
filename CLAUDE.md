@@ -80,8 +80,9 @@ appear nowhere else as configuration.
    compiled to path data in `@vadem/ui/icon` - add icons via `tools/icons.json` + `npm run icons`,
    never hand-draw or mix sets.
 
-Browser targets: last 2 Chrome/Edge/Firefox, Safari 26+ (macOS + iOS). Features outside that
-baseline (e.g. `corner-shape`) are progressive enhancement behind `@supports`.
+Browser targets: last 2 Chrome/Edge/Firefox, Safari 26+ (macOS + iOS). CI tests Chromium, Firefox and
+WebKit; all three must pass (D178). Features outside that baseline (e.g. `corner-shape`) are
+progressive enhancement behind `@supports`.
 
 ## Styling architecture
 

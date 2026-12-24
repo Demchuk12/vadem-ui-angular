@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { browserIs, openGallery } from './fixtures';
 
 test('keyboard stepping, bounds and permanent tab order', async ({ page }) => {
   await openGallery(page, 'range-slider');
@@ -109,6 +109,7 @@ for (const theme of ['dark', 'light'] as const) {
 }
 
 test('touch drag and pointer cancellation end capture', async ({ page, context }) => {
+  test.skip(!browserIs('chromium'), 'Touch input is sent through the Chromium protocol');
   await page.setViewportSize({ width: 600, height: 900 });
   await openGallery(page, 'range-slider');
   const group = page.getByTestId('price-range');

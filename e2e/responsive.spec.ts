@@ -4,28 +4,26 @@ import { GALLERY_ROUTES, openGallery } from './fixtures';
 const routes = GALLERY_ROUTES;
 
 for (const dir of ['ltr', 'rtl']) {
-  for (const enlarged of [false, true]) {
-    test(`narrow layouts contain the page (${dir}, ${enlarged ? 'enlarged text' : 'normal text'})`, async ({
-      page,
-    }) => {
-      test.setTimeout(120_000);
-      await page.setViewportSize({ width: 320, height: 900 });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      for (const route of routes) {
-        await openGallery(page, route, 'dark', dir);
-        await page.evaluate(() => document.fonts.ready);
-        if (enlarged) {
-          // Text enlargement stress, not browser zoom.
-          await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-        }
-        const dimensions = await page.evaluate(() => ({
-          content: document.documentElement.scrollWidth,
-          viewport: document.documentElement.clientWidth,
-        }));
-        expect(dimensions.content, route).toBeLessThanOrEqual(dimensions.viewport);
+  test(`narrow layouts contain the page, normal and enlarged text (${dir})`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const route of routes) {
+      await openGallery(page, route, 'dark', dir);
+      await page.evaluate(() => document.fonts.ready);
+      // Text enlargement stress, not browser zoom.
+      for (const fontSize of ['', '200%']) {
+        const dimensions = await page.evaluate((size) => {
+          document.documentElement.style.fontSize = size;
+          return {
+            content: document.documentElement.scrollWidth,
+            viewport: document.documentElement.clientWidth,
+          };
+        }, fontSize);
+        expect(dimensions.content, `${route} ${fontSize}`).toBeLessThanOrEqual(dimensions.viewport);
       }
-    });
-  }
+    }
+  });
 }
 
 test('desktop sidebar reveals the active route without moving the page', async ({ page }) => {

@@ -44,9 +44,10 @@
       grid-column: 1 / -1;
     }
   }
+  /* span-all, not none: without an area Firefox shifts the popup by the page scroll. */
   @position-try --vd-date-range-center {
-    position-area: none;
-    inset: 0;
+    position-area: span-all;
+    place-self: center;
     margin: auto;
   }
   .vd-date-range-picker__popup {

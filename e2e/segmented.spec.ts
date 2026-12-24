@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { browserIs, openGallery } from './fixtures';
 
 test.describe('segmented', () => {
   test('arrows move and select; disabled segments are skipped', async ({ page }) => {
@@ -11,8 +11,8 @@ test.describe('segmented', () => {
     await page.keyboard.press('ArrowRight');
     await expect(team).toBeFocused();
     await expect(team).toBeChecked();
-    // Business is disabled: the next arrow wraps to Free.
-    await page.keyboard.press('ArrowRight');
+    // Business is disabled: the next arrow wraps to Free. Native radios do not wrap in WebKit.
+    await page.keyboard.press(browserIs('webkit') ? 'ArrowLeft' : 'ArrowRight');
     await expect(free).toBeChecked();
   });
 

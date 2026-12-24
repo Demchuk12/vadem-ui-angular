@@ -68,5 +68,6 @@ test('compact small search keeps a square clear action inset evenly in RTL', asy
   const clear = (await group.getByRole('button').boundingBox())!;
   expect(clear.width).toBeGreaterThanOrEqual(24);
   expect(clear.height).toBeCloseTo(clear.width);
-  expect(clear.x - field.x).toBeCloseTo((field.height - clear.height) / 2);
+  // Browsers snap the border to device pixels differently.
+  expect(Math.abs(clear.x - field.x - (field.height - clear.height) / 2)).toBeLessThanOrEqual(0.5);
 });

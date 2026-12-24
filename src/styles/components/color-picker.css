@@ -62,9 +62,10 @@
     inline-size: var(--vd-color-picker-preview-size);
     block-size: var(--vd-color-picker-preview-size);
   }
+  /* span-all, not none: without an area Firefox shifts the popup by the page scroll. */
   @position-try --vd-color-picker-center {
-    position-area: none;
-    inset: 0;
+    position-area: span-all;
+    place-self: center;
     margin: auto;
   }
   .vd-color-picker__popup {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { leaveKey, openGallery } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -58,7 +58,7 @@ test('projected action retains native keyboard behavior and focus', async ({ pag
   await action.press('Escape');
   await expect(action).toBeFocused();
   await expect(list.getByRole('listitem')).toHaveCount(5);
-  await action.press('Tab');
+  await action.press(leaveKey());
   await expect(action).not.toBeFocused();
   expect(
     await list

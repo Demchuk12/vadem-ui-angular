@@ -122,7 +122,11 @@ test('forced colors retain data and selection; reduced motion', async ({ page })
   await first.press('ArrowDown');
   const selected = popup(page).getByRole('radio', { checked: true });
   await expect(selected).toHaveCSS('outline-style', 'solid');
-  await expect(selected.locator('.vd-color-picker__chip')).toHaveCSS('forced-color-adjust', 'none');
+  if (await page.evaluate(() => CSS.supports('forced-color-adjust', 'none')))
+    await expect(selected.locator('.vd-color-picker__chip')).toHaveCSS(
+      'forced-color-adjust',
+      'none',
+    );
   expect(
     await popup(page).evaluate((el) =>
       getComputedStyle(el)
@@ -133,6 +137,7 @@ test('forced colors retain data and selection; reduced motion', async ({ page })
 });
 for (const theme of ['dark', 'light'] as const) {
   test(`closed and open Color picker axe (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'color-picker', theme);
     for (const opened of [false, true]) {
       if (opened) {

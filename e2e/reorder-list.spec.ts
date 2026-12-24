@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { browserIs, openGallery } from './fixtures';
 const rows = (root: Locator) => root.locator('[data-reorder-id]');
 const order = (root: Locator) =>
   rows(root).evaluateAll((elements) => elements.map((el) => el.getAttribute('data-reorder-id')));
@@ -84,10 +84,11 @@ test('Escape, outside drop, pointercancel and lost capture keep the source uncha
     await rows(root)
       .first()
       .locator('.vd-reorder-list__grip')
-      .evaluate(
-        (el, event) => el.dispatchEvent(new PointerEvent(event, { pointerId: 1, bubbles: true })),
-        event,
-      );
+      .evaluate((el, event) => {
+        // The mouse is pointer 1 in Chromium and WebKit, 0 in Firefox.
+        for (const pointerId of [0, 1])
+          el.dispatchEvent(new PointerEvent(event, { pointerId, bubbles: true }));
+      }, event);
     await page.mouse.up();
     await expect(root).toHaveAttribute('data-state', 'idle');
     expect(await order(root)).toEqual(initial);
@@ -137,6 +138,7 @@ test('small gestures and same-row releases are no-ops; external replacement and 
 test('native touch drag/cancel use the grip while ordinary content retains native touch behavior', async ({
   browser,
 }) => {
+  test.skip(!browserIs('chromium'), 'Touch input is sent through the Chromium protocol');
   const context = await browser.newContext({
     hasTouch: true,
     viewport: { width: 520, height: 1500 },

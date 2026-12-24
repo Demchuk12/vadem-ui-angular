@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { leaveKey, openGallery } from './fixtures';
 
 test('keyboard toggles multiple values without closing or changing selection on Tab', async ({
   page,
@@ -100,7 +100,7 @@ test('Signal Forms value and touch state synchronize with the control', async ({
   await openGallery(page, 'multi-select');
   const input = page.getByRole('combobox', { name: 'Канали', exact: true });
   await page.getByRole('button', { name: 'Видалити Email', exact: true }).click();
-  await input.press('Tab');
+  await input.press(leaveKey());
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await input.fill('email');
   await input.press('Enter');

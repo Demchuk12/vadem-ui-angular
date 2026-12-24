@@ -89,7 +89,7 @@ Publishing releases: [npm publishing workflow](docs/PUBLISHING.md).
 
 Getting started and copyable application examples: [usage guide](docs/GETTING_STARTED.md).
 
-Roadmap to the first stable release (proposal): [1.0 plan](docs/ROADMAP_1_0.md).
+Plan to the first stable release: [1.0 roadmap](docs/ROADMAP_1_0.md).
 
 Supported versions and public API policy: [compatibility](docs/COMPATIBILITY.md).
 Release history: [CHANGELOG.md](CHANGELOG.md).

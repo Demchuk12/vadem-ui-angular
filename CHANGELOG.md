@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.0 - 2026-12-23
+
+### Fixed
+
+- Date range picker and color picker: in Firefox the popup no longer opens outside the window when
+  there is no room beside the field (small screens, enlarged text).
+- Bottom sheet: a short drag that pauses before the release snaps back. It used to count as a flick
+  and close the sheet.
+- Number input: the step buttons keep at least 24px in a narrow field.
+
+### Changed
+
+- Firefox and WebKit tests are required, like Chromium. See `docs/COMPATIBILITY.md`.
+
 ## 0.13.0 - 2026-12-23
 
 ### Added

@@ -439,8 +439,8 @@ const INVOICES: Invoice[] = [
   `,
   styles: `
     @position-try --demo-table-center {
-      position-area: none;
-      inset: 0;
+      position-area: span-all;
+      place-self: center;
       margin: auto;
     }
     .demo-table-chooser {

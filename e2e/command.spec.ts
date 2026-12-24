@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { leaveKey, openGallery } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -108,6 +108,7 @@ test('pointer activation works and the demo theme action changes app state', asy
 test('PageDown/PageUp scroll only results and expose the active action', async ({ page }) => {
   await openGallery(page, 'command');
   const input = page.getByRole('combobox', { name: 'Пошук проєкту' });
+  await input.scrollIntoViewIfNeeded();
   await input.focus();
   const command = input.locator('xpath=ancestor::vd-command');
   const pageTop = await page.evaluate(() => window.scrollY);
@@ -146,8 +147,12 @@ test('RTL modal traps focus; narrow enlarged content stays within the page', asy
     (el) => el.contains(document.activeElement) || document.activeElement === document.body,
   );
   expect(backgroundIsInert).toBe(true);
-  if (!(await search.evaluate((el) => el === document.activeElement)))
-    await page.keyboard.press('Tab');
+  for (
+    let step = 0;
+    step < 3 && !(await search.evaluate((el) => el === document.activeElement));
+    step++
+  )
+    await page.keyboard.press(leaveKey());
   await expect(search).toBeFocused();
   const box = await dialog.boundingBox();
   expect(box!.x).toBeGreaterThanOrEqual(0);

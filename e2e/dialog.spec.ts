@@ -86,6 +86,8 @@ test.describe('dialog', () => {
 
   test('dialog keeps its geometry on the first frame of the exit transition', async ({ page }) => {
     await openGallery(page, 'dialog');
+    const exits = await page.evaluate(() => CSS.supports('overlay', 'auto'));
+    test.skip(!exits, 'Without the overlay property a closing dialog disappears at once');
     await page.getByRole('button', { name: 'Маленький діалог' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
