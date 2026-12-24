@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 - unreleased
+## 1.0.0 - 2026-12-24
 
 No code changes since 0.15.0. From here on, a stable component changes incompatibly only in a major
 version; see `docs/COMPATIBILITY.md`.

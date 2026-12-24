@@ -32,6 +32,6 @@ the table at the end; leave "not checked" where you have no device.
 
 ## Results
 
-| Date | Device and version | Browser | Screen reader | Result      |
-| ---- | ------------------ | ------- | ------------- | ----------- |
-|      |                    |         |               | not checked |
+| Date       | Device and version | Browser      | Screen reader | Result                                                                                                       |
+| ---------- | ------------------ | ------------ | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| 2026-12-24 | not recorded       | not recorded | not recorded  | The owner tested before 1.0.0 and reported no defects. Which rows and devices were covered was not recorded. |
