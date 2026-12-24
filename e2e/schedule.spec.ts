@@ -5,7 +5,7 @@ import { openGallery } from './fixtures';
 const schedule = (page: Page) => page.locator('vd-schedule').first();
 const last = (page: Page) => page.getByTestId('schedule-last');
 const view = (page: Page, name: string) =>
-  schedule(page).getByRole('button', { name, exact: true }).click();
+  schedule(page).getByRole('radio', { name, exact: true }).check();
 
 /** Drags with the mouse from the centre of `from` by (dx, dy) pixels. */
 async function drag(page: Page, from: Locator, dx: number, dy: number, offsetY?: number) {
@@ -23,10 +23,7 @@ test.describe('schedule', () => {
   test('switches views, steps between periods and returns to today', async ({ page }) => {
     await openGallery(page, 'schedule');
     const title = schedule(page).locator('.vd-schedule__title');
-    await expect(schedule(page).getByRole('button', { name: 'Тиждень' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(schedule(page).getByRole('radio', { name: 'Тиждень' })).toBeChecked();
     await expect(title).toContainText('19');
     await view(page, 'Місяць');
     await expect(title).toHaveText(/жовтень 2026/i);
@@ -58,10 +55,7 @@ test.describe('schedule', () => {
       schedule(page).locator('[data-date="2026-11-22"] .vd-schedule__day'),
     ).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(schedule(page).getByRole('button', { name: 'День', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(schedule(page).getByRole('radio', { name: 'День', exact: true })).toBeChecked();
   });
 
   test('activating an event and clicking empty time emit requests', async ({ page }) => {
@@ -132,6 +126,9 @@ test.describe('schedule', () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await openGallery(page, 'schedule');
     await view(page, 'Місяць');
+    const views = schedule(page).getByRole('radiogroup');
+    await expect(views.getByRole('radio', { name: 'Місяць' })).toBeChecked();
+    expect(await views.evaluate((group) => group.scrollWidth <= group.clientWidth)).toBe(true);
     await expect(schedule(page).locator('.vd-schedule__chips').first()).toBeHidden();
     const day = schedule(page).locator('[data-date="2026-10-21"] .vd-schedule__day');
     await expect(day.locator('.vd-schedule__day-count')).toBeVisible();
@@ -218,7 +215,7 @@ test.describe('schedule', () => {
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
-    await calendar.getByRole('button', { name: 'День', exact: true }).click();
+    await calendar.getByRole('radio', { name: 'День', exact: true }).check();
     const column = calendar.locator('.vd-schedule__column[data-date="2026-10-21"]');
     await column.scrollIntoViewIfNeeded();
     const box = (await column.boundingBox())!;

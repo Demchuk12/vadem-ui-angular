@@ -140,6 +140,11 @@
         "kind": "directive",
         "selector": "input[vdAutocomplete]",
         "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "size",
+          "touched",
           "vdAutocomplete"
         ],
         "outputs": [
@@ -318,6 +323,7 @@
       "vdClampDate",
       "vdDateOrder",
       "VdDatePicker",
+      "VdDatePickerSize (type)",
       "vdFirstDayOfWeek",
       "vdFormatDate",
       "vdFormatShort",
@@ -368,7 +374,10 @@
           "openLabel",
           "placeholder",
           "previousLabel",
+          "readonly",
           "required",
+          "size",
+          "touched",
           "value"
         ],
         "outputs": [
@@ -488,9 +497,18 @@
         "kind": "component",
         "selector": "vd-bar-chart",
         "inputs": [
+          "axisFormat",
+          "categories",
+          "categoryLabel",
+          "description",
+          "format",
+          "height",
           "highlight",
+          "loading",
           "orientation",
-          "stacked"
+          "series",
+          "stacked",
+          "title"
         ],
         "outputs": []
       },
@@ -539,8 +557,17 @@
         "selector": "vd-line-chart",
         "inputs": [
           "area",
+          "axisFormat",
+          "categories",
+          "categoryLabel",
+          "description",
+          "format",
+          "height",
+          "loading",
           "rangeLabel",
           "ranges",
+          "series",
+          "title",
           "zero"
         ],
         "outputs": []
@@ -567,7 +594,11 @@
         "kind": "directive",
         "selector": "input[type=checkbox][vdCheckbox]",
         "inputs": [
-          "indeterminate"
+          "id",
+          "indeterminate",
+          "invalid",
+          "required",
+          "touched"
         ],
         "outputs": [
           "indeterminateChange"
@@ -1076,7 +1107,11 @@
         "kind": "directive",
         "selector": "input[vdInput], textarea[vdInput]",
         "inputs": [
-          "size"
+          "id",
+          "invalid",
+          "required",
+          "size",
+          "touched"
         ],
         "outputs": []
       },
@@ -1321,7 +1356,13 @@
       "VdNumberInput": {
         "kind": "directive",
         "selector": "input[type=number][vdNumberInput]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "size",
+          "touched"
+        ],
         "outputs": []
       },
       "VdNumberInputGroup": {
@@ -1344,7 +1385,12 @@
         "kind": "directive",
         "selector": "input[vdOtpInput]",
         "inputs": [
-          "length"
+          "id",
+          "invalid",
+          "length",
+          "required",
+          "size",
+          "touched"
         ],
         "outputs": []
       }
@@ -1388,7 +1434,13 @@
       "VdPasswordInput": {
         "kind": "directive",
         "selector": "input[vdPasswordInput]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "size",
+          "touched"
+        ],
         "outputs": []
       },
       "VdPasswordInputGroup": {
@@ -1477,7 +1529,12 @@
       "VdRadio": {
         "kind": "directive",
         "selector": "input[type=radio][vdRadio]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "touched"
+        ],
         "outputs": []
       }
     }
@@ -1673,7 +1730,13 @@
       "VdSearchInput": {
         "kind": "directive",
         "selector": "input[type=search][vdSearchInput]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "size",
+          "touched"
+        ],
         "outputs": [
           "cleared"
         ]
@@ -1735,6 +1798,15 @@
         "kind": "component",
         "selector": "vd-combobox",
         "inputs": [
+          "ariaLabel",
+          "ariaLabelledby",
+          "disabled",
+          "emptyText",
+          "invalid",
+          "placeholder",
+          "required",
+          "size",
+          "touched",
           "value"
         ],
         "outputs": [
@@ -1745,8 +1817,17 @@
         "kind": "component",
         "selector": "vd-multi-select",
         "inputs": [
+          "ariaLabel",
+          "ariaLabelledby",
+          "disabled",
+          "emptyText",
+          "invalid",
+          "placeholder",
           "removeLabel",
+          "required",
           "selectionLabel",
+          "size",
+          "touched",
           "value"
         ],
         "outputs": [
@@ -1775,6 +1856,15 @@
         "kind": "component",
         "selector": "vd-select",
         "inputs": [
+          "ariaLabel",
+          "ariaLabelledby",
+          "disabled",
+          "emptyText",
+          "invalid",
+          "placeholder",
+          "required",
+          "size",
+          "touched",
           "value"
         ],
         "outputs": [
@@ -1846,7 +1936,12 @@
       "VdSlider": {
         "kind": "directive",
         "selector": "input[type=range][vdSlider]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "touched"
+        ],
         "outputs": []
       }
     }
@@ -1978,7 +2073,12 @@
       "VdSwitch": {
         "kind": "directive",
         "selector": "input[type=checkbox][vdSwitch]",
-        "inputs": [],
+        "inputs": [
+          "id",
+          "invalid",
+          "required",
+          "touched"
+        ],
         "outputs": []
       }
     }
@@ -2183,8 +2283,13 @@
         "inputs": [
           "emptyLabel",
           "hoursLabel",
+          "id",
+          "invalid",
           "minutesLabel",
-          "pickerLabel"
+          "pickerLabel",
+          "required",
+          "size",
+          "touched"
         ],
         "outputs": []
       }

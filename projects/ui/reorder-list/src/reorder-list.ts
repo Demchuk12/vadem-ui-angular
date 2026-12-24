@@ -82,7 +82,7 @@ interface Focus {
               (pointerup)="end($event)"
               (pointercancel)="pointerCancel($event)"
               (lostpointercapture)="pointerCancel($event)"
-              ><vd-icon name="arrow-up-down"
+              ><vd-icon name="grip-vertical"
             /></span>
             <div class="vd-reorder-list__body">
               <div class="vd-reorder-list__title">

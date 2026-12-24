@@ -35,12 +35,17 @@
     gap: var(--vd-space-2) var(--vd-space-4);
   }
 
-  .vd-schedule__nav,
-  .vd-schedule__views {
+  .vd-schedule__nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--vd-space-1);
+  }
+
+  .vd-schedule__views .vd-segment__label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .vd-schedule__title {
@@ -708,31 +713,13 @@
 
     .vd-schedule__views {
       flex: 1 1 100%;
-      flex-wrap: nowrap;
     }
 
-    .vd-schedule__views button {
-      flex: 1 1 0;
-      min-inline-size: 0;
+    .vd-schedule__views .vd-segment {
       min-block-size: var(--vd-control-height-md);
       padding-inline: var(--vd-space-1);
-      font-size: var(--vd-text-xs);
-      white-space: normal;
-    }
-  }
-
-  @container (width < 18rem) {
-    .vd-schedule__views {
-      flex-wrap: wrap;
     }
 
-    .vd-schedule__views button {
-      flex-basis: auto;
-      white-space: nowrap;
-    }
-  }
-
-  @container (width < 36rem) {
     /* Give short events a usable target without stretching them across neighboring slots. */
     .vd-schedule__timegrid[data-view='day'] {
       --vd-schedule-hour-height: var(--vd-space-24);

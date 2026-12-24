@@ -16,23 +16,23 @@ minutes (no DST gaps). IDs are unique; invalid data shows `invalidText` and no e
 
 ## Props and events
 
-| Name | Type | Default | Notes |
-| --- | --- | --- | --- |
-| events | readonly { id, title, start, end, allDay?, color? }[] | [] | `color`: accent, neutral, success, warning, danger, info |
-| view | model 'month' \| 'week' \| 'day' \| 'agenda' | month | Two-way |
-| date | model "YYYY-MM-DD" | today | Any date in the shown period; two-way |
-| views | VdScheduleView[] | all four | Order of the view switch; one item hides it |
-| locale | string | LOCALE_ID | Names, week start, date and time formats |
-| firstDayOfWeek | 0-6 | locale | |
-| dayStartHour, dayEndHour | number | 0, 24 | Visible hours in week/day views |
-| scrollToHour | number | 8 | Initial scroll of week/day views (once per period) |
-| slotMinutes | number | 30 | Snapping for drag, resize and empty-time clicks (5-120) |
-| maxEventsPerDay | number | 3 | Month chips before "+N more" |
-| agendaDays | number | 14 | Days listed by the agenda (only days with events are shown) |
-| now | "YYYY-MM-DDTHH:mm" \| null | null | Draws the now line and defines today; the app updates it |
-| editable | boolean | true | Pointer drag and resize; activation and slot clicks always work |
-| label, todayText, previousLabel, nextLabel, viewLabel, monthText, weekText, dayText, agendaText, allDayText, emptyText, invalidText | string | locale: schedule.* | UI copy |
-| moreText, eventsText, changedText, canceledText | functions | locale | Plural-aware counts and announcements |
+| Name                                                                                                                                | Type                                                  | Default            | Notes                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------ | --------------------------------------------------------------- |
+| events                                                                                                                              | readonly { id, title, start, end, allDay?, color? }[] | []                 | `color`: accent, neutral, success, warning, danger, info        |
+| view                                                                                                                                | model 'month' \| 'week' \| 'day' \| 'agenda'          | month              | Two-way                                                         |
+| date                                                                                                                                | model "YYYY-MM-DD"                                    | today              | Any date in the shown period; two-way                           |
+| views                                                                                                                               | VdScheduleView[]                                      | all four           | Order of the view switch; one item hides it                     |
+| locale                                                                                                                              | string                                                | LOCALE_ID          | Names, week start, date and time formats                        |
+| firstDayOfWeek                                                                                                                      | 0-6                                                   | locale             |                                                                 |
+| dayStartHour, dayEndHour                                                                                                            | number                                                | 0, 24              | Visible hours in week/day views                                 |
+| scrollToHour                                                                                                                        | number                                                | 8                  | Initial scroll of week/day views (once per period)              |
+| slotMinutes                                                                                                                         | number                                                | 30                 | Snapping for drag, resize and empty-time clicks (5-120)         |
+| maxEventsPerDay                                                                                                                     | number                                                | 3                  | Month chips before "+N more"                                    |
+| agendaDays                                                                                                                          | number                                                | 14                 | Days listed by the agenda (only days with events are shown)     |
+| now                                                                                                                                 | "YYYY-MM-DDTHH:mm" \| null                            | null               | Draws the now line and defines today; the app updates it        |
+| editable                                                                                                                            | boolean                                               | true               | Pointer drag and resize; activation and slot clicks always work |
+| label, todayText, previousLabel, nextLabel, viewLabel, monthText, weekText, dayText, agendaText, allDayText, emptyText, invalidText | string                                                | locale: schedule.* | UI copy                                                         |
+| moreText, eventsText, changedText, canceledText                                                                                     | functions                                             | locale             | Plural-aware counts and announcements                           |
 
 Outputs: `eventActivate(event)` on click/Enter/Space; `slotActivate({ date, time })` on a click on
 empty space (`time` "HH:mm" snapped in week/day, null for a whole day); `eventChange({ id, start,
@@ -42,7 +42,7 @@ end, allDay, kind: 'move' | 'resize' })` after a drag. The schedule never edits 
 ## Views
 
 - Toolbar: Today, previous/next period (icon buttons with labels, mirrored in RTL), the period
-  title (polite live region) and a view switch (`aria-pressed` buttons in a named group).
+  title (polite live region) and a view switch (native radios in a named `radiogroup`).
 - Month: a 6-week table with weekday headers (`abbr` long names). Each cell has a day button
   (number; label = long date + event count; `aria-current=date` for today) and chips for its
   events (time + title, ellipsis). Overflow shows "+N more", which opens the day. Multi-day events
@@ -62,6 +62,7 @@ end, allDay, kind: 'move' | 'resize' })` after a drag. The schedule never edits 
 
 - Tab: toolbar, then the month grid's single day stop and that day's chips, or the week/day
   header buttons, all-day chips, the scroll region and event blocks in time order.
+- View switch: Tab focuses the checked radio. Arrow keys change the selected view.
 - Month day button: arrows move by day/week (mirrored in RTL), Home/End to week start/end,
   PageUp/PageDown by month, Shift+PageUp/PageDown by year; moving outside the period changes it.
   Enter/Space opens the day view when available and moves focus to its period title.

@@ -162,6 +162,92 @@ describe('VdDatePicker', () => {
     return { fixture, host: fixture.componentInstance, root, input };
   }
 
+  function standalonePicker() {
+    const fixture = TestBed.createComponent(VdDatePicker);
+    fixture.componentRef.setInput('value', '2026-10-02');
+    fixture.componentRef.setInput('locale', 'uk');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input')!;
+    const button = root.querySelector('button')!;
+    const panel = root.querySelector<HTMLElement>('[popover]')!;
+    return { fixture, root, input, button, panel };
+  }
+
+  it('passes the default and configured sizes to vdInput', () => {
+    const { fixture, input } = standalonePicker();
+    expect(input.dataset['size']).toBe('md');
+    for (const size of ['sm', 'lg']) {
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      expect(input.dataset['size']).toBe(size);
+    }
+  });
+
+  it('keeps read-only text focusable and blocks pending edits, opening and picking', () => {
+    const { fixture, root, input, button, panel } = standalonePicker();
+    input.value = '05.11.2026';
+    input.dispatchEvent(new Event('input'));
+    fixture.componentRef.setInput('readonly', '');
+    fixture.detectChanges();
+    expect(input.readOnly).toBe(true);
+    input.focus();
+    expect(document.activeElement).toBe(input);
+    key(input, 'Enter');
+    input.blur();
+    expect(fixture.componentInstance.value()).toBe('2026-10-02');
+    expect(button.disabled).toBe(true);
+    button.dispatchEvent(new MouseEvent('click'));
+    expect(panel.matches(':popover-open')).toBe(false);
+    root.querySelector<HTMLElement>('[data-date="2026-10-20"]')!.click();
+    expect(fixture.componentInstance.value()).toBe('2026-10-02');
+  });
+
+  for (const lock of ['disabled', 'readonly']) {
+    it(`closes an open calendar when ${lock} becomes true`, () => {
+      const { fixture, button, panel } = standalonePicker();
+      button.click();
+      expect(panel.matches(':popover-open')).toBe(true);
+      fixture.componentRef.setInput(lock, true);
+      fixture.detectChanges();
+      expect(panel.matches(':popover-open')).toBe(false);
+    });
+  }
+
+  it('closes an open calendar when the form control is disabled', async () => {
+    const { fixture, host, root, input } = await setup();
+    root.querySelector('button')!.click();
+    const panel = root.querySelector<HTMLElement>('[popover]')!;
+    expect(panel.matches(':popover-open')).toBe(true);
+    host.date.disable();
+    fixture.detectChanges();
+    expect(panel.matches(':popover-open')).toBe(false);
+    expect(input.disabled).toBe(true);
+    root.remove();
+  });
+
+  it('gates only external invalidity when touched is explicitly false', () => {
+    const { fixture, root, input } = standalonePicker();
+    fixture.componentRef.setInput('invalid', true);
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    fixture.componentRef.setInput('touched', false);
+    fixture.detectChanges();
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+    input.value = '31.02.2026';
+    input.dispatchEvent(new Event('input'));
+    key(input, 'Enter');
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(root.hasAttribute('data-invalid')).toBe(true);
+    input.value = '02.10.2026';
+    input.dispatchEvent(new Event('input'));
+    fixture.componentRef.setInput('touched', true);
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('shows the value in the locale format and is labelled by vd-field', async () => {
     const { root, input } = await setup();
     expect(input.value).toBe('02.10.2026');

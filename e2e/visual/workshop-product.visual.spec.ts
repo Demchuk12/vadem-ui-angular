@@ -89,7 +89,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
-    await calendar.getByRole('button', { name: 'День', exact: true }).click();
+    await calendar.getByRole('radio', { name: 'День', exact: true }).check();
     await expect(calendar).toHaveAttribute('data-view', 'day');
     const call = calendar.getByRole('button', { name: /^Дзвінок: Нова Логістика,/ });
     await expect(call.locator('.vd-schedule__time')).toBeVisible();
@@ -109,7 +109,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
-    await calendar.getByRole('button', { name: 'Тиждень', exact: true }).click();
+    await calendar.getByRole('radio', { name: 'Тиждень', exact: true }).check();
     const week = calendar.locator('.vd-schedule__timegrid[data-view="week"]');
     await expect(week).toHaveAttribute('tabindex', '0');
     const day = week.locator('.vd-schedule__column[data-date="2026-10-21"]');
@@ -133,7 +133,7 @@ for (const theme of ['dark', 'light'] satisfies Theme[]) {
     await page.getByRole('button', { name: 'In product', exact: true }).click();
 
     const calendar = page.locator('.workshop-example-product vd-schedule:visible');
-    await calendar.getByRole('button', { name: 'Місяць', exact: true }).click();
+    await calendar.getByRole('radio', { name: 'Місяць', exact: true }).check();
     const today = calendar.locator('.vd-schedule__day[aria-current="date"]');
     await expect(today.locator('.vd-schedule__day-count')).toHaveText('7');
     await expect(today).toHaveAccessibleName(/7 подій$/);

@@ -2,4 +2,4 @@
  * Public API surface of @vadem/ui (primary entry point).
  * Components live in secondary entry points: @vadem/ui/button, @vadem/ui/card, ...
  */
-export const VD_VERSION = '0.11.3';
+export const VD_VERSION = '0.12.0';

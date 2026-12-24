@@ -88,7 +88,7 @@ Existing Input/Button tokens supply heights, boundaries, fonts and focus. Compon
 `--vd-tag-input-radius`, `--vd-tag-input-gap`, `--vd-tag-input-padding`, `--vd-tag-input-tag-bg`, `--vd-tag-input-tag-fg`,
 `--vd-tag-input-tag-border`, `--vd-tag-input-tag-radius`, `--vd-tag-input-remove-size`,
 `--vd-tag-input-input-width` reuse space, fill/text/border, concentric radius and control heights.
-No new primitive/semantic scale.
+No new primitive/semantic scale. An empty field is one control height; the tags take their own row.
 
 ## Adapter notes
 

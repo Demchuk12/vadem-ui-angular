@@ -8,6 +8,20 @@ const addDays = (iso: string, days: number) => {
 };
 
 test.describe('date picker', () => {
+  test('fits the calendar button inside each field size', async ({ page }) => {
+    await openGallery(page, 'calendar');
+    const groups = page.locator('[aria-labelledby="sizes"] .vd-date-picker__group');
+    for (const [index, height] of [32, 40, 48].entries()) {
+      const group = groups.nth(index);
+      await expect(group).toBeVisible();
+      const field = (await group.boundingBox())!;
+      const button = (await group.getByRole('button').boundingBox())!;
+      expect(field.height).toBe(height);
+      expect(button.y).toBeGreaterThan(field.y);
+      expect(button.y + button.height).toBeLessThan(field.y + field.height);
+    }
+  });
+
   test('an adjacent-month pointer click survives focus before activation', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-10-16T12:00:00Z'));
     await openGallery(page, 'calendar');

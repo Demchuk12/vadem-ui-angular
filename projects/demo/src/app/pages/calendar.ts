@@ -84,12 +84,37 @@ const isWeekend = (iso: string) => [0, 6].includes(new Date(iso + 'T00:00:00Z').
       </div>
     </section>
 
+    <section class="demo-section" aria-labelledby="sizes">
+      <div class="demo-section__head">
+        <h2 id="sizes">Sizes</h2>
+      </div>
+      <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
+        @for (size of sizes; track size) {
+          <div class="demo-panel">
+            <vd-field [label]="'Дата зустрічі · ' + size">
+              <vd-date-picker
+                locale="uk"
+                [size]="size"
+                [value]="today"
+                openLabel="Відкрити календар"
+              />
+            </vd-field>
+          </div>
+        }
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="states">
       <div class="demo-section__head">
-        <p class="vd-eyebrow">disabled · RTL</p>
+        <p class="vd-eyebrow">read-only · disabled · RTL</p>
         <h2 id="states">States, RTL</h2>
       </div>
       <div lang="uk" class="demo-grid" style="--demo-min: 18rem">
+        <div class="demo-panel">
+          <vd-field label="Дата реєстрації" hint="Лише для читання">
+            <vd-date-picker locale="uk" value="2026-09-10" readonly openLabel="Відкрити календар" />
+          </vd-field>
+        </div>
         <div class="demo-panel">
           <vd-field label="Дата підписання" hint="Документ уже підписано">
             <vd-date-picker locale="uk" value="2026-09-14" disabled openLabel="Відкрити календар" />
@@ -115,6 +140,8 @@ const isWeekend = (iso: string) => [0, 6].includes(new Date(iso + 'T00:00:00Z').
   `,
 })
 export default class CalendarPage {
+  protected readonly sizes = ['sm', 'md', 'lg'] as const;
+  protected readonly today = today;
   protected readonly tomorrow = vdAddDays(today, 1);
   protected readonly limit = vdAddDays(today, 60);
   protected readonly weekend = isWeekend;

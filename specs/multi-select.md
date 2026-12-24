@@ -108,7 +108,8 @@ No selection limit, select-all action, free-text values, async fetching, or virt
 ## Component tokens
 
 Field: shared `--vd-select-*` tokens. Chips: `--vd-multi-select-gap`,
-`--vd-multi-select-chip-bg`, `--vd-multi-select-chip-fg`, `--vd-multi-select-chip-radius`,
+`--vd-multi-select-chip-bg`, `--vd-multi-select-chip-fg`, `--vd-multi-select-chip-border`,
+`--vd-multi-select-chip-radius`, `--vd-multi-select-padding-block`,
 `--vd-multi-select-remove-size`, `--vd-multi-select-input-width`. Popup: shared `--vd-listbox-*`.
 Themes, density, reduced motion, forced colors, and logical layout use the existing system.
 CSS anchor positioning is reused on viewports `>= 40rem`; a centered bounded popup is the
