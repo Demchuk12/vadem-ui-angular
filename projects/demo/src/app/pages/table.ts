@@ -278,7 +278,7 @@ const INVOICES: Invoice[] = [
             </thead>
             <tbody>
               @for (inv of pageRows(); track inv.id) {
-                <tr vdRow [selected]="selected().has(inv.id)">
+                <tr vdRow vdRowLink [id]="inv.id" [selected]="selected().has(inv.id)">
                   <td>
                     <input
                       type="checkbox"
@@ -289,7 +289,9 @@ const INVOICES: Invoice[] = [
                     />
                   </td>
                   <td vdTableColumn="id" class="demo-mono">{{ inv.id }}</td>
-                  <th vdTableColumn="client" scope="row" class="demo-nowrap">{{ inv.client }}</th>
+                  <th vdTableColumn="client" scope="row" class="demo-nowrap">
+                    <a href="table#{{ inv.id }}">{{ inv.client }}</a>
+                  </th>
                   <td vdTableColumn="owner">
                     <span class="demo-person">
                       <vd-avatar size="sm" [name]="inv.owner" decorative />{{ inv.owner }}

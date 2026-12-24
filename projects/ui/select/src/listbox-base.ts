@@ -96,7 +96,7 @@ export abstract class VdListboxBase<T = string | null>
   protected readonly selectedOption = computed(() =>
     this.ordered().find((o) => this.isSelected(o)),
   );
-  protected readonly selectedLabel = computed(() => this.selectedOption()?.textLabel() ?? '');
+  protected readonly renderedLabel = computed(() => this.selectedOption()?.textLabel());
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly ngState = computed(() => this.ngSource()?.() ?? NO_NG_STATE);
 

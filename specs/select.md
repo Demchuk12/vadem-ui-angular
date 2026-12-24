@@ -75,7 +75,7 @@ icon visible when the list is closed. It is decorative: the trigger's name comes
 
 ## Keyboard - combobox
 
-Typing filters (every word must match, case/diacritic-insensitive: "кам'ян под" finds
+In local mode, typing filters (every word must match, case/diacritic-insensitive: "кам'ян под" finds
 "Кам'янець-Подільський") and makes the first match active. `ArrowDown`/`ArrowUp` open or move,
 `Enter` chooses, `Escape` closes and restores the selected label, `Home`/`End` move the caret.
 Keys pressed during an IME composition are left to the input. In both controls the `Escape` that
@@ -93,8 +93,9 @@ commits the active option.
   the first visible enabled option. If none remains, clear `aria-activedescendant`.
   This repairs navigation only; it does not change the selected value or emit a value change.
 - The consumer owns option data and the selected value. Removing the selected option does
-  not silently clear that value. Its label becomes unavailable until a matching option returns;
-  applications should explicitly clear or validate unavailable values when their domain requires it.
+  not silently clear that value. Outside remote mode, the label becomes unavailable until a
+  matching option returns. Applications should explicitly clear or validate unavailable values
+  when their domain requires it.
 - Form writes through the Angular value accessor discard an uncommitted Combobox query and show
   the written selection's label (or an empty field for null). The write does not itself select
   a match, emit a user value change, or force the popup closed. The same reset behavior is
@@ -133,6 +134,26 @@ with a subtle backdrop, top-only radius, safe-area bottom padding, medium-height
 targets, and a plain `ease-out` slide-up (instant under `prefers-reduced-motion: reduce`),
 preserving native light dismiss and keyboard/focus contracts.
 
+## Remote search - combobox
+
+`remote` turns off local filtering: the application searches and renders the options it received.
+
+| Name            | Type      | Default                      | Notes                                                                   |
+| --------------- | --------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `remote`        | `boolean` | `false`                      | Shows every rendered option. Without it nothing below changes behavior. |
+| `loading`       | `boolean` | `false`                      | Loading row in the list, `aria-busy`. Existing options stay.            |
+| `errorText`     | `string`  | -                            | Error row in the list. Replaces the empty text.                         |
+| `selectedLabel` | `string`  | -                            | Label of the current value while its option is not rendered.            |
+| `loadingText`   | `string`  | locale: `select.loadingText` |                                                                         |
+
+`queryChange` emits the trimmed text 250ms after the last keystroke, and an empty string at once when
+the list opens without typed text. It does not repeat the previous query while the list stays open.
+While that text waits and the list has no options, the list already reads as loading.
+Requests, their cancellation and dropping stale answers belong to the application.
+
+Picking an option remembers its label, so the field keeps it after the options change. Loading, error
+and empty rows are announced through one polite live region and are not options.
+
 ## Component tokens
 
 Field: `--vd-select-height`, `--vd-select-padding-inline`, `--vd-select-font-size`,
@@ -154,7 +175,7 @@ groups with a hairline, and hides automatically when every option inside it is f
 
 `showPopover({ source })` ties the list to its field so clicks on the field don't light-dismiss
 it (ignored where unsupported; select falls back to a pressed-while-open flag). Not yet:
-async loading, virtual scrolling.
+virtual scrolling.
 
 ## Related free-text input
 

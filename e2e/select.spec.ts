@@ -124,6 +124,32 @@ test.describe('select', () => {
     await expect(input).toHaveValue('Кам’янець-Подільський');
   });
 
+  test('remote search retries after failure and keeps the chosen label across result changes', async ({
+    page,
+  }) => {
+    await openGallery(page, 'select');
+    const input = page.getByRole('combobox', { name: 'Учасник' });
+    const section = page.getByRole('region', { name: 'Remote search' });
+    const status = section.getByRole('status');
+    await expect(input).toHaveValue('Олена Коваль');
+    await input.click();
+    await expect(section.getByRole('listbox')).toHaveAttribute('aria-busy', 'true');
+    await input.fill('error');
+    await expect(status).toContainText('Не вдалося');
+    await input.fill('Остап Кузьменко');
+    await expect(section.getByRole('option', { name: 'Остап Кузьменко' })).toBeVisible();
+    await input.press('Enter');
+    await expect(input).toHaveValue('Остап Кузьменко');
+    await input.press('ArrowDown');
+    await expect(section.getByRole('option')).toHaveCount(10);
+    await expect(input).toHaveValue('Остап Кузьменко');
+    await input.fill('xyz');
+    await expect(status).toHaveText('Нікого не знайдено');
+    await input.press('Enter');
+    await expect(input).toHaveValue('Остап Кузьменко');
+    await expect(status).toBeEmpty();
+  });
+
   test('a long value truncates instead of widening its container', async ({ page }) => {
     await openGallery(page, 'select');
     const panel = page.locator('.demo-panel', { hasText: 'Тарифний план' });

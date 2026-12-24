@@ -6,6 +6,15 @@ import { VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
 
+const surnames =
+  'Шевченко Коваленко Бондаренко Мельник Бойко Ткаченко Кравченко Олійник Коваль Петренко Мороз Савченко Лисенко Романенко Паламарчук Поліщук Марченко Кравець Левченко Руденко Іваненко Гриценко Захарченко Павленко Клименко Кучер Литвиненко Василенко Гончаренко Шевчук Дорошенко Кузьменко'.split(
+    ' ',
+  );
+const people =
+  'Анна Богдан Вікторія Ганна Дмитро Євген Жанна Злата Іван Катерина Леся Марія Назар Олена Петро Роман Софія Тарас Юлія Ярослав Андрій Валерія Григорій Денис Ірина Максим Наталія Олег Соломія Юрій Яна Остап'
+    .split(' ')
+    .flatMap((first) => surnames.map((last) => first + ' ' + last));
+
 @Component({
   selector: 'demo-select',
   imports: [ReactiveFormsModule, VdButton, VdField, VdIcon, VdCombobox, VdOption, VdSelect],
@@ -89,6 +98,34 @@ import { VdCombobox, VdOption, VdSelect } from '@vadem/ui/select';
           </vd-combobox>
         </vd-field>
         <p class="demo-token">town: {{ town() }}</p>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="remote">
+      <div class="demo-section__head">
+        <h2 id="remote">Remote search</h2>
+        <p>
+          Search 1,024 people. Type “error” to simulate a failed request, then change the query to
+          retry.
+        </p>
+      </div>
+      <div lang="uk" class="demo-panel demo-form-grid">
+        <vd-field label="Учасник" hint="Введіть ім’я або прізвище">
+          <vd-combobox
+            remote
+            value="Олена Коваль"
+            selectedLabel="Олена Коваль"
+            [loading]="loading()"
+            [errorText]="errorText()"
+            (queryChange)="search($event)"
+            loadingText="Завантаження…"
+            emptyText="Нікого не знайдено"
+          >
+            @for (name of matches(); track name) {
+              <vd-option [value]="name">{{ name }}</vd-option>
+            }
+          </vd-combobox>
+        </vd-field>
       </div>
     </section>
 
@@ -189,6 +226,33 @@ export default class SelectPage {
     () => this.roles.find((item) => item.value === this.role())?.icon ?? 'user',
   );
   protected readonly town = signal<string | null>(null);
+
+  protected readonly matches = signal<string[]>([]);
+  protected readonly loading = signal(false);
+  protected readonly errorText = signal('');
+  private request = 0;
+
+  protected search(query: string): void {
+    const request = ++this.request;
+    this.loading.set(true);
+    this.errorText.set('');
+    const term = query.toLocaleLowerCase('uk');
+    setTimeout(
+      () => {
+        if (request !== this.request) return;
+        this.loading.set(false);
+        if (term === 'error') {
+          this.matches.set([]);
+          this.errorText.set('Не вдалося завантажити список. Змініть запит.');
+          return;
+        }
+        this.matches.set(
+          people.filter((name) => name.toLocaleLowerCase('uk').includes(term)).slice(0, 10),
+        );
+      },
+      term.length === 1 ? 1200 : 400,
+    );
+  }
 
   constructor() {
     this.city.valueChanges.subscribe((v) => this.cityValue.set(v));

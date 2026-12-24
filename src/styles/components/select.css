@@ -232,6 +232,14 @@
     text-align: center;
   }
 
+  .vd-listbox__empty[data-state='error'] {
+    color: var(--vd-color-danger-text);
+  }
+
+  .vd-listbox__empty[data-state='loading'] .vd-icon {
+    margin-inline-end: var(--vd-space-2);
+  }
+
   .vd-option-group {
     display: block;
   }

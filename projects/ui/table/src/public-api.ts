@@ -1,3 +1,4 @@
+export { VdRowLink } from './row-link';
 export {
   VD_TABLE,
   VdRow,

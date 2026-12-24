@@ -33,6 +33,7 @@ export const NAV: DemoNavGroup[] = [
       { path: 'search-input', label: 'Search input' },
       { path: 'otp-input', label: 'OTP input' },
       { path: 'number-input', label: 'Number input' },
+      { path: 'amount-input', label: 'Amount input' },
       { path: 'tag-input', label: 'Tag input' },
       { path: 'time-input', label: 'Time input' },
       { path: 'calendar', label: 'Date picker' },
@@ -76,6 +77,9 @@ export const NAV: DemoNavGroup[] = [
       { path: 'segmented', label: 'Segmented' },
       { path: 'stepper', label: 'Stepper' },
       { path: 'breadcrumbs', label: 'Breadcrumbs' },
+      { path: 'item-list', label: 'Item list' },
+      { path: 'page-header', label: 'Page header' },
+      { path: 'tab-bar', label: 'Tab bar' },
       { path: 'navigation-list', label: 'Navigation list' },
       { path: 'sidebar', label: 'Sidebar' },
       { path: 'pagination', label: 'Pagination' },
@@ -196,6 +200,21 @@ const galleryRoutes: Routes = [
     loadComponent: () => import('./pages/sidebar'),
   },
   {
+    path: 'item-list',
+    title: 'Item list · Vadem',
+    loadComponent: () => import('./pages/item-list'),
+  },
+  {
+    path: 'page-header',
+    title: 'Page header · Vadem',
+    loadComponent: () => import('./pages/page-header'),
+  },
+  {
+    path: 'tab-bar',
+    title: 'Tab bar · Vadem',
+    loadComponent: () => import('./pages/tab-bar'),
+  },
+  {
     path: 'navigation-list',
     title: 'Navigation list · Vadem',
     loadComponent: () => import('./pages/navigation-list'),
@@ -266,6 +285,11 @@ const galleryRoutes: Routes = [
   { path: 'icons', title: 'Icons · Vadem', loadComponent: () => import('./pages/icons') },
   { path: 'button', title: 'Button · Vadem', loadComponent: () => import('./pages/button') },
   { path: 'input', title: 'Input · Vadem', loadComponent: () => import('./pages/input') },
+  {
+    path: 'amount-input',
+    title: 'Amount input · Vadem',
+    loadComponent: () => import('./pages/amount-input'),
+  },
   {
     path: 'number-input',
     title: 'Number input · Vadem',

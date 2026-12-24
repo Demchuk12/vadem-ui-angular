@@ -75,14 +75,14 @@ bounded contracts. Do not remove shipped components just to make a smaller relea
 Review every entry; resolve an unfinished contract before 1.0, or explicitly agree a separate
 experimental policy before making that promise. Do not silently rename existing imports.
 
-| Group                | Existing scope to stabilize                                                                                                                                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundations          | Tokens, themes/density, typography/fonts, icons, locale, keyboard helpers.                                                                                                                                                        |
-| Forms                | Field, Input/Textarea, Checkbox, Radio, Switch, Number/Password/Search/OTP inputs, Select/Combobox, Autocomplete, Multi-select, Tag input, date/range/time/color selection, sliders, Rating, Character count, Form error summary. |
-| Overlays and actions | Button, Dialog/sheet placement, Alert dialog, Popover, Tooltip, Menu/context menu, Toast, Command.                                                                                                                                |
-| Navigation           | Tabs, Accordion, Breadcrumbs, Sidebar, Navigation list, Pagination, Stepper, Toolbar, Tree, Scroll area, Splitter.                                                                                                                |
-| Data and feedback    | Table sorting helpers and optional selection/column controls, Active filters, Chart, Stat, Timeline, Description list, Badge, Card, Alert, Avatar, Kbd, Empty state, Skeleton, Progress.                                          |
-| Content/files        | Dropzone, Upload list, File preview/size, Copy button, Editable/Expandable text, Text highlight, Relative time, Reorder list.                                                                                                     |
+| Group                | Existing scope to stabilize                                                                                                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundations          | Tokens, themes/density, typography/fonts, icons, locale, keyboard helpers.                                                                                                                                                               |
+| Forms                | Field, Input/Textarea, Checkbox, Radio, Switch, Number/Amount/Password/Search/OTP inputs, Select/Combobox, Autocomplete, Multi-select, Tag input, date/range/time/color selection, sliders, Rating, Character count, Form error summary. |
+| Overlays and actions | Button, Dialog/sheet placement, Alert dialog, Popover, Tooltip, Menu/context menu, Toast, Command.                                                                                                                                       |
+| Navigation           | Tabs, Accordion, Breadcrumbs, Sidebar, Navigation list, Pagination, Stepper, Toolbar, Tree, Scroll area, Splitter.                                                                                                                       |
+| Data and feedback    | Table sorting helpers and optional selection/column controls, Active filters, Chart, Stat, Timeline, Description list, Badge, Card, Alert, Avatar, Kbd, Empty state, Skeleton, Progress.                                                 |
+| Content/files        | Dropzone, Upload list, File preview/size, Copy button, Editable/Expandable text, Text highlight, Relative time, Reorder list.                                                                                                            |
 
 List of secondary directories is the source of truth for import paths; several patterns share
 one entry point. For example, data-table controls are exported by `@vadem/ui/table`, textarea

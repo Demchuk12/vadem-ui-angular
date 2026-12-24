@@ -111,6 +111,41 @@
       }
     }
   },
+  "@vadem/ui/amount-input": {
+    "exports": [
+      "VdAmountInput",
+      "VdAmountInputSize (type)"
+    ],
+    "classes": {
+      "VdAmountInput": {
+        "kind": "component",
+        "selector": "vd-amount-input",
+        "inputs": [
+          "ariaLabel",
+          "ariaLabelledby",
+          "currency",
+          "disabled",
+          "errorLabel",
+          "fractionDigits",
+          "invalid",
+          "locale",
+          "maxValue",
+          "minValue",
+          "placeholder",
+          "rangeLabel",
+          "readonly",
+          "required",
+          "size",
+          "touchedState",
+          "value"
+        ],
+        "outputs": [
+          "touch",
+          "valueChange"
+        ]
+      }
+    }
+  },
   "@vadem/ui/autocomplete": {
     "exports": [
       "VD_AUTOCOMPLETE",
@@ -1123,6 +1158,67 @@
       }
     }
   },
+  "@vadem/ui/item-list": {
+    "exports": [
+      "VD_ITEM_LIST",
+      "VdItem",
+      "VdItemDescription",
+      "VdItemEnd",
+      "VdItemLink",
+      "VdItemList",
+      "VdItemMedia",
+      "VdItemTitle"
+    ],
+    "classes": {
+      "VdItem": {
+        "kind": "component",
+        "selector": "li[vdItem]",
+        "inputs": [
+          "unread",
+          "unreadLabel"
+        ],
+        "outputs": []
+      },
+      "VdItemDescription": {
+        "kind": "directive",
+        "selector": "[vdItemDescription]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdItemEnd": {
+        "kind": "directive",
+        "selector": "[vdItemEnd]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdItemLink": {
+        "kind": "directive",
+        "selector": "a[vdItemLink], button[vdItemLink]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdItemList": {
+        "kind": "directive",
+        "selector": "ul[vdItemList], ol[vdItemList]",
+        "inputs": [
+          "divided"
+        ],
+        "outputs": []
+      },
+      "VdItemMedia": {
+        "kind": "directive",
+        "selector": "[vdItemMedia]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdItemTitle": {
+        "kind": "directive",
+        "selector": "[vdItemTitle]",
+        "inputs": [],
+        "outputs": []
+      }
+    }
+  },
   "@vadem/ui/kanban": {
     "exports": [
       "VD_KANBAN",
@@ -1392,6 +1488,48 @@
           "size",
           "touched"
         ],
+        "outputs": []
+      }
+    }
+  },
+  "@vadem/ui/page-header": {
+    "exports": [
+      "VD_PAGE_HEADER",
+      "VdPageHeader",
+      "VdPageHeaderActions",
+      "VdPageHeaderDescription",
+      "VdPageHeaderMedia",
+      "VdPageHeaderTitle"
+    ],
+    "classes": {
+      "VdPageHeader": {
+        "kind": "component",
+        "selector": "header[vdPageHeader]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdPageHeaderActions": {
+        "kind": "directive",
+        "selector": "[vdPageHeaderActions]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdPageHeaderDescription": {
+        "kind": "directive",
+        "selector": "[vdPageHeaderDescription]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdPageHeaderMedia": {
+        "kind": "directive",
+        "selector": "[vdPageHeaderMedia]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdPageHeaderTitle": {
+        "kind": "directive",
+        "selector": "[vdPageHeaderTitle]",
+        "inputs": [],
         "outputs": []
       }
     }
@@ -1802,14 +1940,20 @@
           "ariaLabelledby",
           "disabled",
           "emptyText",
+          "errorText",
           "invalid",
+          "loading",
+          "loadingText",
           "placeholder",
+          "remote",
           "required",
+          "selectedLabel",
           "size",
           "touched",
           "value"
         ],
         "outputs": [
+          "queryChange",
           "valueChange"
         ]
       },
@@ -2083,12 +2227,43 @@
       }
     }
   },
+  "@vadem/ui/tab-bar": {
+    "exports": [
+      "VD_TAB_BAR",
+      "VdTabBar",
+      "VdTabBarAction",
+      "VdTabBarItem"
+    ],
+    "classes": {
+      "VdTabBar": {
+        "kind": "directive",
+        "selector": "nav[vdTabBar]",
+        "inputs": [
+          "sticky"
+        ],
+        "outputs": []
+      },
+      "VdTabBarAction": {
+        "kind": "directive",
+        "selector": "button[vdTabBarAction]",
+        "inputs": [],
+        "outputs": []
+      },
+      "VdTabBarItem": {
+        "kind": "component",
+        "selector": "a[vdTabBarItem], button[vdTabBarItem]",
+        "inputs": [],
+        "outputs": []
+      }
+    }
+  },
   "@vadem/ui/table": {
     "exports": [
       "VD_TABLE",
       "VdDataTable",
       "vdNextSort",
       "VdRow",
+      "VdRowLink",
       "VdSort (type)",
       "VdSortDirection (type)",
       "VdSortHeader",
@@ -2124,6 +2299,12 @@
         "inputs": [
           "selected"
         ],
+        "outputs": []
+      },
+      "VdRowLink": {
+        "kind": "directive",
+        "selector": "tr[vdRowLink]",
+        "inputs": [],
         "outputs": []
       },
       "VdSortHeader": {

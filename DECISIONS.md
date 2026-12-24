@@ -2295,3 +2295,19 @@ From the audit of 2026-12-23, approved by the owner.
 - The Schedule view is one choice of several, which is a radio group, not a set of toggles.
 - The API snapshot follows `extends` across entry points. Before, removing `size` from `vd-select`
   would have passed CI, because it is declared in a shared base class.
+
+### D177 — Components of 0.13 replace code the apps wrote by hand (2026-12-23)
+
+From the audit of 2026-12-23, approved by the owner. Each one had hand-written copies in the owner's
+apps.
+
+- The amount value is a plain number in major units. Minor units, exact decimals and exchange stay
+  with the application, which knows its currency rules.
+- Amount text is parsed by the field's own rules, not by `Number`: both separators are accepted, and
+  a foreign currency sign is an error instead of being dropped silently.
+- A row link (item list, table) always uses a real link in the row. The list stretches the link's
+  own target; a table row cannot do that reliably, so the row forwards the click. Neither adds a
+  role or a tab stop.
+- Remote combobox search only reports the text and shows states. Requests, cancellation and stale
+  answers belong to the application, like all data (see `specs/select.md`).
+- The tab bar is navigation with links, not the ARIA tabs pattern.

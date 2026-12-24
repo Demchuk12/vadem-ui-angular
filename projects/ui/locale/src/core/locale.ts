@@ -20,6 +20,10 @@ export interface VdLocale {
     pendingText: string;
     errorText: string;
   };
+  amountInput: {
+    errorLabel: string;
+    rangeLabel: (min: string | null, max: string | null) => string;
+  };
   autocomplete: {
     label: string;
     loadingText: string;
@@ -105,6 +109,7 @@ export interface VdLocale {
   };
   expandableText: { expandLabel: string; collapseLabel: string };
   formErrorSummary: { title: string; description: string };
+  itemList: { unreadLabel: string };
   kanban: {
     label: string;
     instructions: string;
@@ -161,7 +166,7 @@ export interface VdLocale {
     canceledText: (title: string) => string;
   };
   searchInput: { clearLabel: string; loadingLabel: string };
-  select: { emptyText: string };
+  select: { emptyText: string; loadingText: string };
   multiSelect: {
     removeLabel: (label: string) => string;
     selectionLabel: (count: number) => string;
@@ -223,6 +228,15 @@ export const vdLocaleEn: VdLocale = {
     cancelLabel: 'Cancel',
     pendingText: 'Working… Please wait.',
     errorText: 'The action could not be completed. Try again or cancel.',
+  },
+  amountInput: {
+    errorLabel: 'Enter an amount, such as 1,234.50.',
+    rangeLabel: (min, max) =>
+      min === null
+        ? `At most ${max}.`
+        : max === null
+          ? `At least ${min}.`
+          : `From ${min} to ${max}.`,
   },
   autocomplete: {
     label: 'Suggestions',
@@ -334,6 +348,7 @@ export const vdLocaleEn: VdLocale = {
     title: 'Check the form',
     description: 'Correct the following fields before continuing.',
   },
+  itemList: { unreadLabel: 'Unread' },
   kanban: {
     label: 'Board',
     instructions:
@@ -396,7 +411,7 @@ export const vdLocaleEn: VdLocale = {
     canceledText: (title) => `Change canceled: ${title}.`,
   },
   searchInput: { clearLabel: 'Clear search', loadingLabel: 'Searching' },
-  select: { emptyText: 'No options' },
+  select: { emptyText: 'No options', loadingText: 'Loading…' },
   multiSelect: {
     removeLabel: (label) => `Remove ${label}`,
     selectionLabel: (count) => `${count} selected`,
@@ -465,6 +480,15 @@ export const vdLocaleUk: VdLocale = {
     cancelLabel: 'Скасувати',
     pendingText: 'Виконуємо дію… Зачекайте.',
     errorText: 'Не вдалося виконати дію. Спробуйте ще раз або скасуйте.',
+  },
+  amountInput: {
+    errorLabel: 'Введіть суму, наприклад 1 234,50.',
+    rangeLabel: (min, max) =>
+      min === null
+        ? `Не більше ніж ${max}.`
+        : max === null
+          ? `Не менше ніж ${min}.`
+          : `Від ${min} до ${max}.`,
   },
   autocomplete: {
     label: 'Підказки',
@@ -577,6 +601,7 @@ export const vdLocaleUk: VdLocale = {
     title: 'Перевірте форму',
     description: 'Виправте ці поля, перш ніж продовжити.',
   },
+  itemList: { unreadLabel: 'Не прочитано' },
   kanban: {
     label: 'Дошка',
     instructions:
@@ -650,7 +675,7 @@ export const vdLocaleUk: VdLocale = {
     canceledText: (title) => `Зміну скасовано: ${title}.`,
   },
   searchInput: { clearLabel: 'Очистити пошук', loadingLabel: 'Пошук' },
-  select: { emptyText: 'Немає варіантів' },
+  select: { emptyText: 'Немає варіантів', loadingText: 'Завантаження…' },
   multiSelect: {
     removeLabel: (label) => `Вилучити ${label}`,
     selectionLabel: (count) => `Обрано: ${count}`,

@@ -68,6 +68,10 @@
     transition: var(--vd-transition-colors);
   }
 
+  .vd-table__row-link:has(a[href]) {
+    cursor: pointer;
+  }
+
   @media (hover: hover) {
     .vd-table tbody tr:not(:has(> .vd-table__empty)):hover {
       background-color: var(--vd-table-row-hover);

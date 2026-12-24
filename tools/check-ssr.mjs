@@ -27,6 +27,21 @@ const OPTIONS = '<vd-option value="a">One</vd-option><vd-option value="b">Two</v
 // [entry points, template, text or markup the server HTML must contain]
 const EXAMPLES = [
   [
+    ['item-list'],
+    '<ul vdItemList><li vdItem unread><a vdItemTitle vdItemLink href="/">Inbox</a></li></ul>',
+    /Inbox.*aria-label="Unread"/,
+  ],
+  [
+    ['page-header'],
+    '<header vdPageHeader><h1 vdPageHeaderTitle>Clients</h1></header>',
+    /vd-page-header__text.*Clients/,
+  ],
+  [
+    ['tab-bar', 'icon'],
+    '<nav vdTabBar aria-label="Main"><a vdTabBarItem href="/" aria-current="page"><vd-icon name="activity" />Overview</a></nav>',
+    /vd-tab-bar__label.*Overview/,
+  ],
+  [
     ['accordion'],
     '<div vdAccordion><details vdAccordionItem><summary>Q</summary>A</details></div>',
     'Q',
@@ -72,9 +87,9 @@ const EXAMPLES = [
     /1.?234/,
   ],
   [
-    ['color-picker', 'rating', 'range-slider', 'tag-input'],
-    '<vd-color-picker /><vd-rating label="Rate" /><vd-range-slider label="Range" /><vd-tag-input />',
-    'Rate',
+    ['amount-input', 'color-picker', 'rating', 'range-slider', 'tag-input'],
+    '<vd-amount-input currency="USD" [value]="1234.5" /><vd-color-picker /><vd-rating label="Rate" /><vd-range-slider label="Range" /><vd-tag-input />',
+    /vd-amount-input__currency.*Rate/,
   ],
   [
     ['command', 'editable-text', 'expandable-text'],
