@@ -84,6 +84,10 @@ After `npm run build:ui`, run `npm run check:package` to verify the built versio
 `VD_VERSION`, all secondary exports, copied CSS/fonts, README, and third-party notices.
 The publishing workflow runs this check and refuses a stale build or version mismatch.
 
+`npm run check:ssr` renders examples of the built components in Node with
+`@angular/platform-server` (a dev dependency) and fails on any error. It covers server HTML, not
+browser hydration.
+
 `npm run check:consumer` packs the library and installs that tarball into a temporary Angular
 workspace. It uses the same top-level Angular/build package versions installed in this repo,
 but installs them independently with npm. It has no source aliases or library symlinks.

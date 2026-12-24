@@ -34,6 +34,7 @@ export class VdMenuController {
     trigger.addEventListener('click', this.onTriggerClick);
     trigger.addEventListener('keydown', this.onTriggerKeydown);
     menu.addEventListener('keydown', this.onMenuKeydown);
+    menu.addEventListener('click', this.onMenuClick, true);
     menu.addEventListener('click', this.onMenuClick);
     menu.addEventListener('pointermove', this.onPointerMove);
     menu.addEventListener('toggle', this.onToggle);
@@ -62,6 +63,7 @@ export class VdMenuController {
     this.trigger.removeEventListener('click', this.onTriggerClick);
     this.trigger.removeEventListener('keydown', this.onTriggerKeydown);
     this.menu.removeEventListener('keydown', this.onMenuKeydown);
+    this.menu.removeEventListener('click', this.onMenuClick, true);
     this.menu.removeEventListener('click', this.onMenuClick);
     this.menu.removeEventListener('pointermove', this.onPointerMove);
     this.menu.removeEventListener('toggle', this.onToggle);
@@ -137,7 +139,7 @@ export class VdMenuController {
       return;
     }
     // Item handlers already ran (bubbling reached the menu): close and restore focus.
-    this.close(true);
+    if (event.eventPhase === Event.BUBBLING_PHASE) this.close(true);
   };
 
   /** Pointer and keyboard share one "current" item: hovering focuses it. */

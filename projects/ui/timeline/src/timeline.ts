@@ -4,19 +4,20 @@ import {
   Directive,
   ViewEncapsulation,
   computed,
+  inject,
   input,
 } from '@angular/core';
 import { VdIcon, VdIconName } from '@vadem/ui/icon';
-import { vdTexts } from '@vadem/ui/locale';
+import { VD_LOCALE, vdTexts } from '@vadem/ui/locale';
 
 export type VdTimelineStatus = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
-const STATUS: Record<VdTimelineStatus, { label: string; icon: VdIconName | null }> = {
-  neutral: { label: 'Event', icon: null },
-  success: { label: 'Completed', icon: 'check' },
-  warning: { label: 'Attention required', icon: 'alert-triangle' },
-  danger: { label: 'Error', icon: 'x' },
-  info: { label: 'Update', icon: 'info' },
+const STATUS_ICONS: Record<VdTimelineStatus, VdIconName | null> = {
+  neutral: null,
+  success: 'check',
+  warning: 'alert-triangle',
+  danger: 'x',
+  info: 'info',
 };
 
 /** Named chronological list; consumers own ordering and timestamps. */
@@ -61,9 +62,10 @@ export class VdTimeline {
 export class VdTimelineItem {
   readonly status = input<VdTimelineStatus>('neutral');
   readonly statusLabel = input<string>();
-  protected readonly icon = computed(() => STATUS[this.status()].icon);
+  private readonly statusLabels = inject(VD_LOCALE).timeline.statusLabel;
+  protected readonly icon = computed(() => STATUS_ICONS[this.status()]);
   protected readonly resolvedLabel = computed(
-    () => this.statusLabel()?.trim() || STATUS[this.status()].label,
+    () => this.statusLabel()?.trim() || this.statusLabels[this.status()],
   );
 }
 

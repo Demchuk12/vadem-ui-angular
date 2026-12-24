@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 import { VdUploadList, type VdUploadFile } from './upload-list';
 
 const file = (id: string, status: VdUploadFile['status'] = 'success'): VdUploadFile => ({
@@ -18,6 +19,80 @@ async function setup(files: readonly VdUploadFile[]) {
 }
 
 describe('VdUploadList', () => {
+  it.each([
+    {
+      locale: 'en',
+      statuses: ['Queued', 'Uploading', 'Uploaded', 'Upload failed', 'Canceled'],
+      actions: ['Cancel', 'Cancel', 'Remove', 'Retry', 'Remove', 'Retry', 'Remove'],
+      empty: 'Choose files to start uploading.',
+    },
+    {
+      locale: 'uk',
+      statuses: ['У черзі', 'Завантажується', 'Завантажено', 'Не вдалося завантажити', 'Скасовано'],
+      actions: [
+        'Скасувати',
+        'Скасувати',
+        'Видалити',
+        'Повторити',
+        'Видалити',
+        'Повторити',
+        'Видалити',
+      ],
+      empty: 'Виберіть файли, щоб почати завантаження.',
+    },
+  ])(
+    'renders $locale statuses, accessible names and empty text',
+    async ({ locale, statuses, actions, empty }) => {
+      if (locale === 'uk')
+        TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+      const { fixture, root, buttons } = await setup([
+        file('a', 'queued'),
+        file('b', 'uploading'),
+        file('c'),
+        file('d', 'error'),
+        file('e', 'canceled'),
+      ]);
+      expect(
+        [...root.querySelectorAll('[role=status]')].map((el) => el.textContent?.trim()),
+      ).toEqual(statuses.map((status) => 'same.csv: ' + status));
+      expect(root.querySelector('progress')?.getAttribute('aria-label')).toBe(
+        statuses[1] + ' same.csv',
+      );
+      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(
+        actions.map((action) => action + ' same.csv'),
+      );
+      fixture.componentRef.setInput('files', []);
+      fixture.detectChanges();
+      expect(root.textContent?.trim()).toBe(empty);
+      root.remove();
+    },
+  );
+
+  it('uses the entire labels input over the active locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+    const { fixture, root, buttons } = await setup([file('a', 'uploading')]);
+    fixture.componentRef.setInput('labels', {
+      status: {
+        queued: 'Waiting',
+        uploading: 'Sending',
+        success: 'Sent',
+        error: 'Failed',
+        canceled: 'Stopped',
+      },
+      cancel: 'Stop',
+      retry: 'Resend',
+      remove: 'Delete',
+      empty: 'Select files',
+    });
+    fixture.detectChanges();
+    expect(root.querySelector('[role=status]')?.textContent).toContain('Sending');
+    expect(buttons()[0].getAttribute('aria-label')).toBe('Stop same.csv');
+    fixture.componentRef.setInput('files', []);
+    fixture.detectChanges();
+    expect(root.textContent?.trim()).toBe('Select files');
+    root.remove();
+  });
+
   it('emits stable ids for each supported action without mutating consumer records', async () => {
     const source = ['queued', 'uploading', 'success', 'error', 'canceled'].map((status, index) =>
       file(String(index), status as VdUploadFile['status']),

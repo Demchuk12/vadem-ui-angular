@@ -54,8 +54,17 @@ export class VdTooltip {
       const named =
         this.el.hasAttribute('aria-label') ||
         this.el.hasAttribute('aria-labelledby') ||
+        !!(this.el as HTMLInputElement).labels?.length ||
         !!this.el.textContent?.trim();
-      this.el.setAttribute(named ? 'aria-describedby' : 'aria-labelledby', this.id);
+      const attribute = named ? 'aria-describedby' : 'aria-labelledby';
+      const tokens = (): string[] => this.el.getAttribute(attribute)?.match(/\S+/g) ?? [];
+      const addId = () => {
+        const ids = tokens();
+        if (!ids.includes(this.id)) this.el.setAttribute(attribute, [...ids, this.id].join(' '));
+      };
+      addId();
+      const observer = named ? new MutationObserver(addId) : null;
+      observer?.observe(this.el, { attributeFilter: [attribute] });
 
       const controller = new VdTooltipController(this.el, tip, {
         ...VD_TOOLTIP_DEFAULTS,
@@ -67,7 +76,10 @@ export class VdTooltip {
         controller.destroy();
         tip.remove();
         this.el.style.removeProperty('anchor-name');
-        this.el.removeAttribute(named ? 'aria-describedby' : 'aria-labelledby');
+        observer?.disconnect();
+        const remaining = tokens().filter((id) => id !== this.id);
+        if (remaining.length) this.el.setAttribute(attribute, remaining.join(' '));
+        else this.el.removeAttribute(attribute);
       });
     });
 

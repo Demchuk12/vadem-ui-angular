@@ -12,7 +12,8 @@ proposed stability commitment for 1.0; it does not declare every component stabl
   This is a reproducible starting point, not proof of every version in the peer range.
 - Intended browser targets: the last two Chrome/Edge/Firefox versions and Safari 26+.
   Current automated browser evidence is Chromium. Firefox, WebKit, actual Safari, manual
-  screen readers, and SSR/hydration validation remain roadmap work.
+  screen readers, and hydration validation remain roadmap work. Server rendering is checked in CI
+  (`npm run check:ssr`).
 - English is the default library locale; Ukrainian is included. Applications own their
   content, document language/direction, Angular locale configuration, and persistence.
 

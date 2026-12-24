@@ -32,19 +32,6 @@ export interface VdUploadListLabels {
   readonly remove: string;
   readonly empty: string;
 }
-const DEFAULT_LABELS: VdUploadListLabels = {
-  status: {
-    queued: 'Queued',
-    uploading: 'Uploading',
-    success: 'Uploaded',
-    error: 'Upload failed',
-    canceled: 'Canceled',
-  },
-  cancel: 'Cancel',
-  retry: 'Retry',
-  remove: 'Remove',
-  empty: 'Choose files to start uploading.',
-};
 
 /** Controlled upload presentation. Consumers own requests and state transitions. */
 @Component({
@@ -77,7 +64,7 @@ const DEFAULT_LABELS: VdUploadListLabels = {
             }
             <span class="vd-upload-list__status" role="status" aria-atomic="true">
               <span class="vd-visually-hidden">{{ file.name }}: </span
-              >{{ labels().status[file.status] }}
+              >{{ t().labels.status[file.status] }}
               @if (file.message) {
                 <span class="vd-upload-list__message">{{ file.message }}</span>
               }
@@ -92,7 +79,7 @@ const DEFAULT_LABELS: VdUploadListLabels = {
               size="sm"
               max="100"
               [attr.value]="progress"
-              [attr.aria-label]="labels().status.uploading + ' ' + file.name"
+              [attr.aria-label]="t().labels.status.uploading + ' ' + file.name"
             ></progress>
           }
         </div>
@@ -119,7 +106,7 @@ const DEFAULT_LABELS: VdUploadListLabels = {
               size="sm"
               iconOnly
               [disabled]="disabled()"
-              [attr.aria-label]="labels().remove + ' ' + file.name"
+              [attr.aria-label]="t().labels.remove + ' ' + file.name"
               (focus)="rememberFocus($event, index)"
               (click)="remove(file)"
             >
@@ -129,7 +116,7 @@ const DEFAULT_LABELS: VdUploadListLabels = {
         </div>
       </li>
     } @empty {
-      <li class="vd-upload-list__empty">{{ labels().empty }}</li>
+      <li class="vd-upload-list__empty">{{ t().labels.empty }}</li>
     }
   `,
   host: {
@@ -145,9 +132,9 @@ const DEFAULT_LABELS: VdUploadListLabels = {
 export class VdUploadList {
   readonly files = input<readonly VdUploadFile[]>([]);
   readonly label = input<string>();
+  readonly labels = input<VdUploadListLabels>();
   /** Text inputs resolved against the active VD_LOCALE. */
-  protected readonly t = vdTexts('uploadList', { label: this.label });
-  readonly labels = input<VdUploadListLabels>(DEFAULT_LABELS);
+  protected readonly t = vdTexts('uploadList', { label: this.label, labels: this.labels });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly fileCancel = output<string>();
   readonly fileRetry = output<string>();
@@ -184,10 +171,10 @@ export class VdUploadList {
   }
   protected actionLabel(file: VdUploadFile): string {
     return file.status === 'success'
-      ? this.labels().remove
+      ? this.t().labels.remove
       : this.canRetry(file)
-        ? this.labels().retry
-        : this.labels().cancel;
+        ? this.t().labels.retry
+        : this.t().labels.cancel;
   }
   protected rememberFocus(event: FocusEvent, index: number): void {
     this.focusedAction = event.target as HTMLButtonElement;

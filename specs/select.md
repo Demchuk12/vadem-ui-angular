@@ -78,6 +78,8 @@ icon visible when the list is closed. It is decorative: the trigger's name comes
 Typing filters (every word must match, case/diacritic-insensitive: "кам'ян под" finds
 "Кам'янець-Подільський") and makes the first match active. `ArrowDown`/`ArrowUp` open or move,
 `Enter` chooses, `Escape` closes and restores the selected label, `Home`/`End` move the caret.
+Keys pressed during an IME composition are left to the input. In both controls the `Escape` that
+closes the list does not reach a parent bar or panel.
 Free text never becomes the value: on blur the input shows the selected option again.
 `Tab` closes without choosing the active match and preserves normal focus movement;
 `Alt+ArrowUp` chooses the active match and closes. This differs from Select, where `Tab`

@@ -10,10 +10,11 @@ import { installFakePopover } from '../../test-utils/fake-popover';
     <button class="trigger" [vdMenuTrigger]="menu">Дії</button>
     <div vdMenu #menu="vdMenu">
       <button vdMenuItem (click)="last.set('edit')">Редагувати</button>
-      <button vdMenuItem disabled>Архівувати</button>
+      <button vdMenuItem [disabled]="true" (click)="last.set('archive')">Архівувати</button>
       <button vdMenuItem (click)="last.set('dup')">Дублювати</button>
       <hr vdMenuSeparator />
       <button vdMenuItem variant="danger" (click)="last.set('del')">Видалити</button>
+      <a vdMenuItem disabled href="#help" (click)="last.set('help')">Допомога</a>
     </div>
   `,
 })
@@ -71,12 +72,25 @@ describe('VdMenu', () => {
   it('activating an item runs it, closes, and returns focus', async () => {
     const { trigger, items, menu, key, host, fixture } = await setup();
     key(trigger, 'Enter');
+    let openDuringClick = false;
+    items[2].addEventListener('click', () => (openDuringClick = menu.matches(':popover-open')));
     items[2].click();
+    expect(openDuringClick).toBe(true);
     fixture.detectChanges();
     expect(host.last()).toBe('dup');
     expect(menu.matches(':popover-open')).toBe(false);
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each([1, 4])('blocks handlers and default actions on disabled item %i', async (index) => {
+    const { trigger, items, menu, host } = await setup();
+    trigger.click();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    items[index].dispatchEvent(click);
+    expect(host.last()).toBe('');
+    expect(click.defaultPrevented).toBe(true);
+    expect(menu.matches(':popover-open')).toBe(true);
   });
 
   it('Escape closes and returns focus; disabled items do nothing', async () => {

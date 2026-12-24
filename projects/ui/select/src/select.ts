@@ -151,6 +151,7 @@ export class VdSelect extends VdListboxBase {
 
     if (key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
       this.closeList();
     } else if (key === 'Enter' || key === ' ' || (altKey && key === 'ArrowUp')) {
       event.preventDefault();

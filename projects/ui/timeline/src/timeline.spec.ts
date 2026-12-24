@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 import { VD_TIMELINE, VdTimelineStatus } from './timeline';
 
 @Component({
@@ -34,6 +35,29 @@ describe('Timeline', () => {
     const root = fixture.nativeElement as HTMLElement;
     return { fixture, root, host: fixture.componentInstance };
   }
+
+  it.each([
+    { locale: 'en', expected: ['Event', 'Completed', 'Attention required', 'Error', 'Update'] },
+    { locale: 'uk', expected: ['Подія', 'Завершено', 'Потребує уваги', 'Помилка', 'Оновлення'] },
+  ])(
+    'uses $locale statuses for missing or blank labels and respects overrides',
+    ({ locale, expected }) => {
+      if (locale === 'uk')
+        TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+      const { fixture, root, host } = setup();
+      const [event, override] = host.events();
+      const statuses: VdTimelineStatus[] = ['neutral', 'success', 'warning', 'danger', 'info'];
+      const labels = ['', '  ', undefined, undefined, undefined];
+      host.events.set([
+        ...statuses.map((status, i) => ({ ...event, id: status, status, label: labels[i] })),
+        override,
+      ]);
+      fixture.detectChanges();
+      expect(
+        [...root.querySelectorAll('.vd-timeline-item__status')].map((el) => el.textContent),
+      ).toEqual([...expected, 'Опубліковано']);
+    },
+  );
 
   it('preserves named native list, heading, time and action semantics', () => {
     const { root, host } = setup();

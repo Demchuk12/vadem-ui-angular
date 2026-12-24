@@ -36,7 +36,7 @@ export class VdStepper {
   readonly completedLabel = input<string>();
   readonly errorLabel = input<string>();
   /** Text inputs resolved against the active VD_LOCALE. */
-  protected readonly t = vdTexts('stepper', {
+  readonly t = vdTexts('stepper', {
     label: this.label,
     completedLabel: this.completedLabel,
     errorLabel: this.errorLabel,
@@ -116,9 +116,9 @@ export class VdStep {
   );
   protected readonly status = computed(() =>
     this.invalid()
-      ? this.stepper.errorLabel()
+      ? this.stepper.t().errorLabel
       : this.completed()
-        ? this.stepper.completedLabel()
+        ? this.stepper.t().completedLabel
         : '',
   );
   protected readonly describedBy = computed(

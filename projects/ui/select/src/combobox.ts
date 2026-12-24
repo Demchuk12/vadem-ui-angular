@@ -168,6 +168,7 @@ export class VdCombobox extends VdListboxBase {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.isComposing) return;
     const { key, altKey } = event;
 
     if (!this.open()) {
@@ -180,6 +181,7 @@ export class VdCombobox extends VdListboxBase {
 
     if (key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
       this.closeList();
     } else if (key === 'Enter' || (altKey && key === 'ArrowUp')) {
       event.preventDefault();

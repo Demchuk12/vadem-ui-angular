@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
+import { vi } from 'vitest';
 import { VdBarChart } from './bar-chart';
 import { VdDonutChart } from './donut-chart';
 import { VdLineChart } from './line-chart';
@@ -123,6 +124,21 @@ describe('Charts', () => {
     );
     expect(head).toEqual(['Категорія', 'Проміжок', 'Пульс']);
     expect(rows.map((r) => r[1])).toEqual(['—', 'Підхід 1', 'Підхід 1', '—']);
+  });
+
+  it('renders the final donut total and destroys without browser animation APIs', () => {
+    vi.stubGlobal('cancelAnimationFrame', undefined);
+    vi.stubGlobal('requestAnimationFrame', undefined);
+    vi.stubGlobal('matchMedia', undefined);
+    try {
+      const fixture = TestBed.createComponent(DonutHost);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('.vd-donut__center')!.textContent).toContain('100');
+      expect(() => fixture.destroy()).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('donut: the list carries every part largest first, with value and share', async () => {

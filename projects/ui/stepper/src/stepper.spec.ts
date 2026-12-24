@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 import { VD_STEPPER } from './stepper';
 
 @Component({
@@ -10,8 +11,8 @@ import { VD_STEPPER } from './stepper';
       label="Процес"
       [(value)]="stage"
       [disabled]="disabled()"
-      completedLabel="Завершено"
-      errorLabel="Потрібно виправити"
+      [completedLabel]="completedLabel()"
+      [errorLabel]="errorLabel()"
     >
       <ol>
         @for (item of items(); track item) {
@@ -33,6 +34,8 @@ import { VD_STEPPER } from './stepper';
   `,
 })
 class Host {
+  readonly completedLabel = signal<string | undefined>(undefined);
+  readonly errorLabel = signal<string | undefined>(undefined);
   readonly stage = signal<string | undefined>(undefined);
   readonly disabled = signal(false);
   readonly items = signal(['a', 'b', 'c']);
@@ -73,8 +76,12 @@ describe('VdStepper', () => {
     expect(buttons()[1].getAttribute('aria-current')).toBe('step');
   });
 
-  it('links titles, descriptions and localized completion/error status', () => {
-    const { root, buttons } = setup();
+  it.each([
+    [false, 'Completed', 'Needs attention'],
+    [true, 'Завершено', 'Потребує уваги'],
+  ] as const)('links localized status (uk: %s)', (uk, completed, error) => {
+    if (uk) TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+    const { root, buttons, host, fixture } = setup();
     const title = root.querySelector('#' + buttons()[0].getAttribute('aria-labelledby'))!;
     expect(title.textContent).toBe('a');
     const descriptions = (button: HTMLButtonElement) =>
@@ -83,7 +90,12 @@ describe('VdStepper', () => {
         .split(' ')
         .map((id) => root.querySelector('#' + id)!.textContent)
         .join(' ');
-    expect(descriptions(buttons()[0])).toBe('Опис a Завершено');
+    expect(descriptions(buttons()[0])).toBe('Опис a ' + completed);
+    expect(descriptions(buttons()[1])).toBe('Опис b ' + error);
+    host.completedLabel.set('Done');
+    host.errorLabel.set('Потрібно виправити');
+    fixture.detectChanges();
+    expect(descriptions(buttons()[0])).toBe('Опис a Done');
     expect(descriptions(buttons()[1])).toBe('Опис b Потрібно виправити');
     expect(descriptions(buttons()[2])).toBe('Опис c');
   });

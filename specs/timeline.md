@@ -30,14 +30,14 @@ preserve text width. Projected consumer actions must also wrap within their avai
 
 ## Props
 
-| Part | Name          | Type                                              | Default             | Notes                                                 |
-| ---- | ------------- | ------------------------------------------------- | ------------------- | ----------------------------------------------------- |
-| List | `label`       | `string`                                          | `Activity timeline` | Accessible list name; localize                        |
-| Item | `status`      | `neutral \| success \| warning \| danger \| info` | `neutral`           | Visual event category, independent of adjacent items  |
-| Item | `statusLabel` | `string \| undefined`                             | By status           | Visible semantic text; localize for the event context |
+| Part | Name          | Type                                              | Default                                | Notes                                                 |
+| ---- | ------------- | ------------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| List | `label`       | `string`                                          | `locale: timeline.label`               | Accessible list name; localize                        |
+| Item | `status`      | `neutral \| success \| warning \| danger \| info` | `neutral`                              | Visual event category, independent of adjacent items  |
+| Item | `statusLabel` | `string \| undefined`                             | `locale: timeline.statusLabel[status]` | Visible semantic text; localize for the event context |
 
-Default status labels: Event, Completed, Attention required, Error, Update. Empty or
-whitespace-only labels fall back to the corresponding default so color is never the only cue.
+English status labels are Event, Completed, Attention required, Error and Update. Empty or
+whitespace-only labels fall back to the active locale’s status label so color is never the only cue.
 No selected value, current stage, disabled control, automatic completion or form accessor.
 
 ## Events
