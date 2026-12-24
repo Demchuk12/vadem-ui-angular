@@ -88,6 +88,7 @@ test.describe('kanban', () => {
   });
 
   test('axe passes with a move menu open', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'kanban');
     await board(page).getByRole('button', { name: 'Перемістити Річна підтримка' }).click();
     await expect(page.getByRole('menu')).toBeVisible();
