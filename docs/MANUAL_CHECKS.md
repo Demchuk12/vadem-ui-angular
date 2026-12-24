@@ -1,4 +1,4 @@
-# Manual checks before 1.0
+# Manual checks
 
 What automation cannot show: real Safari, touch on a phone, and what a screen reader says. Run
 `npm start` and open the page from the first column. About 30 minutes per device. Write the result in

@@ -1,7 +1,17 @@
 # Compatibility and public API policy
 
-Current package line: `0.x`. This policy documents the support boundary and the promise that 1.0
-makes; the status in each `specs/<component>.md` says how far it covers that component.
+What `@vadem/ui` 1.x supports and promises. The status in each `specs/<component>.md` says how far
+the promise covers that component.
+
+## Tested with
+
+| What       | Version                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| Angular    | 22.2.1                                                              |
+| Node.js    | 24                                                                  |
+| TypeScript | 6.0.3                                                               |
+| Browsers   | Chromium 153, Firefox 155 and WebKit 26.6, all from Playwright 1.63 |
+| By hand    | the table at the end of [`MANUAL_CHECKS.md`](MANUAL_CHECKS.md)      |
 
 ## Supported environment
 
@@ -56,8 +66,7 @@ keys or behavior; those stay governed by the specs.
 
 ## Version changes
 
-Before 1.0, API changes may occur between minor releases. Keep release notes explicit and
-avoid unrelated API churn in patches. From 1.0, the status in each spec sets the compatibility promise:
+The status in each spec sets the compatibility promise:
 
 - **Stable** components accept breaking changes only in a major version.
 - **Experimental** components are tested but may change in a minor version. Document these changes in `CHANGELOG.md`.

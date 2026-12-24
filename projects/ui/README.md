@@ -84,7 +84,10 @@ To explore the gallery locally, clone the repository, run `npm ci`, then `npm st
 
 ## Release status
 
-Vadem UI is in early development. APIs may change between releases before version 1.0.
+Stable components change incompatibly only in a major version. Experimental ones are tested but may
+change in a minor version. The status of each component is in its
+[spec](https://github.com/Demchuk12/vadem-ui-angular/tree/main/specs); the promise is described in
+[Compatibility](https://github.com/Demchuk12/vadem-ui-angular/blob/main/docs/COMPATIBILITY.md).
 
 ## Third-party assets
 

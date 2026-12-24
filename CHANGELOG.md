@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0 - unreleased
+
+No code changes since 0.15.0. From here on, a stable component changes incompatibly only in a major
+version; see `docs/COMPATIBILITY.md`.
+
+### Upgrading from an older version
+
+| From             | Check                                                                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.14 and older   | Imports of internal helpers: the table under 0.15.0 names each replacement.                                                                                                                                                                  |
+| 0.12 and older   | A `VdLocale` written without spreading `vdLocaleEn` or `vdLocaleUk` needs `amountInput`, `itemList` and `select.loadingText`.                                                                                                                |
+| 0.11 and older   | Segmented controls and small multi-select and color picker fields change by 2px, and an empty tag input is 8px lower, to match Input. Multi-select chips are neutral. In tests, the view switch of the schedule is a group of radio buttons. |
+| 0.10.0 and older | A `VdLocale` written from scratch needs `bulkBar`.                                                                                                                                                                                           |
+| 0.9 and older    | Primary buttons are ink and the default accent is Forest green. `data-primary="accent"` brings back accent-filled buttons, `--vd-hue-accent` sets your own hue.                                                                              |
+
 ## 0.15.0 - 2026-12-23
 
 The candidate for 1.0: from this version on, the public API is what 1.0 will promise.
