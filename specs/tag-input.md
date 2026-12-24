@@ -1,6 +1,6 @@
 # Tag input
 
-Status: implemented · Pattern: native textbox, named list and explicit native action buttons.
+Status: stable · Pattern: native textbox, named list and explicit native action buttons.
 
 ## Anatomy
 

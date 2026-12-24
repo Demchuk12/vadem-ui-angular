@@ -1,6 +1,6 @@
 # Slider
 
-Status: stable · Pattern: native `<input type="range">`
+Status: experimental · Pattern: native `<input type="range">`
 
 Pick a number in a range where the exact value matters less than its position (volume,
 opacity, a price filter). Show the value next to it; offer a number input when precision matters.
@@ -34,14 +34,14 @@ Native: arrows by `step`, PageUp/PageDown by larger steps, Home/End to min/max. 
 
 ## States
 
-| State         | Reflected as                                              |
-| ------------- | --------------------------------------------------------- |
-| filled range  | accent from the start to the thumb                        |
-| focus-visible | 2px ring around the thumb (with a background-colored gap) |
-| active        | thumb scales to 1.1, settles on release (off under reduced motion)               |
-| invalid       | `data-invalid` - danger range and thumb border            |
-| disabled      | reduced opacity                                           |
-| forced colors | native rendering                                          |
+| State         | Reflected as                                                       |
+| ------------- | ------------------------------------------------------------------ |
+| filled range  | accent from the start to the thumb                                 |
+| focus-visible | 2px ring around the thumb (with a background-colored gap)          |
+| active        | thumb scales to 1.1, settles on release (off under reduced motion) |
+| invalid       | `data-invalid` - danger range and thumb border                     |
+| disabled      | reduced opacity                                                    |
+| forced colors | native rendering                                                   |
 
 ## ARIA contract
 
@@ -56,4 +56,4 @@ Native: arrows by `step`, PageUp/PageDown by larger steps, Home/End to min/max. 
 ## Adapter notes
 
 Angular: `input[type=range][vdSlider]`. React/Vue: same markup; set `--vd-slider-fill` from the
-value (`vdSliderFill(value, min, max)`).
+value (internal helper `vdSliderFill(value, min, max)`).

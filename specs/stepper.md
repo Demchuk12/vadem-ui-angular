@@ -1,6 +1,6 @@
 # Stepper
 
-Status: implemented · Pattern: ordered process navigation with native buttons
+Status: stable · Pattern: ordered process navigation with native buttons
 
 Show the stages of a multi-step task and let the user visit available stages. The consumer
 owns form validation, availability, completion, and content. Reference:

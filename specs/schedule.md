@@ -1,6 +1,6 @@
 # Schedule
 
-Status: draft · Pattern: native tables, lists and buttons; month days use a roving tab stop with
+Status: stable · Pattern: native tables, lists and buttons; month days use a roving tab stop with
 [APG date grid](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 keys. No `role=grid`: cells contain several buttons.
 

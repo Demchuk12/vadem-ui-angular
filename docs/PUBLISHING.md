@@ -83,10 +83,14 @@ References: [GitHub's npm registry](https://docs.github.com/en/packages/working-
 After `npm run build:ui`, run `npm run check:package` to verify the built version against
 `VD_VERSION`, all secondary exports, copied CSS/fonts, README, and third-party notices.
 The publishing workflow runs this check and refuses a stale build or version mismatch.
+It also enforces gzip budgets of 61,000 bytes for combined CSS, 16,000 per FESM and 170,000 for combined FESMs.
+
+`npm run check:specs` validates every spec status and checks the site catalog against matching routes.
 
 `npm run check:ssr` renders examples of the built components in Node with
-`@angular/platform-server` (a dev dependency) and fails on any error. It covers server HTML, not
-browser hydration.
+`@angular/platform-server` (a dev dependency) and fails on any error.
+
+`npm run check:hydration` opens the same examples in Chromium and checks Angular diagnostics, hydration counters and DOM reuse.
 
 `npm run check:consumer` packs the library and installs that tarball into a temporary Angular
 workspace. It uses the same top-level Angular/build package versions installed in this repo,

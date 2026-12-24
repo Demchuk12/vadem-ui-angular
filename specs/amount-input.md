@@ -1,6 +1,6 @@
 # Amount input
 
-Status: draft · Pattern: native `<input type="text" inputmode="decimal">`
+Status: experimental · Pattern: native `<input type="text" inputmode="decimal">`
 
 A money or quantity field that reads numbers the way people type them (`1 234,5`, `1,234.50`) and
 shows them grouped for the active locale. The value is a number in major units (hryvnias, not

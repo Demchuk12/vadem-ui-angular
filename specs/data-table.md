@@ -1,6 +1,6 @@
 # Data table
 
-Status: stable · Pattern: native table and checkbox controls.
+Status: experimental · Pattern: native table and checkbox controls.
 
 A compositional extension of Table, exported from `@vadem/ui/table`. The consumer renders
 native rows, cells, toolbar, pagination and the column chooser using existing components.

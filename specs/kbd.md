@@ -17,18 +17,18 @@ literal key in prose. This component adds platform-aware combinations and access
 
 <!-- same keys elsewhere -->
 <kbd class="vd-kbd" data-platform="other">
-  <kbd>Ctrl</kbd><span class="vd-kbd__plus" aria-hidden="true">+</span>
-  <kbd>Shift</kbd><span class="vd-kbd__plus" aria-hidden="true">+</span>
+  <kbd>Ctrl</kbd><span class="vd-kbd__plus" aria-hidden="true">+</span> <kbd>Shift</kbd
+  ><span class="vd-kbd__plus" aria-hidden="true">+</span>
   <kbd>K</kbd>
 </kbd>
 ```
 
 ## Props
 
-| Name      | Type                          | Default | Notes                                                        |
-| --------- | ----------------------------- | ------- | ------------------------------------------------------------ |
-| keys      | string                        | —       | Required. `+` joins keys; spaces separate sequence steps     |
-| thenLabel | string                        | then    | Spoken between sequence steps; localize                      |
+| Name      | Type                           | Default | Notes                                                         |
+| --------- | ------------------------------ | ------- | ------------------------------------------------------------- |
+| keys      | string                         | —       | Required. `+` joins keys; spaces separate sequence steps      |
+| thenLabel | string                         | then    | Spoken between sequence steps; localize                       |
 | platform  | `'auto' \| 'apple' \| 'other'` | auto    | `auto` detects the viewer; fixed values document one platform |
 
 Aliases: `Mod` (⌘ Command on Apple, Ctrl elsewhere), `Ctrl`/`Control`, `Alt`/`Option`
@@ -46,9 +46,9 @@ None; the content is generated from `keys`.
 
 ## States
 
-| State    | Contract                                                                       |
-| -------- | ------------------------------------------------------------------------------ |
-| apple    | `data-platform="apple"`: symbols, no separators, tight spacing (macOS, iOS)    |
+| State    | Contract                                                                        |
+| -------- | ------------------------------------------------------------------------------- |
+| apple    | `data-platform="apple"`: symbols, no separators, tight spacing (macOS, iOS)     |
 | other    | `data-platform="other"`: names with `+` separators                              |
 | sequence | Steps of a sequence are separated by a visible gap and a visually hidden "then" |
 | narrow   | The combination wraps between keys; a single key cap never breaks               |
@@ -76,7 +76,7 @@ mirrored in RTL (shortcuts are read left to right).
 
 ## Adapter notes
 
-Core: `vdParseShortcut(keys, platform)` returns steps of keys with `{ label, name }`, and
+The internal parser `vdParseShortcut` returns steps of keys with `{ label, name }`.
 `vdShortcutAria(keys, platform)` returns the `aria-keyshortcuts` string. Platform detection
 (`vdDetectPlatform(navigator)`) is a pure function of a navigator-like object.
 Angular: `<vd-kbd keys="Mod+K" />` from `@vadem/ui/kbd`.

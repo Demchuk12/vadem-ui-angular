@@ -1,6 +1,6 @@
 # Text highlight
 
-Status: stable · Pattern: inline text with native mark elements for search relevance.
+Status: experimental · Pattern: inline text with native mark elements for search relevance.
 
 ## Anatomy
 

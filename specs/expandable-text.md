@@ -1,6 +1,6 @@
 # Expandable text
 
-Status: stable · Pattern: [disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
+Status: experimental · Pattern: [disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
 
 ## Props and events
 

@@ -1,6 +1,6 @@
 # Bulk bar
 
-Status: stable · Pattern: contextual selection action region
+Status: experimental · Pattern: contextual selection action region
 
 Reveals bulk actions when one or more items are selected in a table, list, or gallery.
 Hides automatically when `count <= 0`, announces selection count politely, and clears on

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.15.0 - 2026-12-23
+
+The candidate for 1.0: from this version on, the public API is what 1.0 will promise.
+
+### Added
+
+- Every component is marked stable or experimental, in its spec and on the site. What each status
+  promises is described in `docs/COMPATIBILITY.md`.
+
+### Removed
+
+Internal helpers are no longer exported. Components, their inputs and their behavior do not change.
+
+| Entry point  | Removed                                                                                                                                             | Use instead                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `dialog`     | `VdDialogController`, `VdSheetDrag`, `vdSheetShouldDismiss`, `vdIsOutside`, `vdViewportGutters`, their options types and the `VD_SHEET_*` constants | `vdDialog`                                                                  |
+| `menu`       | `VdMenuController`, `VdMenuControllerOptions`                                                                                                       | `vdMenu`                                                                    |
+| `toast`      | `VdToastStore`, `VdToastStoreOptions`, `VD_TOAST_DEFAULTS`                                                                                          | `VdToaster`                                                                 |
+| `tooltip`    | `vdResetTooltipWarmth`                                                                                                                              | nothing; it served the library's own tests                                  |
+| `tabs`       | `vdRovingTarget`, `vdIsActivationKey` and their types                                                                                               | `vdTabs`; the helpers remain in `keyboard`, without a compatibility promise |
+| `chart`      | the drawing functions (`vdLinePath`, `vdNiceTicks`, `vdStack` and others) and their types                                                           | the chart components; `VdChartSeries` and `VdChartRange` stay               |
+| `pagination` | `vdPageRange`, `VdPageItem`                                                                                                                         | `vd-pagination`                                                             |
+| `slider`     | `vdSliderFill`                                                                                                                                      | `vdSlider`                                                                  |
+| `kbd`        | `vdParseShortcut`, `VdShortcutKey`                                                                                                                  | `vd-kbd`, `vdShortcutAria`                                                  |
+| `calendar`   | `vdMonthGrid`, `vdDateOrder`, `VdCalendarDay`                                                                                                       | `vd-calendar`                                                               |
+
 ## 0.14.0 - 2026-12-23
 
 ### Fixed

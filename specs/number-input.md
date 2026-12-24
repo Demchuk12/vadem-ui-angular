@@ -1,6 +1,6 @@
 # Number input
 
-Status: implemented · Pattern: native `input[type=number]` with explicit step buttons.
+Status: stable · Pattern: native `input[type=number]` with explicit step buttons.
 
 ## Anatomy
 

@@ -1,6 +1,6 @@
 # OTP input
 
-Status: stable · Pattern: native text input (no dedicated APG pattern)
+Status: experimental · Pattern: native text input (no dedicated APG pattern)
 
 ## Anatomy
 

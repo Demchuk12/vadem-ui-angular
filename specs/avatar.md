@@ -1,6 +1,6 @@
 # Avatar
 
-Status: draft · Pattern: image (`role="img"`) or decorative
+Status: stable · Pattern: image (`role="img"`) or decorative
 
 A person or team picture with an initials fallback, and an overlapping group.
 

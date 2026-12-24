@@ -1,6 +1,6 @@
 # Scroll area
 
-Status: stable · Pattern: native overflow container with a named region
+Status: experimental · Pattern: native overflow container with a named region
 
 ## Anatomy
 

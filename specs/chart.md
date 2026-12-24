@@ -1,6 +1,6 @@
 # Charts
 
-Status: draft · Pattern: SVG figure with a data-table twin; method: dataviz (form, color, marks,
+Status: stable · Pattern: SVG figure with a data-table twin; method: dataviz (form, color, marks,
 interaction, accessibility)
 
 `vd-bar-chart`, `vd-line-chart`, `vd-donut-chart` and `vd-sparkline` render data the application
@@ -9,15 +9,15 @@ Values are plain numbers; text comes from `format` (default `Intl.NumberFormat` 
 
 ## Choosing a form
 
-| Job | Use |
-| --- | --- |
-| One current value + change | Stat (`vd-stat`), optionally with a sparkline |
-| Compare magnitude across categories | Bar chart, one series (accent); `highlight` for emphasis |
-| Distinct series side by side | Bar chart, grouped (2–8 series, categorical palette) |
-| Part-to-whole across categories (per month, per region) | Bar chart, `stacked` |
-| Part-to-whole of one total (this month's spending by category) | Donut, with its list |
-| Trend over ordered categories | Line chart; one series gets an area wash |
-| Long category names | Bar chart, `orientation="horizontal"` |
+| Job                                                            | Use                                                      |
+| -------------------------------------------------------------- | -------------------------------------------------------- |
+| One current value + change                                     | Stat (`vd-stat`), optionally with a sparkline            |
+| Compare magnitude across categories                            | Bar chart, one series (accent); `highlight` for emphasis |
+| Distinct series side by side                                   | Bar chart, grouped (2–8 series, categorical palette)     |
+| Part-to-whole across categories (per month, per region)        | Bar chart, `stacked`                                     |
+| Part-to-whole of one total (this month's spending by category) | Donut, with its list                                     |
+| Trend over ordered categories                                  | Line chart; one series gets an area wash                 |
+| Long category names                                            | Bar chart, `orientation="horizontal"`                    |
 
 Never two value axes. Two measures of different scale are two charts.
 
@@ -34,22 +34,35 @@ Bar and line:
         <span class="vd-chart__description">Тисячі запитів за день</span>
       </figcaption>
       <div class="vd-chart__toolbar">
-        <ul class="vd-chart__legend">…</ul>                 <!-- 2+ series only -->
-        <button class="vd-chart__table-toggle" aria-pressed aria-controls="table-id">Таблиця даних</button>
+        <ul class="vd-chart__legend">
+          …
+        </ul>
+        <!-- 2+ series only -->
+        <button class="vd-chart__table-toggle" aria-pressed aria-controls="table-id">
+          Таблиця даних
+        </button>
       </div>
-      <div class="vd-chart__plot">                          <!-- LTR geometry -->
+      <div class="vd-chart__plot">
+        <!-- LTR geometry -->
         <svg role="group" aria-labelledby="title-id">
-          <g class="vd-chart__grid" aria-hidden="true" />   <!-- hairline solid grid + ticks -->
-          <g class="vd-chart__marks" aria-hidden="true" />  <!-- bars / lines / dots -->
-          <g class="vd-chart__axis" aria-hidden="true" />   <!-- category labels, thinned -->
-          <g class="vd-chart__hits">                        <!-- one rect per category -->
+          <g class="vd-chart__grid" aria-hidden="true" />
+          <!-- hairline solid grid + ticks -->
+          <g class="vd-chart__marks" aria-hidden="true" />
+          <!-- bars / lines / dots -->
+          <g class="vd-chart__axis" aria-hidden="true" />
+          <!-- category labels, thinned -->
+          <g class="vd-chart__hits">
+            <!-- one rect per category -->
             <rect role="img" tabindex="0|-1" aria-label="Пн: Запити 4,2" data-index="0" />
           </g>
         </svg>
         <div class="vd-chart__tooltip" aria-hidden="true" data-side="start|end">…</div>
       </div>
-      <div class="vd-chart__table-wrap" role="region" id="table-id">  <!-- when toggled -->
-        <table class="vd-chart__table">…</table>
+      <div class="vd-chart__table-wrap" role="region" id="table-id">
+        <!-- when toggled -->
+        <table class="vd-chart__table">
+          …
+        </table>
       </div>
     </figure>
   </vd-chart-frame>
@@ -62,14 +75,17 @@ Donut (no data-table toggle: the list is the data):
 <vd-donut-chart class="vd-chart vd-donut-chart">
   <figure class="vd-chart__figure" aria-labelledby="title-id">
     <figcaption class="vd-chart__head">…</figcaption>
-    <div class="vd-donut">                                 <!-- side by side from 30rem -->
+    <div class="vd-donut">
+      <!-- side by side from 30rem -->
       <div class="vd-donut__ring">
-        <svg class="vd-donut__svg" aria-hidden="true">    <!-- proportions only -->
+        <svg class="vd-donut__svg" aria-hidden="true">
+          <!-- proportions only -->
           <path class="vd-donut__track" />
           <g class="vd-donut__marks"><path class="vd-donut__slice" data-series="1" /></g>
         </svg>
         <p class="vd-donut__center">Разом <span>26 409 ₴</span></p>
-        <div class="vd-chart__tooltip vd-donut__tooltip" aria-hidden="true">…</div>  <!-- hovered part -->
+        <div class="vd-chart__tooltip vd-donut__tooltip" aria-hidden="true">…</div>
+        <!-- hovered part -->
       </div>
       <ul class="vd-donut__list" role="list">
         <li class="vd-donut__item">key · name · value · share</li>
@@ -81,31 +97,31 @@ Donut (no data-table toggle: the list is the data):
 
 ## Props
 
-| Name | Type | Default | Notes |
-| ---- | ---- | ------- | ----- |
-| title | string | required | Figure name (not left as a native `title` tooltip on the host) |
-| description | string | — | Caption: unit, period |
-| categories | `string[]` | `[]` | Full labels; the axis thins them, tooltip and table keep all |
-| series | `{ name, values: (number \| null)[] }[]` | `[]` | `null` = missing: a gap, a dash in the table |
-| height | number (px) | 240 | Includes the category axis band |
-| format | `(n) => string` | Intl in locale | Tooltip, labels, table |
-| axisFormat | `(n) => string` | compact Intl | Ticks (0 / 2,5K / 5K) |
-| categoryLabel | string | locale: `chart.categoryLabel` | Table's first column header |
-| tableLabel | string | locale: `chart.tableLabel` | Toggle name |
-| loading | boolean | false | Refetch: previous render muted, `aria-busy`; nothing is destroyed |
-| orientation (bar) | `'vertical' \| 'horizontal'` | vertical | |
-| stacked (bar) | boolean | false | Positives stack up, negatives down |
-| highlight (bar) | `number \| 'max' \| null` | null | Emphasis, one series only: the rest is muted |
-| area (line) | boolean | true | Area wash under a single series |
-| ranges (line) | `{ from, to, label, tone? }[]` | `[]` | Highlighted stretches of categories (indexes, inclusive) behind the marks; see Ranges |
-| rangeLabel (line) | string | locale: `chart.rangeLabel` | Header of the ranges column in the data table |
-| zero (line) | boolean | true | `false` fits the value axis to the data (heart rate, weight); the area rests on the plot floor. Bars always start at zero |
-| categories, values (donut) | `string[]`, `(number \| null)[]` | `[]` | Parallel; zero, negative and missing parts are left out |
-| colors (donut) | `(string \| null)[]` | `[]` | CSS colors the parts already have in the application, parallel to `categories`; a part without one takes its palette slot |
-| maxSlices (donut) | number | 6 | 2..8 slices; past it the smallest parts merge into one neutral slice |
-| totalLabel (donut) | string | locale: `chart.totalLabel` | Caption of the centre total |
-| otherLabel (donut) | string | locale: `chart.otherLabel` | Name of the merged slice |
-| values, label (sparkline) | `number[]`, string | required label | `role="img"`, spoken summary (locale `chart.trendSummary`) |
+| Name                       | Type                                     | Default                       | Notes                                                                                                                     |
+| -------------------------- | ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| title                      | string                                   | required                      | Figure name (not left as a native `title` tooltip on the host)                                                            |
+| description                | string                                   | —                             | Caption: unit, period                                                                                                     |
+| categories                 | `string[]`                               | `[]`                          | Full labels; the axis thins them, tooltip and table keep all                                                              |
+| series                     | `{ name, values: (number \| null)[] }[]` | `[]`                          | `null` = missing: a gap, a dash in the table                                                                              |
+| height                     | number (px)                              | 240                           | Includes the category axis band                                                                                           |
+| format                     | `(n) => string`                          | Intl in locale                | Tooltip, labels, table                                                                                                    |
+| axisFormat                 | `(n) => string`                          | compact Intl                  | Ticks (0 / 2,5K / 5K)                                                                                                     |
+| categoryLabel              | string                                   | locale: `chart.categoryLabel` | Table's first column header                                                                                               |
+| tableLabel                 | string                                   | locale: `chart.tableLabel`    | Toggle name                                                                                                               |
+| loading                    | boolean                                  | false                         | Refetch: previous render muted, `aria-busy`; nothing is destroyed                                                         |
+| orientation (bar)          | `'vertical' \| 'horizontal'`             | vertical                      |                                                                                                                           |
+| stacked (bar)              | boolean                                  | false                         | Positives stack up, negatives down                                                                                        |
+| highlight (bar)            | `number \| 'max' \| null`                | null                          | Emphasis, one series only: the rest is muted                                                                              |
+| area (line)                | boolean                                  | true                          | Area wash under a single series                                                                                           |
+| ranges (line)              | `{ from, to, label, tone? }[]`           | `[]`                          | Highlighted stretches of categories (indexes, inclusive) behind the marks; see Ranges                                     |
+| rangeLabel (line)          | string                                   | locale: `chart.rangeLabel`    | Header of the ranges column in the data table                                                                             |
+| zero (line)                | boolean                                  | true                          | `false` fits the value axis to the data (heart rate, weight); the area rests on the plot floor. Bars always start at zero |
+| categories, values (donut) | `string[]`, `(number \| null)[]`         | `[]`                          | Parallel; zero, negative and missing parts are left out                                                                   |
+| colors (donut)             | `(string \| null)[]`                     | `[]`                          | CSS colors the parts already have in the application, parallel to `categories`; a part without one takes its palette slot |
+| maxSlices (donut)          | number                                   | 6                             | 2..8 slices; past it the smallest parts merge into one neutral slice                                                      |
+| totalLabel (donut)         | string                                   | locale: `chart.totalLabel`    | Caption of the centre total                                                                                               |
+| otherLabel (donut)         | string                                   | locale: `chart.otherLabel`    | Name of the merged slice                                                                                                  |
+| values, label (sparkline)  | `number[]`, string                       | required label                | `role="img"`, spoken summary (locale `chart.trendSummary`)                                                                |
 
 ## Color
 
@@ -154,13 +170,13 @@ ranges as a dashed outline.
 
 ## Interaction
 
-| Input | Result |
-| ----- | ------ |
-| Pointer over the plot | Nearest category highlighted (band behind bars, crosshair on lines), tooltip |
-| Tab | One stop per chart (the current category) |
-| Arrow keys, Home, End | Move between categories; tooltip follows focus |
-| Leaving | Tooltip hides |
-| Table toggle | Swaps the plot for a data table (`aria-pressed`), the same values in full |
+| Input                                  | Result                                                                                                                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pointer over the plot                  | Nearest category highlighted (band behind bars, crosshair on lines), tooltip                                                                                                  |
+| Tab                                    | One stop per chart (the current category)                                                                                                                                     |
+| Arrow keys, Home, End                  | Move between categories; tooltip follows focus                                                                                                                                |
+| Leaving                                | Tooltip hides                                                                                                                                                                 |
+| Table toggle                           | Swaps the plot for a data table (`aria-pressed`), the same values in full                                                                                                     |
 | Pointer over a donut slice or list row | Pairs them: the row is highlighted, the slice pops out while the others recede, and a tooltip outside the ring names the part with value and share; it stays inside the chart |
 
 Tooltips list every series at that category, value first (strong) then name (muted), keyed by a
@@ -197,7 +213,7 @@ color-border-strong; `--vd-chart-area-opacity` 0.12; `--vd-sparkline-ink` → co
 
 ## Adapter notes
 
-Core (`core/chart-math.ts`, no Angular): `vdLinearScale`, `vdNiceTicks`, `vdBands`, `vdNearestIndex`,
+Internal math (`core/chart-math.ts`, no Angular): `vdLinearScale`, `vdNiceTicks`, `vdBands`, `vdNearestIndex`,
 `vdStack`, `vdExtent`, `vdBarPath`, `vdLinePath`, `vdAreaPath`, `vdDonutSlices`, `vdDonutAngles`,
 `vdArcPath`. Angular: `@vadem/ui/chart` exports `VdBarChart`, `VdLineChart`, `VdDonutChart`,
 `VdSparkline` and the frame.

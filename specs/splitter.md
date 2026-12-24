@@ -1,6 +1,6 @@
 # Splitter
 
-Status: implemented · Pattern: adjustable focusable separator; [APG reference](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/)
+Status: experimental · Pattern: adjustable focusable separator; [APG reference](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/)
 
 ## Anatomy
 

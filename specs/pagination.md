@@ -25,16 +25,16 @@ URL-addressable pages, sync `page` with a query param).
 
 ## Props
 
-| Name                          | Type                | Default        | Notes                                                    |
-| ----------------------------- | ------------------- | -------------- | -------------------------------------------------------- |
-| `page`                        | `number`            | `1`            | Two-way, 1-based; clamped to `1..pageCount` for display. |
-| `pageCount`                   | `number` (required) | -              | From `Math.ceil(total / pageSize)`.                      |
-| `size`                        | `'sm' \| 'md'`      | `md`           | 32 / 24 px at default density. Small uses the small control height on coarse pointers.                                      |
-| `siblings`                    | `number`            | `1`            | Pages on each side of the current one.                   |
-| `compact`                     | `boolean`           | `false`        | "3 / 12" between the steps (phones, card footers).       |
-| `label`                       | `string`            | `'Pagination'` | Landmark name. Different on each pagination of a page.   |
-| `previousLabel` / `nextLabel` | `string`            | English        | Localize.                                                |
-| `pageLabel`                   | `(page) => string`  | `Page ${page}` | Name of each page button.                                |
+| Name                          | Type                | Default        | Notes                                                                                  |
+| ----------------------------- | ------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `page`                        | `number`            | `1`            | Two-way, 1-based; clamped to `1..pageCount` for display.                               |
+| `pageCount`                   | `number` (required) | -              | From `Math.ceil(total / pageSize)`.                                                    |
+| `size`                        | `'sm' \| 'md'`      | `md`           | 32 / 24 px at default density. Small uses the small control height on coarse pointers. |
+| `siblings`                    | `number`            | `1`            | Pages on each side of the current one.                                                 |
+| `compact`                     | `boolean`           | `false`        | "3 / 12" between the steps (phones, card footers).                                     |
+| `label`                       | `string`            | `'Pagination'` | Landmark name. Different on each pagination of a page.                                 |
+| `previousLabel` / `nextLabel` | `string`            | English        | Localize.                                                                              |
+| `pageLabel`                   | `(page) => string`  | `Page ${page}` | Name of each page button.                                                              |
 
 Range (`vdPageRange`, pure): first and last page, siblings around the current one, ellipses for
 gaps; constant length while paging (no layout jump); an ellipsis never stands for one page.
@@ -49,11 +49,11 @@ padding preserves the full focus outline. Compact mode remains an explicit consu
 
 ## States
 
-| State                          | Reflected as                                                |
-| ------------------------------ | ----------------------------------------------------------- |
+| State                          | Reflected as                                                       |
+| ------------------------------ | ------------------------------------------------------------------ |
 | current page                   | `aria-current="page"` - raised surface, accent border, strong text |
-| hover / focus-visible / active | fill, ring, press scale                                     |
-| edge step                      | `aria-disabled="true"` - dimmed, click ignored              |
+| hover / focus-visible / active | fill, ring, press scale                                            |
+| edge step                      | `aria-disabled="true"` - dimmed, click ignored                     |
 
 ## ARIA contract
 
@@ -72,4 +72,4 @@ padding preserves the full focus outline. Compact mode remains an explicit consu
 ## Adapter notes
 
 Angular: `vd-pagination` with a `page` model. React/Vue: `<Pagination page onPageChange>`;
-`vdPageRange` is shared core.
+`vdPageRange` and `VdPageItem` are internal.

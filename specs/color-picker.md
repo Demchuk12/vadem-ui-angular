@@ -1,6 +1,6 @@
 # Color picker
 
-Status: implemented · Pattern: non-modal Popover dialog with HEX input and palette radio group
+Status: experimental · Pattern: non-modal Popover dialog with HEX input and palette radio group
 
 ## Anatomy
 

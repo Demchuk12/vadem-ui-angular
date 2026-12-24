@@ -1,6 +1,6 @@
 # Select & Combobox
 
-Status: stable · Patterns: [APG Select-Only Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/),
+Status: stable · Pattern: [APG Select-Only Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/),
 [APG Combobox with List Autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/)
 
 Focus stays on the combobox element (button / input); the active option is exposed with
@@ -135,6 +135,8 @@ targets, and a plain `ease-out` slide-up (instant under `prefers-reduced-motion:
 preserving native light dismiss and keyboard/focus contracts.
 
 ## Remote search - combobox
+
+Status: experimental.
 
 `remote` turns off local filtering: the application searches and renders the options it received.
 

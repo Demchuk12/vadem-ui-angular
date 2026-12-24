@@ -85,6 +85,8 @@ Enter/Space on a sort button sorts.
 
 ## Row link
 
+Status: experimental.
+
 `tr[vdRowLink]` adds mouse room to a link that already exists in the row: a click anywhere in the row
 activates the first `a[href]` inside it. The keyboard and screen readers use the link itself, so the
 row gets no role, name or tab stop.

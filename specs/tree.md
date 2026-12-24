@@ -1,6 +1,6 @@
 # Tree view
 
-Status: implemented · Pattern: [WAI-ARIA tree view](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)
+Status: experimental · Pattern: [WAI-ARIA tree view](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)
 
 ## Anatomy and content
 

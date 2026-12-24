@@ -1,6 +1,6 @@
 # Time input
 
-Status: stable · Pattern: native input type=time with a themed selection dialog
+Status: experimental · Pattern: native input type=time with a themed selection dialog
 
 ## Anatomy
 

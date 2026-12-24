@@ -442,6 +442,7 @@
         {{ t().catalog.title }} <span class="site-count">{{ componentCount }}</span>
       </h2>
       <p>{{ t().catalog.lead }}</p>
+      <p><span vdBadge dot variant="warning"></span>&ngsp;{{ t().catalog.statusNote }}</p>
     </div>
     <div class="site-catalog">
       @for (group of groups(); track group.key) {
@@ -451,6 +452,10 @@
             @for (item of group.items; track item.route) {
               <li>
                 <a [href]="galleryLink(item.route)" lang="en">{{ item.name }}</a>
+                @if (item.experimental) {
+                  &ngsp;<span vdBadge dot variant="warning"></span>
+                  <span class="vd-visually-hidden">{{ t().catalog.experimental }}</span>
+                }
               </li>
             }
           </ul>

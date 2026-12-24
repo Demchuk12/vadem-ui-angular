@@ -1,6 +1,6 @@
 # Badge
 
-Status: draft · Pattern: static text (no role)
+Status: stable · Pattern: static text (no role)
 
 Short status or metadata label: Manrope semibold, xs, in source casing (D140). With `dot` it
 becomes a status: the block marker plus the word in the text color, no box (D141).
@@ -14,10 +14,10 @@ becomes a status: the block marker plus the word in the text color, no box (D141
 
 ## Props
 
-| Name      | Type | Default | Notes |
-| --------- | ---- | ------- | ----- |
-| `variant` | `'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `neutral` | Subtle fill + strong text from the status family. |
-| `dot`     | `boolean` | `false` | Status style: leading block marker, no box. Success uses its text tone in dark mode. |
+| Name      | Type                                                                    | Default   | Notes                                                                                |
+| --------- | ----------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| `variant` | `'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `neutral` | Subtle fill + strong text from the status family.                                    |
+| `dot`     | `boolean`                                                               | `false`   | Status style: leading block marker, no box. Success uses its text tone in dark mode. |
 
 Labels use their natural width and wrap inside a constrained container. A status marker
 aligns to the first line even for multiline labels.

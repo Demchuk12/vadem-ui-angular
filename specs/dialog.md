@@ -85,7 +85,7 @@ to dismiss.
 (`--vd-radius-overlay`), `--vd-dialog-bg` (`--vd-color-surface-overlay`), `--vd-dialog-margin`;
 backdrop: `--vd-color-backdrop`.
 
-## Core
+## Internal core
 
 `core/sheet-drag.ts`: `new VdSheetDrag(el, { isSheet, dismissible, handleSelector, onDismiss })`
 and the pure decision `vdSheetShouldDismiss(offset, height, velocity)`. "Is a sheet" is read from

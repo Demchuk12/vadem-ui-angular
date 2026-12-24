@@ -1,36 +1,23 @@
 {
   "@vadem/ui/accordion": {
-    "exports": [
-      "VD_ACCORDION",
-      "VdAccordion",
-      "VdAccordionItem"
-    ],
+    "exports": ["VD_ACCORDION", "VdAccordion", "VdAccordionItem"],
     "classes": {
       "VdAccordion": {
         "kind": "directive",
         "selector": "[vdAccordion]",
-        "inputs": [
-          "exclusive"
-        ],
+        "inputs": ["exclusive"],
         "outputs": []
       },
       "VdAccordionItem": {
         "kind": "directive",
         "selector": "details[vdAccordionItem]",
-        "inputs": [
-          "open"
-        ],
-        "outputs": [
-          "openChange"
-        ]
+        "inputs": ["open"],
+        "outputs": ["openChange"]
       }
     }
   },
   "@vadem/ui/active-filters": {
-    "exports": [
-      "VdActiveFilter (type)",
-      "VdActiveFilters"
-    ],
+    "exports": ["VdActiveFilter (type)", "VdActiveFilters"],
     "classes": {
       "VdActiveFilters": {
         "kind": "component",
@@ -44,39 +31,28 @@
           "label",
           "removeLabel"
         ],
-        "outputs": [
-          "clearAll",
-          "filterRemove"
-        ]
+        "outputs": ["clearAll", "filterRemove"]
       }
     }
   },
   "@vadem/ui/alert-dialog": {
-    "exports": [
-      "VdAlertDialog",
-      "VdAlertDialogAction (type)"
-    ],
+    "exports": ["VdAlertDialog", "VdAlertDialogAction (type)"],
     "classes": {
       "VdAlertDialog": {
         "kind": "component",
         "selector": "vd-alert-dialog",
         "inputs": [
-          "action",
+          "action!",
           "cancelLabel",
           "confirmLabel",
-          "description",
+          "description!",
           "errorText",
           "open",
           "pendingText",
-          "title",
+          "title!",
           "variant"
         ],
-        "outputs": [
-          "actionFailed",
-          "canceled",
-          "confirmed",
-          "openChange"
-        ]
+        "outputs": ["actionFailed", "canceled", "confirmed", "openChange"]
       }
     }
   },
@@ -92,16 +68,8 @@
       "VdAlert": {
         "kind": "component",
         "selector": "[vdAlert]",
-        "inputs": [
-          "dismissible",
-          "dismissLabel",
-          "icon",
-          "layout",
-          "variant"
-        ],
-        "outputs": [
-          "dismiss"
-        ]
+        "inputs": ["dismissible", "dismissLabel", "icon", "layout", "variant"],
+        "outputs": ["dismiss"]
       },
       "VdAlertTitle": {
         "kind": "directive",
@@ -112,17 +80,14 @@
     }
   },
   "@vadem/ui/amount-input": {
-    "exports": [
-      "VdAmountInput",
-      "VdAmountInputSize (type)"
-    ],
+    "exports": ["VdAmountInput", "VdAmountInputSize (type)"],
     "classes": {
       "VdAmountInput": {
         "kind": "component",
         "selector": "vd-amount-input",
         "inputs": [
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "currency",
           "disabled",
           "errorLabel",
@@ -136,13 +101,10 @@
           "readonly",
           "required",
           "size",
-          "touchedState",
+          "touched",
           "value"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
@@ -167,45 +129,23 @@
           "options",
           "resultsText"
         ],
-        "outputs": [
-          "optionSelected"
-        ]
+        "outputs": ["optionSelected"]
       },
       "VdAutocompleteInput": {
         "kind": "directive",
         "selector": "input[vdAutocomplete]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "size",
-          "touched",
-          "vdAutocomplete"
-        ],
-        "outputs": [
-          "queryChange"
-        ]
+        "inputs": ["id", "invalid", "required", "size", "touched", "vdAutocomplete!"],
+        "outputs": ["queryChange"]
       }
     }
   },
   "@vadem/ui/avatar": {
-    "exports": [
-      "VdAvatar",
-      "VdAvatarGroup",
-      "VdAvatarSize (type)",
-      "vdInitials"
-    ],
+    "exports": ["VdAvatar", "VdAvatarGroup", "VdAvatarSize (type)", "vdInitials"],
     "classes": {
       "VdAvatar": {
         "kind": "component",
         "selector": "vd-avatar",
-        "inputs": [
-          "decorative",
-          "initials",
-          "name",
-          "size",
-          "src"
-        ],
+        "inputs": ["decorative", "initials", "name!", "size", "src"],
         "outputs": []
       },
       "VdAvatarGroup": {
@@ -217,134 +157,80 @@
     }
   },
   "@vadem/ui/badge": {
-    "exports": [
-      "VdBadge",
-      "VdBadgeVariant (type)"
-    ],
+    "exports": ["VdBadge", "VdBadgeVariant (type)"],
     "classes": {
       "VdBadge": {
         "kind": "directive",
         "selector": "[vdBadge]",
-        "inputs": [
-          "dot",
-          "variant"
-        ],
+        "inputs": ["dot", "variant"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/board": {
-    "exports": [
-      "VD_BOARD",
-      "VdBoard",
-      "VdBoardCell",
-      "VdBoardCellState (type)",
-      "VdBoardColumn"
-    ],
+    "exports": ["VD_BOARD", "VdBoard", "VdBoardCell", "VdBoardCellState (type)", "VdBoardColumn"],
     "classes": {
       "VdBoard": {
         "kind": "component",
         "selector": "vd-board",
-        "inputs": [
-          "label",
-          "rows"
-        ],
+        "inputs": ["label!", "rows"],
         "outputs": []
       },
       "VdBoardCell": {
         "kind": "component",
         "selector": "button[vdBoardCell], div[vdBoardCell]",
-        "inputs": [
-          "playedLabel",
-          "state"
-        ],
+        "inputs": ["playedLabel", "state"],
         "outputs": []
       },
       "VdBoardColumn": {
         "kind": "component",
         "selector": "vd-board-column",
-        "inputs": [
-          "heading"
-        ],
+        "inputs": ["heading!"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/breadcrumbs": {
-    "exports": [
-      "VdBreadcrumbs"
-    ],
+    "exports": ["VdBreadcrumbs"],
     "classes": {
       "VdBreadcrumbs": {
         "kind": "directive",
         "selector": "nav[vdBreadcrumbs]",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/bulk-bar": {
-    "exports": [
-      "VdBulkBar"
-    ],
+    "exports": ["VdBulkBar"],
     "classes": {
       "VdBulkBar": {
         "kind": "component",
         "selector": "vd-bulk-bar",
-        "inputs": [
-          "clearLabel",
-          "count",
-          "label",
-          "selectionLabel",
-          "showClear",
-          "sticky"
-        ],
-        "outputs": [
-          "clear"
-        ]
+        "inputs": ["clearLabel", "count!", "label", "selectionLabel", "showClear", "sticky"],
+        "outputs": ["clear"]
       }
     }
   },
   "@vadem/ui/button": {
-    "exports": [
-      "VdButton",
-      "VdButtonSize (type)",
-      "VdButtonVariant (type)"
-    ],
+    "exports": ["VdButton", "VdButtonSize (type)", "VdButtonVariant (type)"],
     "classes": {
       "VdButton": {
         "kind": "component",
         "selector": "button[vdButton], a[vdButton]",
-        "inputs": [
-          "disabled",
-          "iconOnly",
-          "loading",
-          "pressed",
-          "size",
-          "type",
-          "variant"
-        ],
+        "inputs": ["disabled", "iconOnly", "loading", "pressed", "size", "type", "variant"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/buzzer": {
-    "exports": [
-      "VdBuzzer",
-      "VdBuzzerState (type)"
-    ],
+    "exports": ["VdBuzzer", "VdBuzzerState (type)"],
     "classes": {
       "VdBuzzer": {
         "kind": "component",
         "selector": "button[vdBuzzer]",
-        "inputs": [
-          "state"
-        ],
-        "outputs": [
-          "buzz"
-        ]
+        "inputs": ["state"],
+        "outputs": ["buzz"]
       }
     }
   },
@@ -353,17 +239,14 @@
       "vdAddDays",
       "vdAddMonths",
       "VdCalendar",
-      "VdCalendarDay (type)",
       "vdCalendarKey",
       "vdClampDate",
-      "vdDateOrder",
       "VdDatePicker",
       "VdDatePickerSize (type)",
       "vdFirstDayOfWeek",
       "vdFormatDate",
       "vdFormatShort",
       "VdIsoDate (type)",
-      "vdMonthGrid",
       "vdParseDate",
       "vdParseIso",
       "vdToday",
@@ -387,16 +270,13 @@
           "selectionMode",
           "value"
         ],
-        "outputs": [
-          "dateSelected",
-          "valueChange"
-        ]
+        "outputs": ["dateSelected", "valueChange"]
       },
       "VdDatePicker": {
         "kind": "component",
         "selector": "vd-date-picker",
         "inputs": [
-          "ariaLabel",
+          "aria-label",
           "dateDisabled",
           "dialogLabel",
           "disabled",
@@ -415,9 +295,7 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "valueChange"
-        ]
+        "outputs": ["valueChange"]
       }
     }
   },
@@ -436,10 +314,7 @@
       "VdCard": {
         "kind": "directive",
         "selector": "[vdCard]",
-        "inputs": [
-          "interactive",
-          "variant"
-        ],
+        "inputs": ["interactive", "variant"],
         "outputs": []
       },
       "VdCardDescription": {
@@ -475,9 +350,7 @@
     }
   },
   "@vadem/ui/character-count": {
-    "exports": [
-      "VdCharacterCount"
-    ],
+    "exports": ["VdCharacterCount"],
     "classes": {
       "VdCharacterCount": {
         "kind": "component",
@@ -498,34 +371,16 @@
   },
   "@vadem/ui/chart": {
     "exports": [
-      "vdArcPath",
-      "vdAreaPath",
-      "VdBand (type)",
-      "vdBands",
       "VdBarChart",
       "VdBarOrientation (type)",
-      "vdBarPath",
       "VdChartFormat (type)",
       "VdChartFrame",
       "VdChartKind (type)",
       "VdChartRange (type)",
       "VdChartSeries (type)",
-      "vdDonutAngles",
       "VdDonutChart",
-      "VdDonutSlice (type)",
-      "vdDonutSlices",
-      "vdExtent",
-      "vdLinearScale",
-      "VdLinearScale (type)",
       "VdLineChart",
-      "vdLinePath",
-      "vdNearestIndex",
-      "vdNiceTicks",
-      "VdPoint (type)",
-      "vdRangeNotes",
-      "VdSparkline",
-      "vdStack",
-      "VdStackSegment (type)"
+      "VdSparkline"
     ],
     "classes": {
       "VdBarChart": {
@@ -543,7 +398,7 @@
           "orientation",
           "series",
           "stacked",
-          "title"
+          "title!"
         ],
         "outputs": []
       },
@@ -562,13 +417,11 @@
           "rangeLabel",
           "series",
           "tableLabel",
-          "title",
+          "title!",
           "tooltipX",
           "tooltipY"
         ],
-        "outputs": [
-          "pointerLeave"
-        ]
+        "outputs": ["pointerLeave"]
       },
       "VdDonutChart": {
         "kind": "component",
@@ -581,7 +434,7 @@
           "loading",
           "maxSlices",
           "otherLabel",
-          "title",
+          "title!",
           "totalLabel",
           "values"
         ],
@@ -602,7 +455,7 @@
           "rangeLabel",
           "ranges",
           "series",
-          "title",
+          "title!",
           "zero"
         ],
         "outputs": []
@@ -610,51 +463,32 @@
       "VdSparkline": {
         "kind": "component",
         "selector": "vd-sparkline",
-        "inputs": [
-          "format",
-          "label",
-          "trendSummary",
-          "values"
-        ],
+        "inputs": ["format", "label!", "trendSummary", "values"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/checkbox": {
-    "exports": [
-      "VdCheckbox"
-    ],
+    "exports": ["VdCheckbox"],
     "classes": {
       "VdCheckbox": {
         "kind": "directive",
         "selector": "input[type=checkbox][vdCheckbox]",
-        "inputs": [
-          "id",
-          "indeterminate",
-          "invalid",
-          "required",
-          "touched"
-        ],
-        "outputs": [
-          "indeterminateChange"
-        ]
+        "inputs": ["id", "indeterminate", "invalid", "required", "touched"],
+        "outputs": ["indeterminateChange"]
       }
     }
   },
   "@vadem/ui/color-picker": {
-    "exports": [
-      "VdColorPicker",
-      "VdColorPickerSize (type)",
-      "VdColorSwatch (type)"
-    ],
+    "exports": ["VdColorPicker", "VdColorPickerSize (type)", "VdColorSwatch (type)"],
     "classes": {
       "VdColorPicker": {
         "kind": "component",
         "selector": "vd-color-picker",
         "inputs": [
           "applyLabel",
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "disabled",
           "errorLabel",
           "hexLabel",
@@ -669,10 +503,7 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
@@ -698,11 +529,7 @@
           "placeholder",
           "query"
         ],
-        "outputs": [
-          "dismissed",
-          "queryChange",
-          "selected"
-        ]
+        "outputs": ["dismissed", "queryChange", "selected"]
       },
       "VdCommandDescription": {
         "kind": "directive",
@@ -713,15 +540,8 @@
       "VdCommandItem": {
         "kind": "component",
         "selector": "vd-command-item",
-        "inputs": [
-          "disabled",
-          "keywords",
-          "label",
-          "value"
-        ],
-        "outputs": [
-          "selected"
-        ]
+        "inputs": ["disabled", "keywords", "label!", "value!"],
+        "outputs": ["selected"]
       },
       "VdCommandShortcut": {
         "kind": "directive",
@@ -732,9 +552,7 @@
     }
   },
   "@vadem/ui/copy-button": {
-    "exports": [
-      "VdCopyButton"
-    ],
+    "exports": ["VdCopyButton"],
     "classes": {
       "VdCopyButton": {
         "kind": "component",
@@ -748,22 +566,15 @@
           "iconOnly",
           "label",
           "size",
-          "value",
+          "value!",
           "variant"
         ],
-        "outputs": [
-          "copied",
-          "copyFailed"
-        ]
+        "outputs": ["copied", "copyFailed"]
       }
     }
   },
   "@vadem/ui/date-range-picker": {
-    "exports": [
-      "VdDateRange (type)",
-      "VdDateRangePicker",
-      "VdDateRangePickerSize (type)"
-    ],
+    "exports": ["VdDateRange (type)", "VdDateRangePicker", "VdDateRangePickerSize (type)"],
     "classes": {
       "VdDateRangePicker": {
         "kind": "component",
@@ -791,25 +602,17 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
   "@vadem/ui/description-list": {
-    "exports": [
-      "VdDescriptionList",
-      "VdDescriptionListLayout (type)"
-    ],
+    "exports": ["VdDescriptionList", "VdDescriptionListLayout (type)"],
     "classes": {
       "VdDescriptionList": {
         "kind": "directive",
         "selector": "dl[vdDescriptionList]",
-        "inputs": [
-          "layout"
-        ],
+        "inputs": ["layout"],
         "outputs": []
       }
     }
@@ -817,40 +620,22 @@
   "@vadem/ui/dialog": {
     "exports": [
       "VD_DIALOG",
-      "VD_SHEET_DISMISS_DISTANCE",
-      "VD_SHEET_DISMISS_VELOCITY",
-      "VD_SHEET_DRAG_THRESHOLD",
       "VdDialog",
       "VdDialogBody",
       "VdDialogClose",
-      "VdDialogController",
-      "VdDialogControllerOptions (type)",
       "VdDialogDescription",
       "VdDialogFooter",
       "VdDialogHeader",
       "VdDialogPlacement (type)",
       "VdDialogSize (type)",
-      "VdDialogTitle",
-      "vdIsOutside",
-      "VdSheetDrag",
-      "VdSheetDragOptions (type)",
-      "vdSheetShouldDismiss",
-      "vdViewportGutters"
+      "VdDialogTitle"
     ],
     "classes": {
       "VdDialog": {
         "kind": "directive",
         "selector": "dialog[vdDialog]",
-        "inputs": [
-          "dismissible",
-          "open",
-          "placement",
-          "size"
-        ],
-        "outputs": [
-          "closed",
-          "openChange"
-        ]
+        "inputs": ["dismissible", "open", "placement", "size"],
+        "outputs": ["closed", "openChange"]
       },
       "VdDialogBody": {
         "kind": "directive",
@@ -861,9 +646,7 @@
       "VdDialogClose": {
         "kind": "directive",
         "selector": "button[vdDialogClose]",
-        "inputs": [
-          "vdDialogClose"
-        ],
+        "inputs": ["vdDialogClose"],
         "outputs": []
       },
       "VdDialogDescription": {
@@ -905,21 +688,13 @@
       "VdDropzone": {
         "kind": "directive",
         "selector": "label[vdDropzone]",
-        "inputs": [
-          "maxSize"
-        ],
-        "outputs": [
-          "filesRejected",
-          "filesSelected"
-        ]
+        "inputs": ["maxSize"],
+        "outputs": ["filesRejected", "filesSelected"]
       }
     }
   },
   "@vadem/ui/editable-text": {
-    "exports": [
-      "VdEditableText",
-      "VdEditableTextSave (type)"
-    ],
+    "exports": ["VdEditableText", "VdEditableTextSave (type)"],
     "classes": {
       "VdEditableText": {
         "kind": "component",
@@ -930,7 +705,7 @@
           "editLabel",
           "emptyText",
           "hint",
-          "label",
+          "label!",
           "maxLength",
           "required",
           "requiredText",
@@ -942,10 +717,7 @@
           "tooLongText",
           "value"
         ],
-        "outputs": [
-          "saveFailed",
-          "valueChange"
-        ]
+        "outputs": ["saveFailed", "valueChange"]
       }
     }
   },
@@ -961,10 +733,7 @@
       "VdEmptyState": {
         "kind": "component",
         "selector": "[vdEmptyState]",
-        "inputs": [
-          "icon",
-          "size"
-        ],
+        "inputs": ["icon", "size"],
         "outputs": []
       },
       "VdEmptyStateDescription": {
@@ -982,23 +751,13 @@
     }
   },
   "@vadem/ui/expandable-text": {
-    "exports": [
-      "VdExpandableText"
-    ],
+    "exports": ["VdExpandableText"],
     "classes": {
       "VdExpandableText": {
         "kind": "component",
         "selector": "vd-expandable-text",
-        "inputs": [
-          "collapseLabel",
-          "expanded",
-          "expandLabel",
-          "previewLength",
-          "text"
-        ],
-        "outputs": [
-          "expandedChange"
-        ]
+        "inputs": ["collapseLabel", "expanded", "expandLabel", "previewLength", "text!"],
+        "outputs": ["expandedChange"]
       }
     }
   },
@@ -1026,42 +785,25 @@
       "VdField": {
         "kind": "component",
         "selector": "vd-field",
-        "inputs": [
-          "descriptionIds",
-          "error",
-          "hint",
-          "label"
-        ],
+        "inputs": ["descriptionIds", "error", "hint", "label"],
         "outputs": []
       },
       "VdFieldControlBase": {
         "kind": "directive",
         "selector": "never",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "touched"],
         "outputs": []
       },
       "VdFieldset": {
         "kind": "component",
         "selector": "fieldset[vdFieldset]",
-        "inputs": [
-          "error",
-          "hint",
-          "legend",
-          "orientation"
-        ],
+        "inputs": ["error", "hint", "legend", "orientation"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/file-preview": {
-    "exports": [
-      "VdFilePreview"
-    ],
+    "exports": ["VdFilePreview"],
     "classes": {
       "VdFilePreview": {
         "kind": "component",
@@ -1080,9 +822,7 @@
           "titleText",
           "unsupportedText"
         ],
-        "outputs": [
-          "openChange"
-        ]
+        "outputs": ["openChange"]
       }
     }
   },
@@ -1096,58 +836,34 @@
     "classes": {}
   },
   "@vadem/ui/form-error-summary": {
-    "exports": [
-      "VdFormError (type)",
-      "VdFormErrorSummary"
-    ],
+    "exports": ["VdFormError (type)", "VdFormErrorSummary"],
     "classes": {
       "VdFormErrorSummary": {
         "kind": "component",
         "selector": "vd-form-error-summary",
-        "inputs": [
-          "description",
-          "errors",
-          "title"
-        ],
+        "inputs": ["description", "errors", "title"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/icon": {
-    "exports": [
-      "VD_ICON_NAMES",
-      "VdIcon",
-      "VdIconName (type)"
-    ],
+    "exports": ["VD_ICON_NAMES", "VdIcon", "VdIconName (type)"],
     "classes": {
       "VdIcon": {
         "kind": "component",
         "selector": "vd-icon",
-        "inputs": [
-          "label",
-          "name"
-        ],
+        "inputs": ["label", "name!"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/input": {
-    "exports": [
-      "VdInput",
-      "VdInputGroup",
-      "VdInputSize (type)"
-    ],
+    "exports": ["VdInput", "VdInputGroup", "VdInputSize (type)"],
     "classes": {
       "VdInput": {
         "kind": "directive",
         "selector": "input[vdInput], textarea[vdInput]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "size",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "size", "touched"],
         "outputs": []
       },
       "VdInputGroup": {
@@ -1173,10 +889,7 @@
       "VdItem": {
         "kind": "component",
         "selector": "li[vdItem]",
-        "inputs": [
-          "unread",
-          "unreadLabel"
-        ],
+        "inputs": ["unread", "unreadLabel"],
         "outputs": []
       },
       "VdItemDescription": {
@@ -1185,12 +898,7 @@
         "inputs": [],
         "outputs": []
       },
-      "VdItemEnd": {
-        "kind": "directive",
-        "selector": "[vdItemEnd]",
-        "inputs": [],
-        "outputs": []
-      },
+      "VdItemEnd": { "kind": "directive", "selector": "[vdItemEnd]", "inputs": [], "outputs": [] },
       "VdItemLink": {
         "kind": "directive",
         "selector": "a[vdItemLink], button[vdItemLink]",
@@ -1200,9 +908,7 @@
       "VdItemList": {
         "kind": "directive",
         "selector": "ul[vdItemList], ol[vdItemList]",
-        "inputs": [
-          "divided"
-        ],
+        "inputs": ["divided"],
         "outputs": []
       },
       "VdItemMedia": {
@@ -1252,9 +958,7 @@
           "moveToText",
           "upText"
         ],
-        "outputs": [
-          "cardMove"
-        ]
+        "outputs": ["cardMove"]
       },
       "VdKanbanCard": {
         "kind": "directive",
@@ -1271,23 +975,12 @@
     }
   },
   "@vadem/ui/kbd": {
-    "exports": [
-      "vdDetectPlatform",
-      "VdKbd",
-      "vdParseShortcut",
-      "VdPlatform (type)",
-      "vdShortcutAria",
-      "VdShortcutKey (type)"
-    ],
+    "exports": ["vdDetectPlatform", "VdKbd", "VdPlatform (type)", "vdShortcutAria"],
     "classes": {
       "VdKbd": {
         "kind": "component",
         "selector": "vd-kbd",
-        "inputs": [
-          "keys",
-          "platform",
-          "thenLabel"
-        ],
+        "inputs": ["keys!", "platform", "thenLabel"],
         "outputs": []
       }
     }
@@ -1324,15 +1017,7 @@
       "VdLeaderboardRow": {
         "kind": "component",
         "selector": "li[vdLeaderboardRow]",
-        "inputs": [
-          "change",
-          "current",
-          "inactive",
-          "name",
-          "negative",
-          "rank",
-          "score"
-        ],
+        "inputs": ["change", "current", "inactive", "name!", "negative", "rank!", "score!"],
         "outputs": []
       }
     }
@@ -1355,8 +1040,6 @@
       "VD_MENU",
       "VdContextMenu",
       "VdMenu",
-      "VdMenuController",
-      "VdMenuControllerOptions (type)",
       "VdMenuItem",
       "VdMenuItemVariant (type)",
       "VdMenuLabel",
@@ -1367,27 +1050,14 @@
       "VdContextMenu": {
         "kind": "directive",
         "selector": "[vdContextMenu]",
-        "inputs": [
-          "label",
-          "vdContextMenu"
-        ],
-        "outputs": [
-          "opened"
-        ]
+        "inputs": ["label", "vdContextMenu!"],
+        "outputs": ["opened"]
       },
-      "VdMenu": {
-        "kind": "directive",
-        "selector": "[vdMenu]",
-        "inputs": [],
-        "outputs": []
-      },
+      "VdMenu": { "kind": "directive", "selector": "[vdMenu]", "inputs": [], "outputs": [] },
       "VdMenuItem": {
         "kind": "directive",
         "selector": "button[vdMenuItem], a[vdMenuItem]",
-        "inputs": [
-          "disabled",
-          "variant"
-        ],
+        "inputs": ["disabled", "variant"],
         "outputs": []
       },
       "VdMenuLabel": {
@@ -1405,20 +1075,13 @@
       "VdMenuTrigger": {
         "kind": "directive",
         "selector": "button[vdMenuTrigger]",
-        "inputs": [
-          "vdMenuTrigger"
-        ],
+        "inputs": ["vdMenuTrigger!"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/navigation-list": {
-    "exports": [
-      "VD_NAVIGATION_LIST",
-      "VdNavigationLabel",
-      "VdNavigationLink",
-      "VdNavigationList"
-    ],
+    "exports": ["VD_NAVIGATION_LIST", "VdNavigationLabel", "VdNavigationLink", "VdNavigationList"],
     "classes": {
       "VdNavigationLabel": {
         "kind": "directive",
@@ -1435,59 +1098,35 @@
       "VdNavigationList": {
         "kind": "directive",
         "selector": "nav[vdNavigationList]",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/number-input": {
-    "exports": [
-      "VD_NUMBER_INPUT",
-      "VdNumberInput",
-      "VdNumberInputGroup"
-    ],
+    "exports": ["VD_NUMBER_INPUT", "VdNumberInput", "VdNumberInputGroup"],
     "classes": {
       "VdNumberInput": {
         "kind": "directive",
         "selector": "input[type=number][vdNumberInput]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "size",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "size", "touched"],
         "outputs": []
       },
       "VdNumberInputGroup": {
         "kind": "component",
         "selector": "vd-number-input",
-        "inputs": [
-          "decreaseLabel",
-          "increaseLabel"
-        ],
+        "inputs": ["decreaseLabel", "increaseLabel"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/otp-input": {
-    "exports": [
-      "VdOtpInput"
-    ],
+    "exports": ["VdOtpInput"],
     "classes": {
       "VdOtpInput": {
         "kind": "directive",
         "selector": "input[vdOtpInput]",
-        "inputs": [
-          "id",
-          "invalid",
-          "length",
-          "required",
-          "size",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "length", "required", "size", "touched"],
         "outputs": []
       }
     }
@@ -1535,12 +1174,7 @@
     }
   },
   "@vadem/ui/pagination": {
-    "exports": [
-      "VdPageItem (type)",
-      "vdPageRange",
-      "VdPagination",
-      "VdPaginationSize (type)"
-    ],
+    "exports": ["VdPagination", "VdPaginationSize (type)"],
     "classes": {
       "VdPagination": {
         "kind": "component",
@@ -1550,69 +1184,46 @@
           "label",
           "nextLabel",
           "page",
-          "pageCount",
+          "pageCount!",
           "pageLabel",
           "previousLabel",
           "siblings",
           "size"
         ],
-        "outputs": [
-          "pageChange"
-        ]
+        "outputs": ["pageChange"]
       }
     }
   },
   "@vadem/ui/password-input": {
-    "exports": [
-      "VD_PASSWORD_INPUT",
-      "VdPasswordInput",
-      "VdPasswordInputGroup"
-    ],
+    "exports": ["VD_PASSWORD_INPUT", "VdPasswordInput", "VdPasswordInputGroup"],
     "classes": {
       "VdPasswordInput": {
         "kind": "directive",
         "selector": "input[vdPasswordInput]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "size",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "size", "touched"],
         "outputs": []
       },
       "VdPasswordInputGroup": {
         "kind": "component",
         "selector": "vd-password-input",
-        "inputs": [
-          "revealLabel"
-        ],
+        "inputs": ["revealLabel"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/popover": {
-    "exports": [
-      "VD_POPOVER",
-      "VdPopover",
-      "VdPopoverPlacement (type)",
-      "VdPopoverTrigger"
-    ],
+    "exports": ["VD_POPOVER", "VdPopover", "VdPopoverPlacement (type)", "VdPopoverTrigger"],
     "classes": {
       "VdPopover": {
         "kind": "directive",
         "selector": "[vdPopover]",
-        "inputs": [
-          "placement"
-        ],
+        "inputs": ["placement"],
         "outputs": []
       },
       "VdPopoverTrigger": {
         "kind": "directive",
         "selector": "button[vdPopoverTrigger]",
-        "inputs": [
-          "vdPopoverTrigger"
-        ],
+        "inputs": ["vdPopoverTrigger!"],
         "outputs": []
       }
     }
@@ -1630,58 +1241,36 @@
       "VdMeter": {
         "kind": "directive",
         "selector": "meter[vdMeter]",
-        "inputs": [
-          "size"
-        ],
+        "inputs": ["size"],
         "outputs": []
       },
       "VdProgress": {
         "kind": "directive",
         "selector": "progress[vdProgress]",
-        "inputs": [
-          "size",
-          "variant"
-        ],
+        "inputs": ["size", "variant"],
         "outputs": []
       },
       "VdProgressRing": {
         "kind": "component",
         "selector": "vd-progress-ring",
-        "inputs": [
-          "label",
-          "max",
-          "showValue",
-          "size",
-          "value",
-          "variant"
-        ],
+        "inputs": ["label", "max", "showValue", "size", "value", "variant"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/radio": {
-    "exports": [
-      "VdRadio"
-    ],
+    "exports": ["VdRadio"],
     "classes": {
       "VdRadio": {
         "kind": "directive",
         "selector": "input[type=radio][vdRadio]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "touched"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/range-slider": {
-    "exports": [
-      "VdRangeSlider",
-      "VdRangeValue (type)"
-    ],
+    "exports": ["VdRangeSlider", "VdRangeValue (type)"],
     "classes": {
       "VdRangeSlider": {
         "kind": "component",
@@ -1689,7 +1278,7 @@
         "inputs": [
           "disabled",
           "invalid",
-          "label",
+          "label!",
           "lowerLabel",
           "maxValue",
           "minValue",
@@ -1701,18 +1290,12 @@
           "value",
           "valueText"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
   "@vadem/ui/rating": {
-    "exports": [
-      "VdRating",
-      "VdRatingSize (type)"
-    ],
+    "exports": ["VdRating", "VdRatingSize (type)"],
     "classes": {
       "VdRating": {
         "kind": "component",
@@ -1720,7 +1303,7 @@
         "inputs": [
           "disabled",
           "invalid",
-          "label",
+          "label!",
           "readonly",
           "required",
           "size",
@@ -1728,10 +1311,7 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
@@ -1746,23 +1326,13 @@
       "VdRelativeTime": {
         "kind": "component",
         "selector": "time[vdRelativeTime]",
-        "inputs": [
-          "justNowText",
-          "locale",
-          "now",
-          "unknownText",
-          "vdRelativeTime"
-        ],
+        "inputs": ["justNowText", "locale", "now!", "unknownText", "vdRelativeTime"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/reorder-list": {
-    "exports": [
-      "VdReorderList",
-      "VdReorderListChange (type)",
-      "VdReorderListItem (type)"
-    ],
+    "exports": ["VdReorderList", "VdReorderListChange (type)", "VdReorderListItem (type)"],
     "classes": {
       "VdReorderList": {
         "kind": "component",
@@ -1779,10 +1349,7 @@
           "movedText",
           "upText"
         ],
-        "outputs": [
-          "itemsChange",
-          "reordered"
-        ]
+        "outputs": ["itemsChange", "reordered"]
       }
     }
   },
@@ -1833,92 +1400,52 @@
           "views",
           "weekText"
         ],
-        "outputs": [
-          "dateChange",
-          "eventActivate",
-          "eventChange",
-          "slotActivate",
-          "viewChange"
-        ]
+        "outputs": ["dateChange", "eventActivate", "eventChange", "slotActivate", "viewChange"]
       }
     }
   },
   "@vadem/ui/scroll-area": {
-    "exports": [
-      "VdScrollArea"
-    ],
+    "exports": ["VdScrollArea"],
     "classes": {
       "VdScrollArea": {
         "kind": "directive",
         "selector": "[vdScrollArea]",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label!"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/search-input": {
-    "exports": [
-      "VD_SEARCH_INPUT",
-      "VdSearchInput",
-      "VdSearchInputGroup"
-    ],
+    "exports": ["VD_SEARCH_INPUT", "VdSearchInput", "VdSearchInputGroup"],
     "classes": {
       "VdSearchInput": {
         "kind": "directive",
         "selector": "input[type=search][vdSearchInput]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "size",
-          "touched"
-        ],
-        "outputs": [
-          "cleared"
-        ]
+        "inputs": ["id", "invalid", "required", "size", "touched"],
+        "outputs": ["cleared"]
       },
       "VdSearchInputGroup": {
         "kind": "component",
         "selector": "vd-search-input",
-        "inputs": [
-          "clearLabel",
-          "loading",
-          "loadingLabel"
-        ],
+        "inputs": ["clearLabel", "loading", "loadingLabel"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/segmented": {
-    "exports": [
-      "VdSegment",
-      "VdSegmented",
-      "VdSegmentedSize (type)"
-    ],
+    "exports": ["VdSegment", "VdSegmented", "VdSegmentedSize (type)"],
     "classes": {
       "VdSegment": {
         "kind": "component",
         "selector": "vd-segment",
-        "inputs": [
-          "ariaLabel",
-          "disabled",
-          "value"
-        ],
+        "inputs": ["aria-label", "disabled", "value!"],
         "outputs": []
       },
       "VdSegmented": {
         "kind": "component",
         "selector": "vd-segmented",
-        "inputs": [
-          "disabled",
-          "size",
-          "value"
-        ],
-        "outputs": [
-          "valueChange"
-        ]
+        "inputs": ["disabled", "size", "value"],
+        "outputs": ["valueChange"]
       }
     }
   },
@@ -1936,8 +1463,8 @@
         "kind": "component",
         "selector": "vd-combobox",
         "inputs": [
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "disabled",
           "emptyText",
           "errorText",
@@ -1952,17 +1479,14 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "queryChange",
-          "valueChange"
-        ]
+        "outputs": ["queryChange", "valueChange"]
       },
       "VdMultiSelect": {
         "kind": "component",
         "selector": "vd-multi-select",
         "inputs": [
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "disabled",
           "emptyText",
           "invalid",
@@ -1974,34 +1498,26 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "valueChange"
-        ]
+        "outputs": ["valueChange"]
       },
       "VdOption": {
         "kind": "component",
         "selector": "vd-option",
-        "inputs": [
-          "disabled",
-          "label",
-          "value"
-        ],
+        "inputs": ["disabled", "label", "value!"],
         "outputs": []
       },
       "VdOptionGroup": {
         "kind": "component",
         "selector": "vd-option-group",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label!"],
         "outputs": []
       },
       "VdSelect": {
         "kind": "component",
         "selector": "vd-select",
         "inputs": [
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "disabled",
           "emptyText",
           "invalid",
@@ -2011,9 +1527,7 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "valueChange"
-        ]
+        "outputs": ["valueChange"]
       }
     }
   },
@@ -2035,14 +1549,8 @@
       "VdSidebarLayout": {
         "kind": "component",
         "selector": "vd-sidebar-layout",
-        "inputs": [
-          "closeLabel",
-          "collapsed",
-          "label"
-        ],
-        "outputs": [
-          "collapsedChange"
-        ]
+        "inputs": ["closeLabel", "collapsed", "label"],
+        "outputs": ["collapsedChange"]
       },
       "VdSidebarToggle": {
         "kind": "directive",
@@ -2053,91 +1561,52 @@
     }
   },
   "@vadem/ui/skeleton": {
-    "exports": [
-      "VdSkeleton",
-      "VdSkeletonShape (type)",
-      "VdSkeletonSize (type)"
-    ],
+    "exports": ["VdSkeleton", "VdSkeletonShape (type)", "VdSkeletonSize (type)"],
     "classes": {
       "VdSkeleton": {
         "kind": "directive",
         "selector": "[vdSkeleton]",
-        "inputs": [
-          "animated",
-          "shape",
-          "size"
-        ],
+        "inputs": ["animated", "shape", "size"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/slider": {
-    "exports": [
-      "VdSlider",
-      "vdSliderFill"
-    ],
+    "exports": ["VdSlider"],
     "classes": {
       "VdSlider": {
         "kind": "directive",
         "selector": "input[type=range][vdSlider]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "touched"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/splitter": {
-    "exports": [
-      "VD_SPLITTER",
-      "VdSplitter",
-      "VdSplitterHandle",
-      "VdSplitterPane"
-    ],
+    "exports": ["VD_SPLITTER", "VdSplitter", "VdSplitterHandle", "VdSplitterPane"],
     "classes": {
       "VdSplitter": {
         "kind": "directive",
         "selector": "[vdSplitter]",
-        "inputs": [
-          "disabled",
-          "max",
-          "min",
-          "orientation",
-          "step",
-          "value"
-        ],
-        "outputs": [
-          "valueChange"
-        ]
+        "inputs": ["disabled", "max", "min", "orientation", "step", "value"],
+        "outputs": ["valueChange"]
       },
       "VdSplitterHandle": {
         "kind": "directive",
         "selector": "[vdSplitterHandle]",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label!"],
         "outputs": []
       },
       "VdSplitterPane": {
         "kind": "directive",
         "selector": "[vdSplitterPane]",
-        "inputs": [
-          "id"
-        ],
+        "inputs": ["id"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/stat": {
-    "exports": [
-      "VdStat",
-      "VdStatSentiment (type)",
-      "VdStatSize (type)",
-      "VdStatTrend (type)"
-    ],
+    "exports": ["VdStat", "VdStatSentiment (type)", "VdStatSize (type)", "VdStatTrend (type)"],
     "classes": {
       "VdStat": {
         "kind": "component",
@@ -2147,7 +1616,7 @@
           "decreaseLabel",
           "delta",
           "increaseLabel",
-          "label",
+          "label!",
           "loading",
           "sentiment",
           "size",
@@ -2172,12 +1641,7 @@
       "VdStep": {
         "kind": "component",
         "selector": "button[vdStep]",
-        "inputs": [
-          "completed",
-          "disabled",
-          "invalid",
-          "value"
-        ],
+        "inputs": ["completed", "disabled", "invalid", "value!"],
         "outputs": []
       },
       "VdStepDescription": {
@@ -2189,17 +1653,8 @@
       "VdStepper": {
         "kind": "directive",
         "selector": "nav[vdStepper]",
-        "inputs": [
-          "completedLabel",
-          "disabled",
-          "errorLabel",
-          "label",
-          "orientation",
-          "value"
-        ],
-        "outputs": [
-          "valueChange"
-        ]
+        "inputs": ["completedLabel", "disabled", "errorLabel", "label", "orientation", "value"],
+        "outputs": ["valueChange"]
       },
       "VdStepTitle": {
         "kind": "directive",
@@ -2210,37 +1665,23 @@
     }
   },
   "@vadem/ui/switch": {
-    "exports": [
-      "VdSwitch"
-    ],
+    "exports": ["VdSwitch"],
     "classes": {
       "VdSwitch": {
         "kind": "directive",
         "selector": "input[type=checkbox][vdSwitch]",
-        "inputs": [
-          "id",
-          "invalid",
-          "required",
-          "touched"
-        ],
+        "inputs": ["id", "invalid", "required", "touched"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/tab-bar": {
-    "exports": [
-      "VD_TAB_BAR",
-      "VdTabBar",
-      "VdTabBarAction",
-      "VdTabBarItem"
-    ],
+    "exports": ["VD_TAB_BAR", "VdTabBar", "VdTabBarAction", "VdTabBarItem"],
     "classes": {
       "VdTabBar": {
         "kind": "directive",
         "selector": "nav[vdTabBar]",
-        "inputs": [
-          "sticky"
-        ],
+        "inputs": ["sticky"],
         "outputs": []
       },
       "VdTabBarAction": {
@@ -2281,24 +1722,13 @@
       "VdDataTable": {
         "kind": "directive",
         "selector": "[vdDataTable]",
-        "inputs": [
-          "columnOffset",
-          "columns",
-          "hiddenColumns",
-          "rowIds",
-          "selected"
-        ],
-        "outputs": [
-          "hiddenColumnsChange",
-          "selectedChange"
-        ]
+        "inputs": ["columnOffset", "columns", "hiddenColumns", "rowIds", "selected"],
+        "outputs": ["hiddenColumnsChange", "selectedChange"]
       },
       "VdRow": {
         "kind": "directive",
         "selector": "tr[vdRow]",
-        "inputs": [
-          "selected"
-        ],
+        "inputs": ["selected"],
         "outputs": []
       },
       "VdRowLink": {
@@ -2310,29 +1740,19 @@
       "VdSortHeader": {
         "kind": "component",
         "selector": "th[vdSortHeader]",
-        "inputs": [
-          "vdSortHeader"
-        ],
+        "inputs": ["vdSortHeader!"],
         "outputs": []
       },
       "VdTable": {
         "kind": "directive",
         "selector": "table[vdTable]",
-        "inputs": [
-          "size",
-          "sort",
-          "stickyHeader"
-        ],
-        "outputs": [
-          "sortChange"
-        ]
+        "inputs": ["size", "sort", "stickyHeader"],
+        "outputs": ["sortChange"]
       },
       "VdTableColumn": {
         "kind": "directive",
         "selector": "th[vdTableColumn], td[vdTableColumn]",
-        "inputs": [
-          "vdTableColumn"
-        ],
+        "inputs": ["vdTableColumn!"],
         "outputs": []
       },
       "VdTableEmpty": {
@@ -2352,11 +1772,6 @@
   "@vadem/ui/tabs": {
     "exports": [
       "VD_TABS",
-      "VdDirection (type)",
-      "vdIsActivationKey",
-      "VdOrientation (type)",
-      "VdRovingOptions (type)",
-      "vdRovingTarget",
       "VdTab",
       "VdTabList",
       "VdTabPanel",
@@ -2368,46 +1783,26 @@
       "VdTab": {
         "kind": "directive",
         "selector": "button[vdTab]",
-        "inputs": [
-          "disabled",
-          "value"
-        ],
+        "inputs": ["disabled", "value!"],
         "outputs": []
       },
-      "VdTabList": {
-        "kind": "directive",
-        "selector": "[vdTabList]",
-        "inputs": [],
-        "outputs": []
-      },
+      "VdTabList": { "kind": "directive", "selector": "[vdTabList]", "inputs": [], "outputs": [] },
       "VdTabPanel": {
         "kind": "directive",
         "selector": "[vdTabPanel]",
-        "inputs": [
-          "value"
-        ],
+        "inputs": ["value!"],
         "outputs": []
       },
       "VdTabs": {
         "kind": "component",
         "selector": "vd-tabs",
-        "inputs": [
-          "activation",
-          "orientation",
-          "value",
-          "variant"
-        ],
-        "outputs": [
-          "valueChange"
-        ]
+        "inputs": ["activation", "orientation", "value", "variant"],
+        "outputs": ["valueChange"]
       }
     }
   },
   "@vadem/ui/tag-input": {
-    "exports": [
-      "VdTagInput",
-      "VdTagInputSize (type)"
-    ],
+    "exports": ["VdTagInput", "VdTagInputSize (type)"],
     "classes": {
       "VdTagInput": {
         "kind": "component",
@@ -2415,8 +1810,8 @@
         "inputs": [
           "addedMessage",
           "addLabel",
-          "ariaLabel",
-          "ariaLabelledby",
+          "aria-label",
+          "aria-labelledby",
           "disabled",
           "duplicateMessage",
           "invalid",
@@ -2430,33 +1825,23 @@
           "touched",
           "value"
         ],
-        "outputs": [
-          "touch",
-          "valueChange"
-        ]
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
   "@vadem/ui/text-highlight": {
-    "exports": [
-      "VdTextHighlight"
-    ],
+    "exports": ["VdTextHighlight"],
     "classes": {
       "VdTextHighlight": {
         "kind": "component",
         "selector": "vd-text-highlight",
-        "inputs": [
-          "query",
-          "text"
-        ],
+        "inputs": ["query", "text!"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/time-input": {
-    "exports": [
-      "VdTimeInput"
-    ],
+    "exports": ["VdTimeInput"],
     "classes": {
       "VdTimeInput": {
         "kind": "directive",
@@ -2490,9 +1875,7 @@
       "VdTimeline": {
         "kind": "directive",
         "selector": "ol[vdTimeline]",
-        "inputs": [
-          "label"
-        ],
+        "inputs": ["label"],
         "outputs": []
       },
       "VdTimelineDescription": {
@@ -2504,10 +1887,7 @@
       "VdTimelineItem": {
         "kind": "component",
         "selector": "li[vdTimelineItem]",
-        "inputs": [
-          "status",
-          "statusLabel"
-        ],
+        "inputs": ["status", "statusLabel"],
         "outputs": []
       },
       "VdTimelineTime": {
@@ -2526,61 +1906,41 @@
   },
   "@vadem/ui/toast": {
     "exports": [
-      "VD_TOAST_DEFAULTS",
       "VdToast (type)",
       "VdToastAction (type)",
       "VdToaster",
       "VdToasterOutlet",
       "VdToastInput (type)",
-      "VdToastStore",
-      "VdToastStoreOptions (type)",
       "VdToastVariant (type)"
     ],
     "classes": {
       "VdToasterOutlet": {
         "kind": "component",
         "selector": "vd-toaster",
-        "inputs": [
-          "closeLabel",
-          "label"
-        ],
+        "inputs": ["closeLabel", "label"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/toolbar": {
-    "exports": [
-      "VD_TOOLBAR",
-      "VdToolbar",
-      "VdToolbarGroup",
-      "VdToolbarItem",
-      "VdToolbarSeparator"
-    ],
+    "exports": ["VD_TOOLBAR", "VdToolbar", "VdToolbarGroup", "VdToolbarItem", "VdToolbarSeparator"],
     "classes": {
       "VdToolbar": {
         "kind": "directive",
         "selector": "[vdToolbar]",
-        "inputs": [
-          "label",
-          "orientation"
-        ],
+        "inputs": ["label", "orientation"],
         "outputs": []
       },
       "VdToolbarGroup": {
         "kind": "directive",
         "selector": "[vdToolbarGroup]",
-        "inputs": [
-          "hidden",
-          "label"
-        ],
+        "inputs": ["hidden", "label!"],
         "outputs": []
       },
       "VdToolbarItem": {
         "kind": "directive",
         "selector": "button[vdButton][vdToolbarItem]",
-        "inputs": [
-          "hidden"
-        ],
+        "inputs": ["hidden"],
         "outputs": []
       },
       "VdToolbarSeparator": {
@@ -2594,7 +1954,6 @@
   "@vadem/ui/tooltip": {
     "exports": [
       "VD_TOOLTIP_DEFAULTS",
-      "vdResetTooltipWarmth",
       "VdTooltip",
       "VdTooltipController",
       "VdTooltipControllerOptions (type)",
@@ -2604,34 +1963,19 @@
       "VdTooltip": {
         "kind": "directive",
         "selector": "[vdTooltip]",
-        "inputs": [
-          "vdTooltip",
-          "vdTooltipDelay",
-          "vdTooltipPlacement"
-        ],
+        "inputs": ["vdTooltip!", "vdTooltipDelay", "vdTooltipPlacement"],
         "outputs": []
       }
     }
   },
   "@vadem/ui/tree": {
-    "exports": [
-      "VD_TREE",
-      "VdTree",
-      "VdTreeGroup",
-      "VdTreeItem"
-    ],
+    "exports": ["VD_TREE", "VdTree", "VdTreeGroup", "VdTreeItem"],
     "classes": {
       "VdTree": {
         "kind": "directive",
         "selector": "ul[vdTree]",
-        "inputs": [
-          "disabled",
-          "label",
-          "value"
-        ],
-        "outputs": [
-          "valueChange"
-        ]
+        "inputs": ["disabled", "label", "value"],
+        "outputs": ["valueChange"]
       },
       "VdTreeGroup": {
         "kind": "directive",
@@ -2642,15 +1986,8 @@
       "VdTreeItem": {
         "kind": "component",
         "selector": "li[vdTreeItem]",
-        "inputs": [
-          "disabled",
-          "expanded",
-          "label",
-          "value"
-        ],
-        "outputs": [
-          "expandedChange"
-        ]
+        "inputs": ["disabled", "expanded", "label!", "value!"],
+        "outputs": ["expandedChange"]
       }
     }
   },
@@ -2665,24 +2002,10 @@
       "VdUploadList": {
         "kind": "component",
         "selector": "ul[vdUploadList]",
-        "inputs": [
-          "disabled",
-          "files",
-          "label",
-          "labels"
-        ],
-        "outputs": [
-          "fileCancel",
-          "fileRemove",
-          "fileRetry"
-        ]
+        "inputs": ["disabled", "files", "label", "labels"],
+        "outputs": ["fileCancel", "fileRemove", "fileRetry"]
       }
     }
   },
-  "@vadem/ui": {
-    "exports": [
-      "VD_VERSION"
-    ],
-    "classes": {}
-  }
+  "@vadem/ui": { "exports": ["VD_VERSION"], "classes": {} }
 }

@@ -1,6 +1,6 @@
 # Command palette
 
-Status: implemented · Pattern: searchable action picker using the
+Status: stable · Pattern: searchable action picker using the
 [APG editable combobox/listbox keyboard contract](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
 Modal use composes with the existing native Dialog. This is an action picker, not a form
 value control; accepting a result executes a consumer action rather than storing a value.

@@ -1,6 +1,6 @@
 # File preview
 
-Status: stable · Pattern: native modal dialog, image and PDF object.
+Status: experimental · Pattern: native modal dialog, image and PDF object.
 
 ## Props and events
 

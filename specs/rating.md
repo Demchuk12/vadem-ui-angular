@@ -1,6 +1,6 @@
 # Rating
 
-Status: stable · Pattern: [APG Rating radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/)
+Status: experimental · Pattern: [APG Rating radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/)
 
 ## Anatomy
 

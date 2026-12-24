@@ -38,12 +38,19 @@ Commands: `npm start` (demo, :4200) · `npm run lint` · `npm test` · `npm run 
 `npm run screenshots` (Playwright, dark + light) · `npm run e2e` (axe + keyboard) ·
 `npm run visual` (baseline diff in the Playwright Docker image; `-- --update-snapshots` to accept) ·
 `npm run brand:export` (logo rasters).
-Package checks after `build:ui`: `npm run check:package` (version/exports/assets),
-`npm run check:api` (public API snapshot `docs/api-surface.json`; `npm run update:api` after an
-intentional change), `npm run check:ssr` (renders examples in Node; add new components to it) and
-`npm run check:consumer` (isolated tarball app + Chromium). See
-`docs/PUBLISHING.md`.
-Support and public API policy: `docs/COMPATIBILITY.md`.
+`npm run check:specs` validates spec statuses and experimental flags in the site catalog.
+
+Package checks after `build:ui`:
+
+- `npm run check:package` verifies version, exports, assets and gzip budgets for CSS, each FESM and all FESMs combined.
+- `npm run check:hydration` verifies that Chromium reuses the server-rendered elements in every SSR example.
+- `npm run check:api` (public API snapshot `docs/api-surface.json`; `npm run update:api` after an
+  intentional change).
+- `npm run check:ssr` (renders the examples of `tools/ssr-examples.mjs` in Node; add new components there).
+- `npm run check:consumer` (isolated tarball app + Chromium).
+
+Release steps: `docs/PUBLISHING.md`. Manual browser and screen reader script:
+`docs/MANUAL_CHECKS.md`. Support and public API policy: `docs/COMPATIBILITY.md`.
 Gallery routes are listed once in `tools/gallery-routes.json`.
 
 ## Naming

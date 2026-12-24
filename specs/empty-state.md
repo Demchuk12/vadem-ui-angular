@@ -1,6 +1,6 @@
 # Empty state
 
-Status: draft · Pattern: static content
+Status: stable · Pattern: static content
 
 Shown instead of content when there is none: first run ("no projects yet"), no results ("nothing
 matches"), or done ("inbox zero"). Says what happened and offers the next step.
@@ -19,10 +19,10 @@ matches"), or done ("inbox zero"). Says what happened and offers the next step.
 
 ## Props
 
-| Name   | Type                 | Default | Notes                                   |
-| ------ | -------------------- | ------- | --------------------------------------- |
+| Name   | Type                 | Default | Notes                                        |
+| ------ | -------------------- | ------- | -------------------------------------------- |
 | `icon` | `VdIconName \| null` | `null`  | Decorative, on a raised rounded-square tile. |
-| `size` | `'sm' \| 'md'`       | `md`    | `sm` for table cells, cards, popovers.  |
+| `size` | `'sm' \| 'md'`       | `md`    | `sm` for table cells, cards, popovers.       |
 
 Parts: `[vdEmptyStateTitle]` (use the right heading level for the page), `[vdEmptyStateDescription]`,
 `[slot=actions]`.

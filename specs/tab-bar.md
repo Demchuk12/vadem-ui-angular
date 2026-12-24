@@ -1,6 +1,6 @@
 # Tab bar
 
-Status: draft · Pattern: native `<nav>` with links
+Status: experimental · Pattern: native `<nav>` with links
 
 The main sections of an application at the bottom of a phone screen: three to five items, optionally
 with one main action. It is navigation, not the ARIA tabs pattern; for panels on one page use Tabs.

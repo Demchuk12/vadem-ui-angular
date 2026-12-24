@@ -1,6 +1,6 @@
 # Form error summary
 
-Status: stable · Pattern: named region, heading and native fragment links.
+Status: experimental · Pattern: named region, heading and native fragment links.
 
 ## Anatomy
 
