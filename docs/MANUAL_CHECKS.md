@@ -1,4 +1,4 @@
-# Manual checks before 1.0
+# Manual checks
 
 What automation cannot show: real Safari, touch on a phone, and what a screen reader says. Run
 `npm start` and open the page from the first column. About 30 minutes per device. Write the result in
@@ -32,6 +32,6 @@ the table at the end; leave "not checked" where you have no device.
 
 ## Results
 
-| Date | Device and version | Browser | Screen reader | Result      |
-| ---- | ------------------ | ------- | ------------- | ----------- |
-|      |                    |         |               | not checked |
+| Date       | Device and version | Browser      | Screen reader | Result                                                                                                       |
+| ---------- | ------------------ | ------------ | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| 2026-12-24 | not recorded       | not recorded | not recorded  | The owner tested before 1.0.0 and reported no defects. Which rows and devices were covered was not recorded. |

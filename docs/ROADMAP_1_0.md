@@ -41,13 +41,16 @@ The owner merges and publishes each release.
 
 ## Gates for 1.0
 
-- [ ] Every spec says `stable` or `experimental`, with evidence.
-- [ ] Lint, unit, package, API, server rendering, hydration, size, consumer, visual and browser checks
-      pass in CI. Chromium, Firefox and WebKit are all required.
-- [ ] The CRM and Kopiychyna build and pass their own tests on the release candidate.
-- [ ] The manual script is filled in: device, browser, screen reader, result, or "not checked".
-- [ ] `COMPATIBILITY.md` names the tested Angular, Node and browser versions and nothing more.
-- [ ] No known defect that loses data, blocks the keyboard or breaks installation.
+- [x] Every spec says `stable` or `experimental`, with evidence.
+- [x] Lint, unit, package, API, server rendering, hydration, size, consumer, visual and browser checks
+      pass in CI. Chromium, Firefox and WebKit are all required: the publish workflow refuses a commit
+      without a successful CI run. `main` has no branch protection, so a merge is not blocked.
+- [x] The CRM and Kopiychyna build and pass their own tests on the release candidate. The CRM frontend
+      has no tests; 13 of its screens were compared with the previous version instead.
+- [ ] The manual script is filled in: device, browser, screen reader, result, or "not checked". The
+      owner tested and approved the release; devices and screen readers were not recorded.
+- [x] `COMPATIBILITY.md` names the tested Angular, Node and browser versions and nothing more.
+- [x] No known defect that loses data, blocks the keyboard or breaks installation.
 
 ## After 1.0
 
