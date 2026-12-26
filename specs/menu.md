@@ -64,7 +64,6 @@ programmatically); separators `role="separator"`; disabled items `aria-disabled`
 ## Internal core
 
 `core/menu-controller.ts`: `new VdMenuController(trigger, menu, { items, onOpenChange })`.
-Not yet: submenus, checkbox/radio items.
 
 ## Context menu
 
@@ -100,3 +99,34 @@ For engines that fire `contextmenu` while the right button is still held, open a
 its release so the opening gesture cannot immediately light-dismiss the popover. Retain
 the original pointer position and opener. Cancel pending opening on pointer cancellation
 or target destruction; keyboard context-menu opening remains immediate.
+
+## Submenus
+
+Status: experimental.
+
+A menu item button controls a second menu placed **inside** its parent menu, beside the
+button. Both panels remain auto popovers. The button supplies the child name and exposes
+`aria-haspopup="menu"`, `aria-controls` and `aria-expanded`. Its decorative chevron points
+toward inline end. The child anchors there, flips at the viewport edge and can overlap the
+parent when neither side fits. Every level searches and navigates only its own items.
+
+- Inline-forward (Right in LTR, Left in RTL), Enter or Space opens and focuses the first
+  enabled child. Inline-back or Escape closes one level and focuses its button.
+- Tab closes the tree without trapping focus. Activating a leaf closes all levels and
+  restores the root opener, including the original context-menu target.
+- Hover opens after a short delay. A grace period permits diagonal travel across sibling
+  rows. Staying on a sibling switches branches. Tapping the button toggles the child.
+  Native light dismissal outside the tree closes all levels.
+
+## Checkbox and radio items
+
+Status: experimental.
+
+A checkbox button has role `menuitemcheckbox` and a two-way boolean `checked` (default false).
+A radio group has role `group`, an accessible `label` and a two-way string or null `value`
+(default null). Each `menuitemradio` button requires a distinct string `value`. Selecting it
+sets the group value. All choices expose `aria-checked` and reserve a leading check column
+even when unchecked. Variant, disabled behavior, focus, arrows and typeahead match action items.
+
+Space changes the choice and keeps focus in the menu. Enter and click change it and close
+the tree unless the item's `closeOnSelect` is false (default true).

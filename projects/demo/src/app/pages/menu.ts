@@ -55,6 +55,35 @@ import { VdToaster } from '@vadem/ui/toast';
       </div>
     </section>
 
+    <section class="demo-section" lang="uk" aria-labelledby="view">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">vdSubmenuTrigger · vdMenuItemCheckbox · vdMenuItemRadio</p>
+        <h2 id="view">Вигляд списку</h2>
+        <p>Пробіл змінює вибір і залишає меню відкритим. Стрілка вправо відкриває підменю.</p>
+      </div>
+      <div class="demo-panel demo-row">
+        <button vdButton [vdMenuTrigger]="viewMenu">Налаштувати вигляд</button>
+        <div vdMenu #viewMenu="vdMenu">
+          <button vdMenuItem [vdSubmenuTrigger]="sortMenu">Сортування</button>
+          <div vdMenu #sortMenu="vdMenu">
+            <div vdMenuRadioGroup label="Сортувати за" [(value)]="sort">
+              <button vdMenuItemRadio value="Назва">Назва</button>
+              <button vdMenuItemRadio value="Дата зміни">Дата зміни</button>
+              <button vdMenuItemRadio value="Розмір">Розмір</button>
+            </div>
+          </div>
+          <button vdMenuItemCheckbox [(checked)]="hiddenFiles" [closeOnSelect]="false">
+            Приховані файли
+          </button>
+          <button vdMenuItemCheckbox [(checked)]="extensions">Розширення файлів</button>
+        </div>
+        <span aria-live="polite"
+          >Сортування — {{ sort() }} · {{ hiddenFiles() ? 'Усі файли' : 'Без прихованих' }} ·
+          {{ extensions() ? 'З розширеннями' : 'Без розширень' }}</span
+        >
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="edge">
       <div class="demo-section__head">
         <p class="vd-eyebrow">position-try-fallbacks</p>
@@ -125,6 +154,11 @@ import { VdToaster } from '@vadem/ui/toast';
               <button vdMenuItem variant="danger" (click)="done('Видалено ' + file.name)">
                 <vd-icon name="trash" />Видалити
               </button>
+              <button vdMenuItem [vdSubmenuTrigger]="rowCopy">Копіювати як</button>
+              <div vdMenu #rowCopy="vdMenu">
+                <button vdMenuItem (click)="done('Скопійовано назву')">Назву файлу</button>
+                <button vdMenuItem (click)="done('Скопійовано шлях')">Повний шлях</button>
+              </div>
             </div>
           </li>
         }
@@ -145,6 +179,11 @@ import { VdToaster } from '@vadem/ui/toast';
         <button vdMenuItem variant="danger" (click)="done('Видалено ' + active())">
           <vd-icon name="trash" />Видалити
         </button>
+        <button vdMenuItem [vdSubmenuTrigger]="fileCopy">Копіювати як</button>
+        <div vdMenu #fileCopy="vdMenu">
+          <button vdMenuItem (click)="done('Скопійовано назву')">Назву файлу</button>
+          <button vdMenuItem (click)="done('Скопійовано шлях')">Повний шлях</button>
+        </div>
       </div>
     </section>
   `,
@@ -200,6 +239,9 @@ import { VdToaster } from '@vadem/ui/toast';
 })
 export default class MenuPage {
   private readonly toaster = inject(VdToaster);
+  protected readonly sort = signal<string | null>('Назва');
+  protected readonly hiddenFiles = signal(false);
+  protected readonly extensions = signal(true);
   protected readonly active = signal('');
   protected readonly files = [
     { name: 'Кошторис_2026.xlsx', size: '84 КБ' },
