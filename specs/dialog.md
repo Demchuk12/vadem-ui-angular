@@ -99,3 +99,26 @@ backdrop (dragging a text selection out doesn't close). `vdIsOutside(rect, x, y)
 
 Angular: `dialog[vdDialog]` (`exportAs: 'vdDialog'`) + parts (`VD_DIALOG`). The controller is
 created in `afterRenderEffect`, so nothing runs on the server.
+
+## Programmatic dialogs
+
+Status: experimental.
+
+Opening a content component creates a modal with the same parts, naming, descriptions,
+dismissal, sheet gestures and focus behavior as a declarative dialog. Supply initial
+`inputs`, optional `size`, `placement` and `dismissible` with the defaults above, and an
+optional `injector` for dependencies and lifetime. The content host and an optional wrapping
+form contribute no layout boxes.
+
+The caller and content share a reference. Its `close(result?)` settles the `result` promise
+once. Dismissal, the standard close button (even with a string value), navigation and owner
+destruction resolve to undefined. Closing a stacked modal restores focus to its opener in
+the underlying dialog. The content and host are removed after exit transitions finish or
+are canceled. Server calls return a reference already resolved to undefined without creating
+content or accessing the DOM. Use Alert Dialog for confirmation flows.
+
+### Adapter notes
+
+Angular: inject `VdDialogs` and call `open<Content, Result>(Content, options)`. Supply signal
+inputs by property name, including aliased inputs. Inject `VdDialogRef<Result>` in the content
+to return a value. Navigation follows URL changes reported by Angular Location.

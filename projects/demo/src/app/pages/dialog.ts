@@ -1,11 +1,53 @@
 import { workshopChoice } from './workshop-properties';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, inject, input } from '@angular/core';
 import { VdButton } from '@vadem/ui/button';
-import { VD_DIALOG } from '@vadem/ui/dialog';
+import { VD_DIALOG, VdDialogs, VdDialogRef } from '@vadem/ui/dialog';
 import { VdField } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdInput } from '@vadem/ui/input';
 import { VdOption, VdSelect } from '@vadem/ui/select';
+
+@Component({
+  selector: 'demo-export-help',
+  imports: [VD_DIALOG, VdButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header vdDialogHeader lang="uk"><h2 vdDialogTitle>Формати експорту</h2></header>
+    <div vdDialogBody lang="uk">
+      CSV зручно відкрити в таблиці. JSON зберігає вкладену структуру даних.
+    </div>
+    <footer vdDialogFooter lang="uk"><button vdButton vdDialogClose>Зрозуміло</button></footer>
+  `,
+})
+class ExportHelp {}
+
+@Component({
+  selector: 'demo-export-options',
+  imports: [VD_DIALOG, VdButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header vdDialogHeader lang="uk">
+      <h2 vdDialogTitle>Експорт даних</h2>
+      <p vdDialogDescription>Виберіть формат для проєкту «{{ project() }}».</p>
+    </header>
+    <div vdDialogBody lang="uk">
+      <button vdButton variant="ghost" (click)="help()">Чим відрізняються формати?</button>
+    </div>
+    <footer vdDialogFooter lang="uk">
+      <button vdButton vdDialogClose>Скасувати</button>
+      <button vdButton (click)="ref.close('CSV')">CSV</button>
+      <button vdButton (click)="ref.close('JSON')">JSON</button>
+    </footer>
+  `,
+})
+class ExportOptions {
+  readonly project = input.required<string>();
+  protected readonly ref = inject<VdDialogRef<string>>(VdDialogRef);
+  private readonly dialogs = inject(VdDialogs);
+  protected help(): void {
+    this.dialogs.open(ExportHelp, { size: 'sm' });
+  }
+}
 
 @Component({
   selector: 'demo-dialog',
@@ -33,6 +75,18 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
         <button vdButton variant="ghost" (click)="terms.show()">Умови використання</button>
         <button vdButton variant="ghost" (click)="small.show()">Маленький діалог</button>
         <span class="demo-token" aria-live="polite">{{ result() }}</span>
+      </div>
+    </section>
+
+    <section class="demo-section" lang="uk" aria-labelledby="service">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">VdDialogs · VdDialogRef</p>
+        <h2 id="service">Вибір формату експорту</h2>
+        <p>Відкрийте довідку поверх діалогу, а потім поверніться до вибору формату.</p>
+      </div>
+      <div class="demo-panel demo-row">
+        <button vdButton (click)="chooseFormat()">Вибрати формат</button>
+        <span aria-live="polite">{{ format() }}</span>
       </div>
     </section>
 
@@ -242,6 +296,16 @@ import { VdOption, VdSelect } from '@vadem/ui/select';
   `,
 })
 export default class DialogPage {
+  private readonly dialogs = inject(VdDialogs);
+  protected readonly format = signal('');
+  protected async chooseFormat(): Promise<void> {
+    const ref = this.dialogs.open<ExportOptions, string>(ExportOptions, {
+      inputs: { project: 'Платформа оплат' },
+    });
+    const value = await ref.result;
+    this.format.set(value ? 'Вибрано ' + value : 'Формат не вибрано');
+  }
+
   protected readonly result = signal('');
   protected readonly paragraphs = Array.from({ length: 14 }, (_, i) => i + 1);
 
