@@ -1,14 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   afterRenderEffect,
   booleanAttribute,
   computed,
   forwardRef,
-  inject,
   input,
   model,
   output,
@@ -23,8 +21,7 @@ import { vdTexts } from '@vadem/ui/locale';
 import { VdListboxBase } from './listbox-base';
 import { VD_LISTBOX } from './listbox-host';
 import type { VdOption } from './option';
-
-const QUERY_DELAY_MS = 250;
+import { remoteSearch } from './remote-search';
 
 /**
  * Editable combobox with list autocomplete (APG): type to filter, pick with arrows + Enter or
@@ -117,8 +114,8 @@ const QUERY_DELAY_MS = 250;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class VdCombobox extends VdListboxBase {
-  readonly value = model<string | null>(null);
+export class VdCombobox<T = string> extends VdListboxBase<T> {
+  readonly value = model<T | null>(null);
 
   readonly remote = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
@@ -128,14 +125,15 @@ export class VdCombobox extends VdListboxBase {
   readonly queryChange = output<string>();
 
   private readonly texts = vdTexts('select', { loadingText: this.loadingText });
-  private readonly chosen = signal<{ value: string; label: string } | null>(null);
-  private readonly pending = signal(false);
-  private timer?: ReturnType<typeof setTimeout>;
-  private lastQuery?: string;
+  private readonly chosen = signal<{ value: T; label: string } | null>(null);
+  private readonly requests = remoteSearch(
+    (query) => this.queryChange.emit(query),
+    () => this.remote() && !this.isDisabled() && !!this.listEl()?.matches(':popover-open'),
+  );
 
   /** An empty list says "loading" from the first keystroke, not only once the request starts. */
   protected readonly busy = computed(
-    () => this.loading() || (this.pending() && this.visibleOptions().length === 0),
+    () => this.loading() || (this.requests.pending() && this.visibleOptions().length === 0),
   );
   protected readonly message = computed(() => {
     if (!this.open()) return '';
@@ -146,7 +144,6 @@ export class VdCombobox extends VdListboxBase {
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => this.cancelQuery());
     const firstResult = computed(() =>
       this.remote() ? this.visibleOptions().find((option) => !option.disabled()) : undefined,
     );
@@ -156,22 +153,22 @@ export class VdCombobox extends VdListboxBase {
     });
   }
 
-  isSelected(option: VdOption): boolean {
-    return option.value() === this.value();
+  isSelected(option: VdOption<T>): boolean {
+    return this.equal(option.value(), this.value());
   }
 
-  writeValue(value: string | null): void {
-    this.cancelQuery();
+  writeValue(value: T | null): void {
+    this.requests.cancel();
     if (value == null) this.chosen.set(null);
     this.value.set(value ?? null);
     this.query.set(null);
   }
 
-  choose(option: VdOption): void {
+  choose(option: VdOption<T>): void {
     if (option.disabled() || this.isDisabled()) return;
-    this.cancelQuery();
+    this.requests.cancel();
     if (this.remote()) this.chosen.set({ value: option.value(), label: option.textLabel() });
-    this.setValue(option.value());
+    if (!this.isSelected(option)) this.setValue(option.value());
     this.onChosen();
     this.closeList();
   }
@@ -190,7 +187,7 @@ export class VdCombobox extends VdListboxBase {
     const value = this.value();
     if (value === null) return '';
     const chosen = this.chosen();
-    return chosen?.value === value ? chosen.label : (this.selectedLabel() ?? '');
+    return chosen && this.equal(chosen.value, value) ? chosen.label : (this.selectedLabel() ?? '');
   });
 
   protected listEl(): HTMLElement | undefined {
@@ -205,7 +202,7 @@ export class VdCombobox extends VdListboxBase {
     this.inputRef().nativeElement.focus();
   }
 
-  override isVisible(option: VdOption): boolean {
+  override isVisible(option: VdOption<T>): boolean {
     const q = this.query();
     return this.remote() || q === null || vdMatchesQuery(option.textLabel(), q);
   }
@@ -216,23 +213,11 @@ export class VdCombobox extends VdListboxBase {
 
   protected override openList(start: 'selected' | 'first' | 'last' = 'selected'): void {
     super.openList(start);
-    if (this.remote() && this.open() && this.query() === null) this.emitQuery('');
-  }
-
-  private emitQuery(query: string): void {
-    if (query === this.lastQuery) return;
-    this.lastQuery = query;
-    this.queryChange.emit(query);
-  }
-
-  private cancelQuery(): void {
-    clearTimeout(this.timer);
-    this.pending.set(false);
+    if (this.remote() && this.open() && this.query() === null) this.requests.open();
   }
 
   protected override onClosed(): void {
-    this.cancelQuery();
-    this.lastQuery = undefined;
+    this.requests.close();
     this.query.set(null);
     if (this.hostEl.ownerDocument.activeElement !== this.inputRef().nativeElement)
       this.markTouched();
@@ -266,19 +251,11 @@ export class VdCombobox extends VdListboxBase {
     if (!this.open()) this.openList('first');
     else this.activate('first');
     if (!this.remote() || !this.open()) return;
-    this.cancelQuery();
-    const query = text.trim();
-    if (query === this.lastQuery) return;
-    this.pending.set(true);
-    this.timer = setTimeout(() => {
-      this.pending.set(false);
-      if (this.remote() && !this.isDisabled() && this.listEl()?.matches(':popover-open'))
-        this.emitQuery(query);
-    }, QUERY_DELAY_MS);
+    this.requests.search(text);
   }
 
   protected onBlur(): void {
-    this.cancelQuery();
+    this.requests.cancel();
     this.query.set(null);
     if (!this.open()) this.markTouched();
   }

@@ -3,10 +3,13 @@ import {
   Component,
   ElementRef,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   forwardRef,
   input,
+  linkedSignal,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -14,11 +17,12 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { vdUniqueId } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
 import { vdMatchesQuery } from '@vadem/ui/keyboard';
+import { vdTexts } from '@vadem/ui/locale';
 import { vdToggleSelection, vdUniqueSelection } from './core/multi-selection';
 import { VdListboxBase } from './listbox-base';
 import { VD_LISTBOX } from './listbox-host';
 import type { VdOption } from './option';
-import { vdTexts } from '@vadem/ui/locale';
+import { remoteSearch } from './remote-search';
 
 /** Searchable multiple selection. Spec: specs/multi-select.md. */
 @Component({
@@ -62,12 +66,13 @@ import { vdTexts } from '@vadem/ui/locale';
         (click)="openList()"
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
+        (compositionstart)="composing.set(true)"
         (compositionend)="onInput($event)"
       />
       <vd-icon name="chevron-down" class="vd-select__chevron" />
     </div>
     <span class="vd-visually-hidden" [id]="summaryId" role="status" aria-atomic="true">
-      {{ multiTexts().selectionLabel(selectedItems().length) }}
+      {{ summary() }}
     </span>
     <div
       #list
@@ -77,12 +82,58 @@ import { vdTexts } from '@vadem/ui/locale';
       aria-multiselectable="true"
       [id]="listboxId"
       tabindex="-1"
+      [attr.aria-busy]="(remote() && busy()) || null"
+      (mousedown)="$event.preventDefault()"
     >
+      @if (showAll()) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          class="vd-option"
+          [id]="allRow.id"
+          [attr.aria-selected]="allSelected()"
+          [attr.aria-disabled]="allRow.disabled() || null"
+          [attr.data-active]="activeId() === allRow.id ? '' : null"
+          (pointermove)="!allRow.disabled() && activeId.set(allRow.id)"
+          (click)="toggleAll()"
+        >
+          <span class="vd-option__label">{{ multiTexts().selectAllText }}</span>
+          <vd-icon name="check" class="vd-option__check" />
+        </button>
+      }
       <ng-content />
-      @if (visibleOptions().length === 0) {
-        <p class="vd-listbox__empty">{{ t().emptyText }}</p>
+      @if (message(); as text) {
+        <p
+          class="vd-listbox__empty"
+          [attr.aria-hidden]="remote() || null"
+          [attr.data-state]="remote() ? (busy() ? 'loading' : errorText() ? 'error' : null) : null"
+        >
+          @if (remote() && busy()) {
+            <vd-icon name="loader" />
+          }
+          {{ text }}
+        </p>
+      }
+      @if (createText(); as text) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          class="vd-option"
+          [id]="createRow.id"
+          aria-selected="false"
+          [attr.data-active]="activeId() === createRow.id ? '' : null"
+          (pointermove)="activeId.set(createRow.id)"
+          (click)="requestCreate()"
+        >
+          <span class="vd-option__label">{{ multiTexts().createLabel(text) }}</span>
+        </button>
       }
     </div>
+    @if (remote()) {
+      <p class="vd-visually-hidden" role="status" aria-atomic="true">{{ message() }}</p>
+    }
   `,
   host: {
     class: 'vd-multi-select',
@@ -102,12 +153,28 @@ import { vdTexts } from '@vadem/ui/locale';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class VdMultiSelect extends VdListboxBase<string[]> {
-  readonly value = model<string[]>([]);
+export class VdMultiSelect<T = string> extends VdListboxBase<T, T[]> {
+  readonly value = model<T[]>([]);
+  readonly remote = input(false, { transform: booleanAttribute });
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly loadingText = input<string>();
+  readonly errorText = input<string>();
+  readonly queryChange = output<string>();
+  readonly labelFor = input<(value: T) => string>();
+  readonly selectAll = input(false, { transform: booleanAttribute });
+  readonly maxSelected = input<number>();
+  readonly creatable = input(false, { transform: booleanAttribute });
+  readonly create = output<string>();
+  readonly selectAllText = input<string>();
+  readonly createLabel = input<(text: string) => string>();
+  readonly limitLabel = input<(count: number) => string>();
   readonly removeLabel = input<(label: string) => string>();
   readonly selectionLabel = input<(count: number) => string>();
   /** Text inputs resolved against the active VD_LOCALE. */
   protected readonly multiTexts = vdTexts('multiSelect', {
+    selectAllText: this.selectAllText,
+    createLabel: this.createLabel,
+    limitLabel: this.limitLabel,
     removeLabel: this.removeLabel,
     selectionLabel: this.selectionLabel,
   });
@@ -120,12 +187,79 @@ export class VdMultiSelect extends VdListboxBase<string[]> {
   protected readonly descriptionIds = computed(() =>
     [this.describedBy(), this.summaryId].filter(Boolean).join(' '),
   );
-  protected readonly selectedItems = computed(() =>
-    vdUniqueSelection(this.value()).map((value) => {
-      const option = this.ordered().find((item) => item.value() === value);
-      return { value, label: option?.textLabel() || value, disabled: option?.disabled() ?? false };
-    }),
+  private readonly requests = remoteSearch(
+    (query) => this.queryChange.emit(query),
+    () => this.remote() && !this.isDisabled() && !!this.listEl()?.matches(':popover-open'),
   );
+  private readonly texts = vdTexts('select', { loadingText: this.loadingText });
+  protected readonly busy = computed(
+    () => this.loading() || (this.requests.pending() && !this.visibleOptions().length),
+  );
+  protected readonly message = computed(() => {
+    if (this.remote()) {
+      if (!this.open()) return '';
+      if (this.busy()) return this.texts().loadingText;
+      if (this.errorText()) return this.errorText();
+    }
+    return this.visibleOptions().length ? '' : this.t().emptyText;
+  });
+
+  private readonly selection = computed(() => vdUniqueSelection(this.value(), this.equal));
+  private readonly remembered = linkedSignal<T[], { value: T; label: string }[]>({
+    source: this.selection,
+    computation: (values, previous) =>
+      previous?.value.filter((entry) => values.some((value) => this.equal(value, entry.value))) ??
+      [],
+  });
+  protected readonly selectedItems = computed(() => {
+    const remembered = this.remembered();
+    return this.selection().map((value) => {
+      const option = this.ordered().find((item) => this.equal(item.value(), value));
+      const label =
+        (option?.textLabel() || remembered.find((item) => this.equal(item.value, value))?.label) ??
+        this.labelFor()?.(value) ??
+        (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+      return { value, label, disabled: option?.disabled() ?? false };
+    });
+  });
+  protected readonly summary = computed(() => {
+    const texts = this.multiTexts();
+    const selection = texts.selectionLabel(this.selection().length);
+    const limit = this.maxSelected();
+    return limit !== undefined && this.atLimit()
+      ? `${selection}. ${texts.limitLabel(limit)}`
+      : selection;
+  });
+  private readonly atLimit = computed(
+    () => this.selection().length >= (this.maxSelected() ?? Infinity),
+  );
+  protected readonly showAll = computed(() => this.selectAll() && this.visibleOptions().length > 0);
+  private readonly eligible = computed(() => this.visibleOptions().filter((o) => !o.disabled()));
+  protected readonly allSelected = computed(
+    () => this.eligible().length > 0 && this.eligible().every((o) => this.isSelected(o)),
+  );
+  protected readonly allRow = {
+    id: `${this.listboxId}-all`,
+    disabled: computed(() => !this.eligible().length || (this.atLimit() && !this.allSelected())),
+  };
+  protected readonly composing = signal(false);
+  protected readonly createText = computed(() => {
+    if (!this.creatable() || this.atLimit() || this.busy() || this.composing()) return '';
+    const text = this.query().trim();
+    const query = text.toLowerCase();
+    if (!query || this.ordered().some((o) => o.textLabel().trim().toLowerCase() === query))
+      return '';
+    return text;
+  });
+  protected readonly createRow = { id: `${this.listboxId}-create`, disabled: () => false };
+
+  protected override navigationRows() {
+    return [
+      ...(this.showAll() ? [this.allRow] : []),
+      ...this.visibleOptions(),
+      ...(this.createText() ? [this.createRow] : []),
+    ];
+  }
 
   protected listEl(): HTMLElement | undefined {
     return this.list()?.nativeElement;
@@ -139,35 +273,89 @@ export class VdMultiSelect extends VdListboxBase<string[]> {
     this.inputRef().nativeElement.focus();
   }
 
-  isSelected(option: VdOption): boolean {
-    return this.value().includes(option.value());
+  isSelected(option: VdOption<T>): boolean {
+    return this.selection().some((value) => this.equal(value, option.value()));
   }
 
-  override isVisible(option: VdOption): boolean {
-    return vdMatchesQuery(option.textLabel(), this.query());
+  override optionDisabled(option: VdOption<T>): boolean {
+    return option.disabled() || (this.atLimit() && !this.isSelected(option));
   }
 
-  choose(option: VdOption): void {
-    if (this.isDisabled() || option.disabled()) return;
-    this.setValue(vdToggleSelection(this.value(), option.value()));
+  override isVisible(option: VdOption<T>): boolean {
+    return this.remote() || vdMatchesQuery(option.textLabel(), this.query());
+  }
+
+  choose(option: VdOption<T>): void {
+    if (this.isDisabled() || this.optionDisabled(option)) return;
+    const adding = !this.isSelected(option);
+    this.setValue(vdToggleSelection(this.selection(), option.value(), this.equal));
+    if (adding) this.remember([option]);
     this.focus();
   }
 
-  writeValue(value: string[] | null): void {
-    this.value.set(vdUniqueSelection(value));
+  private remember(options: VdOption<T>[]): void {
+    this.remembered.update((labels) => [
+      ...options
+        .map((option) => ({ value: option.value(), label: option.textLabel() }))
+        .filter((entry) => entry.label),
+      ...labels,
+    ]);
   }
 
-  protected remove(value: string): void {
-    const item = this.selectedItems().find((item) => item.value === value);
-    if (this.isDisabled() || item?.disabled) return;
-    this.setValue(this.value().filter((item) => item !== value));
+  protected toggleAll(): void {
+    if (this.isDisabled() || !this.showAll() || this.allRow.disabled()) return;
+    const options = this.eligible();
+    if (this.allSelected()) {
+      this.setValue(
+        this.selection().filter((value) => !options.some((o) => this.equal(o.value(), value))),
+      );
+    } else {
+      const next = [...this.selection()];
+      const added: VdOption<T>[] = [];
+      for (const option of options) {
+        if (next.length >= (this.maxSelected() ?? Infinity)) break;
+        if (next.some((value) => this.equal(value, option.value()))) continue;
+        next.push(option.value());
+        added.push(option);
+      }
+      this.setValue(next);
+      this.remember(added);
+    }
     this.focus();
+  }
+
+  protected requestCreate(): void {
+    const text = this.createText();
+    if (!text || this.isDisabled()) return;
+    this.query.set('');
+    if (this.remote()) this.requests.search('');
+    this.create.emit(text);
+    this.focus();
+  }
+
+  writeValue(value: T[] | null): void {
+    this.value.set(vdUniqueSelection(value, this.equal));
+  }
+
+  protected remove(value: T): void {
+    const item = this.selectedItems().find((item) => this.equal(item.value, value));
+    if (this.isDisabled() || !item || item.disabled) return;
+    this.setValue(this.selection().filter((item) => !this.equal(item, value)));
+    this.focus();
+  }
+
+  protected override openList(start: 'selected' | 'first' | 'last' = 'selected'): void {
+    const opening = !this.open();
+    super.openList(start);
+    if (opening && this.remote() && this.open() && !this.query()) this.requests.open();
   }
 
   protected onInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
-    if ((event as InputEvent).isComposing) return;
+    this.composing.set(!!(event as InputEvent).isComposing);
+    if (this.composing()) return;
     this.openList('first');
+    if (this.remote() && this.open()) this.requests.search(this.query());
     this.activate('first');
   }
 
@@ -188,12 +376,14 @@ export class VdMultiSelect extends VdListboxBase<string[]> {
   }
 
   protected override onClosed(): void {
+    this.requests.close();
+    this.composing.set(false);
     this.query.set('');
     if (!this.hostEl.contains(this.hostEl.ownerDocument.activeElement)) this.markTouched();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.isComposing || this.isDisabled()) return;
+    if (event.isComposing || this.composing() || this.isDisabled()) return;
     const { key, altKey } = event;
     if (key === 'Backspace' && this.query() === '') {
       const last = this.selectedItems().at(-1);
@@ -214,6 +404,8 @@ export class VdMultiSelect extends VdListboxBase<string[]> {
       event.preventDefault();
       const active = this.activeOption();
       if (active) this.choose(active);
+      else if (this.activeId() === this.allRow.id) this.toggleAll();
+      else if (this.activeId() === this.createRow.id) this.requestCreate();
     } else if (key === 'Tab') {
       this.closeList();
     } else if (key !== 'Home' && key !== 'End') {

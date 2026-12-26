@@ -26,7 +26,8 @@ Brief, non-blocking feedback. Not for information the user must act on (use a di
 ## API
 
 Service: `show({ title, description?, variant?, action?: { label, onClick }, duration? })`
-returns an id; shortcuts `success(title, description?)`, `error(...)`; `dismiss(id)`.
+returns an id; shortcuts `success(title, description?)`, `error(...)`; `dismiss(id)`; `loading` and
+`update` are described under [Loading and update](#loading-and-update).
 Outlet: `<vd-toaster label="Сповіщення" closeLabel="Закрити" />`, once per app.
 
 | Option     | Default                       | Notes                                                     |
@@ -35,12 +36,31 @@ Outlet: `<vd-toaster label="Сповіщення" closeLabel="Закрити" />
 | `duration` | 5000ms (10000 with an action) | `Infinity` = until dismissed.                             |
 | max shown  | 3                             | The oldest leaves when a fourth arrives.                  |
 
+## Loading and update
+
+Status: experimental.
+
+`show({ title, loading: true })` shows a spinner instead of the variant icon and stays until it is
+updated or dismissed (default `duration` is `Infinity`). `update(id, options)` replaces the whole
+content in place, takes the same options as `show` and restarts the timer:
+
+```ts
+const id = toaster.show({ title: 'Збереження…', loading: true });
+await save();
+toaster.update(id, { title: 'Збережено', variant: 'success' });
+```
+
+If the toast was closed or pushed out, `update` shows a new one, so the result is never lost. It
+returns the id of the toast on screen. When a fourth toast arrives, finished toasts leave before
+loading ones. The action button closes its toast first and then runs, so an action may show or
+update toasts itself.
+
 ## States
 
 | State    | Reflected as                                                                              |
 | -------- | ----------------------------------------------------------------------------------------- |
 | entering | `@starting-style`: fade + slide up with ease-out                                          |
-| open     | `data-state="open"`                                                                       |
+| open     | `data-state="open"`; `data-loading` while the work runs                                   |
 | leaving  | `data-state="leaving"`: fade + slide toward the inline end (down on phones), then removed |
 | paused   | timers pause while the pointer or focus is inside the toaster (WCAG 2.2.1)                |
 
@@ -52,7 +72,8 @@ into the region (it's a named landmark).
 ## ARIA contract
 
 - Region: `role="region"` + `aria-label` (consumer localizes).
-- The list is a polite live region that exists before any toast, so additions are announced.
+- The list is a polite live region that exists before any toast, so additions are announced;
+  `aria-relevant="additions text"` also announces an updated toast.
 - `danger` toasts get `role="alert"` (assertive).
 - Close button needs a localized `closeLabel`.
 

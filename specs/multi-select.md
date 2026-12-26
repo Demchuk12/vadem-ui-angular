@@ -41,22 +41,79 @@ whose read-only trigger differs from this searchable field).
 
 ## Props
 
-| Name                             | Type                        | Default             | Notes                                                 |
-| -------------------------------- | --------------------------- | ------------------- | ----------------------------------------------------- |
-| `value`                          | `string[]`                  | `[]`                | Two-way selection, unique keys in selection order.    |
-| `size`                           | `'sm' \| 'md' \| 'lg'`      | `md`                | Same field sizing as Select; wraps when necessary.    |
-| `placeholder`                    | `string`                    | `''`                | Search hint; never replaces a label.                  |
-| `disabled`                       | `boolean`                   | `false`             | Disables input and removal buttons, closes the popup. |
-| `invalid`, `touched`, `required` |                             |                     | Same displayed-validity contract as Select.           |
-| `emptyText`                      | `string`                    | `No options`        | Text when no option matches; localize.                |
-| `removeLabel`                    | `(label: string) => string` | `Remove ${label}`   | Localized name for each remove button.                |
-| `selectionLabel`                 | `(count: number) => string` | `${count} selected` | Localized live selection summary.                     |
-| `aria-label`, `aria-labelledby`  | `string`                    |                     | Forwarded to the input. A field label is preferred.   |
+| Name                             | Type                        | Default                      | Notes                                                 |
+| -------------------------------- | --------------------------- | ---------------------------- | ----------------------------------------------------- |
+| `value`                          | `T[]`                       | `[]`                         | Two-way selection, unique keys in selection order.    |
+| `size`                           | `'sm' \| 'md' \| 'lg'`      | `md`                         | Same field sizing as Select; wraps when necessary.    |
+| `placeholder`                    | `string`                    | `''`                         | Search hint; never replaces a label.                  |
+| `disabled`                       | `boolean`                   | `false`                      | Disables input and removal buttons, closes the popup. |
+| `invalid`, `touched`, `required` |                             |                              | Same displayed-validity contract as Select.           |
+| `emptyText`                      | `string`                    | `select.emptyText`           | Text when no option matches; localize.                |
+| `removeLabel`                    | `(label: string) => string` | `multiSelect.removeLabel`    | Localized name for each remove button.                |
+| `selectionLabel`                 | `(count: number) => string` | `multiSelect.selectionLabel` | Localized live selection summary.                     |
+| `aria-label`, `aria-labelledby`  | `string`                    |                              | Forwarded to the input. A field label is preferred.   |
 
 Options share Select's `value`, `label`, and `disabled` contract. Explicit `label` is recommended
 for dynamic or rich option content. A disabled option cannot be toggled or removed by the user;
-the consumer may still replace the value. Unknown selected keys remain visible using their raw
-value until options become available; they are not silently lost.
+the consumer may still replace the value. Missing options never clear the selection.
+
+## Typed values and chip labels
+
+Status: experimental.
+
+`T` defaults to string. Numbers, booleans and objects are supported. The optional
+`compareWith(a: T, b: T): boolean` defaults to strict equality and governs matching,
+deduplication, toggling and removal. Null only equals null and bypasses the comparator.
+The first occurrence of each value determines chip order.
+
+Chip text comes from the rendered option, then the label remembered when the user picked
+the option, then the optional `labelFor(value: T): string`, then the string or numeric
+value itself. Supply `labelFor` for externally selected objects or booleans that might
+have no rendered option.
+
+## Remote search
+
+Status: experimental.
+
+`remote` (default false) disables local filtering. As in [Combobox](select.md#remote-search---combobox),
+`queryChange` emits an empty string immediately on opening without input and otherwise
+emits trimmed text after 250 ms of inactivity. Consecutive repeats are suppressed while
+open. Closing, disabling or destroying the control cancels pending emissions. The application
+fetches options and discards stale responses. Existing results remain available during loading.
+
+`loading` (default false) sets `aria-busy` and shows `loadingText` (locale `select.loadingText`).
+An empty list also shows loading during the debounce. Otherwise `errorText`, if supplied,
+takes precedence over the empty message. A separate polite status announces these messages.
+
+## Select all and selection limit
+
+Status: experimental.
+
+`selectAll` (default false) prepends a row when real options are visible. It selects visible
+enabled options in list order, or clears those values when all are selected. Disabled and
+filtered-out values are preserved. The row uses `selectAllText` (locale `multiSelect.selectAllText`)
+and exposes `aria-selected="true"` only for a nonempty, fully selected set of eligible options.
+
+`maxSelected` is an optional number with no default limit. Bulk selection stops at the limit.
+At or above it, unselected options are disabled with `aria-disabled="true"`, selected enabled
+values remain removable, and the live summary includes `limitLabel(limit: number)`
+(locale `multiSelect.limitLabel`). Application writes above the limit are retained.
+
+## Creating values
+
+Status: experimental.
+
+`creatable` (default false) appends an action when trimmed text is nonempty and matches
+no option label case-insensitively. Its name comes from `createLabel(text: string)`
+(locale `multiSelect.createLabel`). It is hidden during composition, loading and at the limit.
+Activation emits `create` with the trimmed text and clears the query. The application owns
+adding the option and updating the selection.
+
+Both action rows have `role="option"` and participate in arrow navigation, Enter and click.
+Opening and typing activate the first real option, so Enter
+after typing never selects all; ArrowUp reaches the bulk row.
+Creation always has `aria-selected="false"`. Neither row contributes to the selection,
+typeahead or the real option count. The empty message can coexist with creation.
 
 ## Events and content
 
@@ -72,7 +129,7 @@ icons; interactive children inside an option are unsupported.
 | selected              | Chips; options expose `aria-selected="true"` and the existing check icon |
 | active option         | `data-active`, input `aria-activedescendant`, scroll into view           |
 | filtered              | Unmatched options are `hidden`; selection remains intact                 |
-| no matches            | `emptyText`; no dangling active descendant                               |
+| no matches            | `emptyText`; creation may still be active                                |
 | open                  | `data-open`, input `aria-expanded`, chevron rotation                     |
 | invalid               | `data-invalid`, input `aria-invalid`, field error after touch            |
 | disabled              | `data-disabled`, native disabled input and remove buttons                |
@@ -103,7 +160,7 @@ navigating options; its active descendant references only an available visible o
 has `role="listbox"` and `aria-multiselectable="true"`; options are not checkbox controls.
 The input description combines field hint/error and a persistent, polite live selection count.
 Removal controls are native buttons with the complete option label in their accessible name.
-No selection limit, select-all action, free-text values, async fetching, or virtualization.
+Free text is never implicitly committed.
 
 ## Component tokens
 

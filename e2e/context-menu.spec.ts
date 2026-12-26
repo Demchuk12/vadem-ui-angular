@@ -11,13 +11,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('right-click opens the shared menu at the pointer; Escape returns focus', async ({ page }) => {
-  const target = row(page, 1);
+  // The first row: lower ones have no room below, so the menu would flip above the pointer.
+  const target = row(page, 0);
   await target.scrollIntoViewIfNeeded();
   const box = (await target.boundingBox())!;
   const x = box.x + 40;
   const y = box.y + box.height / 2;
   await page.mouse.click(x, y, { button: 'right' });
-  const menu = fileMenu(page, /Договір/);
+  const menu = fileMenu(page, /Кошторис/);
   await expect(menu).toBeVisible();
   const menuBox = (await menu.boundingBox())!;
   expect(Math.abs(menuBox.x - x)).toBeLessThan(2);
@@ -137,3 +138,17 @@ for (const theme of ['dark', 'light'] as const) {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 }
+
+test('a submenu leaf returns focus to the original file', async ({ page }) => {
+  const target = row(page, 0);
+  await target.press('Shift+F10');
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('menuitem', { name: 'Назву файлу' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem', { name: 'Копіювати як' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(target).toBeFocused();
+});

@@ -152,3 +152,73 @@
     }
   }
 }
+
+@layer vd.components {
+  .vd-date-range-picker__popup[data-double] {
+    --vd-popover-width: calc(var(--vd-space-10) * 14);
+  }
+  .vd-date-range-picker__popup[data-presets] {
+    --vd-popover-width: calc(var(--vd-space-10) * 11);
+  }
+  .vd-date-range-picker__popup[data-double][data-presets] {
+    --vd-popover-width: calc(var(--vd-space-10) * 18);
+  }
+  .vd-date-range-picker__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vd-space-1);
+  }
+  .vd-date-range-picker__presets .vd-button {
+    white-space: normal;
+    block-size: auto;
+    min-block-size: var(--vd-control-height-sm);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+  .vd-date-range-picker__presets + .vd-calendar {
+    align-self: start;
+  }
+  .vd-date-range-picker__presets [aria-pressed='true'] {
+    background: var(--vd-date-range-picker-fill);
+    color: var(--vd-date-range-picker-ink);
+    text-decoration: underline;
+  }
+  @container (inline-size >= 25rem) {
+    .vd-date-range-picker__presets {
+      grid-column: 1;
+      grid-row: 2;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      inline-size: calc(var(--vd-space-10) * 4);
+    }
+    .vd-date-range-picker__presets .vd-button {
+      justify-content: start;
+      text-align: start;
+    }
+    .vd-date-range-picker__presets + .vd-calendar {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .vd-date-range-picker__popup[data-presets]
+      :is(.vd-date-range-picker__instruction, .vd-date-range-picker__summary) {
+      grid-column: 1 / span 2;
+    }
+  }
+  @container (inline-size >= 31rem) {
+    .vd-date-range-picker__popup[data-double]:not([data-presets]) .vd-calendar {
+      --vd-range-columns: 2;
+    }
+  }
+  @container (inline-size >= 41rem) {
+    .vd-date-range-picker__popup[data-double] .vd-calendar {
+      --vd-range-columns: 2;
+    }
+  }
+  .vd-date-range-picker__popup .vd-calendar__grid td[aria-hidden] {
+    block-size: var(--vd-calendar-cell);
+  }
+  .vd-date-range-picker__popup .vd-calendar__gap {
+    inline-size: var(--vd-space-5);
+  }
+}

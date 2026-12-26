@@ -213,3 +213,61 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 }
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`keyboard bulk selection and creation with open-list axe (${theme})`, async ({ page }) => {
+    await openGallery(page, 'multi-select', theme);
+    const input = page.getByRole('combobox', { name: 'Дні доставки' });
+    const list = page.locator('[role=listbox]:popover-open');
+    const checkOpen = async () => {
+      await expect(list).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include('vd-multi-select[data-open]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    };
+    await input.press('ArrowDown');
+    await expect(list.locator('[data-active]')).toHaveText('Понеділок');
+    await input.press('ArrowUp');
+    await expect(list.locator('[data-active]')).toHaveText('Вибрати всі');
+    await checkOpen();
+    await input.press('Enter');
+    await expect(page.locator('vd-multi-select[data-open] .vd-multi-select__chip')).toHaveCount(3);
+    await expect(list.getByRole('option', { name: 'Четвер' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await input.fill('пон');
+    await expect(list.getByRole('option', { name: 'Вибрати всі' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await input.press('Enter');
+    await expect(page.locator('vd-multi-select[data-open] .vd-multi-select__chip')).toHaveCount(2);
+    await input.press('Escape');
+    const tags = page.getByRole('combobox', { name: 'Мітки' });
+    await tags.fill('  Терм  ');
+    await tags.press('ArrowDown');
+    await expect(list.locator('[data-active]')).toHaveText('Додати «Терм»');
+    await checkOpen();
+    await tags.press('Enter');
+    await expect(tags).toHaveValue('');
+    await expect(tags).toBeFocused();
+    await expect(list.getByRole('option', { name: 'Терм', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+}
+
+test('remote multi-select keeps the picked label across result sets', async ({ page }) => {
+  await openGallery(page, 'multi-select');
+  const input = page.getByRole('combobox', { name: 'Пункти видачі' });
+  await input.fill('Льв');
+  await expect(page.getByRole('option', { name: 'Львів' })).toBeVisible();
+  await input.press('Enter');
+  await input.fill('Одеса');
+  await expect(page.getByRole('option', { name: 'Одеса' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Вилучити Львів' })).toBeVisible();
+});

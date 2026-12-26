@@ -1,0 +1,51 @@
+@layer vd.components {
+  .vd-month-picker {
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-month-picker__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vd-space-2);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .vd-month-picker__trigger:read-only:not(:disabled, [aria-disabled]) {
+    --vd-input-bg: var(--vd-color-field);
+    --vd-input-shadow: var(--vd-shadow-well);
+    --vd-input-border: var(--vd-color-border-control);
+    cursor: pointer;
+  }
+  .vd-month-picker__trigger[data-invalid]:read-only:not(:disabled, [aria-disabled]) {
+    --vd-input-border: var(--vd-color-danger);
+  }
+  @media (hover: hover) {
+    .vd-month-picker__trigger:not(:disabled, [aria-disabled], :focus):hover {
+      border-color: var(--vd-input-border-hover);
+    }
+  }
+  .vd-month-picker__panel {
+    --vd-popover-padding: var(--vd-space-2);
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --vd-date-range-center;
+    block-size: fit-content;
+  }
+  .vd-month-picker__panel .vd-calendar {
+    display: grid;
+  }
+  .vd-month-picker__panel .vd-calendar__grid {
+    inline-size: 100%;
+    margin: 0;
+  }
+  .vd-month-picker__panel .vd-calendar__day {
+    inline-size: auto;
+    block-size: var(--vd-control-height-md);
+  }
+  .vd-month-picker__panel .vd-calendar__day[aria-selected='true']:focus-visible {
+    outline-color: var(--vd-calendar-selected-fg);
+  }
+}

@@ -185,6 +185,28 @@ import { DemoUkrainian } from '../shell/ukrainian';
         </button>
       </div>
     </section>
+    <section class="demo-section" lang="uk" aria-labelledby="range-double-title">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">Експериментально</p>
+        <h2 id="range-double-title">Два місяці й готові періоди</h2>
+        <p>Оберіть дати за жовтень і листопад або застосуйте готовий період.</p>
+      </div>
+      <div class="demo-panel demo-range-stack">
+        <vd-field label="Період нарахування">
+          <vd-date-range-picker
+            locale="uk"
+            [months]="2"
+            [presets]="presets"
+            minDate="2026-10-01"
+            maxDate="2026-11-30"
+            [(value)]="billing"
+            openLabel="Календар нарахувань"
+            pickerLabel="Період нарахування"
+          />
+        </vd-field>
+        <p class="demo-range-value">{{ display(billing()) }}</p>
+      </div>
+    </section>
     <section class="demo-section" aria-labelledby="range-content-title">
       <div class="demo-section__head">
         <p class="vd-eyebrow">Real content</p>
@@ -229,6 +251,7 @@ export default class DateRangePickerPage {
     validators: [Validators.required],
   });
   readonly saved = signal(false);
+  readonly billing = signal<VdDateRange | null>({ start: '2026-10-30', end: '2026-11-02' });
   readonly presets: readonly { readonly label: string; readonly range: VdDateRange }[] = [
     { label: '7 днів', range: { start: '2026-10-01', end: '2026-10-07' } },
     { label: 'Жовтень', range: { start: '2026-10-01', end: '2026-10-31' } },

@@ -112,3 +112,31 @@ describe('Date range forms', () => {
     expect(fields[3].value).toBe('');
   });
 });
+
+describe('Experimental range views', () => {
+  it('keeps the same range object when an unchanged field loses focus', async () => {
+    const f = TestBed.createComponent(VdDateRangePicker);
+    const range = { start: '2026-10-01', end: '2026-10-31' };
+    f.componentRef.setInput('value', range);
+    await f.whenStable();
+    const input = (f.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await f.whenStable();
+    expect(f.componentInstance.value()).toBe(range);
+  });
+
+  it('compares presets by date and disables unavailable endpoints', async () => {
+    const f = TestBed.createComponent(VdDateRangePicker);
+    const range = { start: '2026-10-01', end: '2026-10-31' };
+    f.componentRef.setInput('value', { ...range });
+    f.componentRef.setInput('minDate', '2026-10-01');
+    f.componentRef.setInput('presets', [
+      { label: 'October', range },
+      { label: 'Fall', range: { ...range, start: '2026-09-01' } },
+    ]);
+    await f.whenStable();
+    const buttons = f.nativeElement.querySelectorAll('.vd-date-range-picker__presets button');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[1].disabled).toBe(true);
+  });
+});
