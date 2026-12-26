@@ -38,6 +38,8 @@ import { VdToaster } from '@vadem/ui/toast';
       </div>
       <div lang="uk" class="demo-panel demo-row">
         <button vdButton variant="danger" (click)="undo()">Видалити файл</button>
+        <button vdButton (click)="save()">Зберегти звіт</button>
+        <button vdButton (click)="upload()">Завантажити файл</button>
         <button vdButton (click)="long()">Довгий текст</button>
         <button vdButton (click)="burst()">Чотири поспіль</button>
         <button vdButton variant="ghost" (click)="toaster.store.dismissAll()">Закрити всі</button>
@@ -83,6 +85,28 @@ export default class ToastPage {
       title: 'Файл «звіт-жовтень.csv» видалено',
       action: { label: 'Скасувати', onClick: () => this.toaster.success('Файл відновлено') },
     });
+  }
+  protected save(): void {
+    const id = this.toaster.show({ title: 'Зберігаємо звіт…', loading: true });
+    setTimeout(
+      () => this.toaster.update(id, { title: 'Звіт збережено', variant: 'success' }),
+      2000,
+    );
+  }
+  protected upload(previous?: number): void {
+    const loading = { title: 'Завантажуємо файл…', loading: true };
+    const id =
+      previous === undefined ? this.toaster.show(loading) : this.toaster.update(previous, loading);
+    setTimeout(
+      () =>
+        this.toaster.update(id, {
+          title: 'Файл не завантажено',
+          description: 'Перевірте з’єднання й спробуйте ще раз.',
+          variant: 'danger',
+          action: { label: 'Повторити', onClick: () => this.upload(id) },
+        }),
+      2000,
+    );
   }
   protected long(): void {
     this.toaster.show({

@@ -54,6 +54,62 @@ describe('VdToastStore', () => {
     ]);
   });
 
+  it('keeps a loading toast until it is updated in place', () => {
+    const store = new VdToastStore(options);
+    const id = store.show({ title: 'Saving', loading: true });
+    store.show({ title: 'B', duration: Infinity });
+    vi.advanceTimersByTime(10_000);
+    expect(store.snapshot[0]).toMatchObject({ loading: true, state: 'open' });
+
+    expect(store.update(id, { title: 'Saved', variant: 'success' })).toBe(id);
+    expect(store.snapshot.map((t) => t.title)).toEqual(['Saved', 'B']);
+    expect(store.snapshot[0]).toMatchObject({ loading: false, variant: 'success' });
+    vi.advanceTimersByTime(999);
+    expect(store.snapshot[0].state).toBe('open');
+    vi.advanceTimersByTime(1);
+    expect(store.snapshot[0].state).toBe('leaving');
+  });
+
+  it('drops the old timer when a running toast is updated', () => {
+    const store = new VdToastStore(options);
+    const id = store.show({ title: 'A' });
+    vi.advanceTimersByTime(900);
+    store.update(id, { title: 'B' });
+    vi.advanceTimersByTime(999);
+    expect(store.snapshot[0]).toMatchObject({ title: 'B', state: 'open' });
+  });
+
+  it('restarts the timer on update, also while paused', () => {
+    const store = new VdToastStore(options);
+    const id = store.show({ title: 'A' });
+    vi.advanceTimersByTime(900);
+    store.pause();
+    store.update(id, { title: 'B' });
+    vi.advanceTimersByTime(5000);
+    store.resume();
+    vi.advanceTimersByTime(999);
+    expect(store.snapshot[0].state).toBe('open');
+    vi.advanceTimersByTime(1);
+    expect(store.snapshot[0].state).toBe('leaving');
+  });
+
+  it('shows the result as a new toast when the updated one is gone', () => {
+    const store = new VdToastStore(options);
+    const id = store.show({ title: 'Saving', loading: true });
+    store.dismiss(id);
+    const next = store.update(id, { title: 'Saved' });
+    expect(next).not.toBe(id);
+    expect(store.snapshot.find((t) => t.id === next)).toMatchObject({ state: 'open' });
+  });
+
+  it('caps finished toasts before loading ones', () => {
+    const store = new VdToastStore(options);
+    store.show({ title: 'Upload', loading: true });
+    ['1', '2', '3'].forEach((title) => store.show({ title }));
+    const open = store.snapshot.filter((t) => t.state === 'open').map((t) => t.title);
+    expect(open).toEqual(['Upload', '2', '3']);
+  });
+
   it('notifies subscribers and supports manual dismiss/remove', () => {
     const store = new VdToastStore(options);
     const seen: number[] = [];
