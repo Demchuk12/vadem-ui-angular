@@ -876,6 +876,34 @@
       }
     }
   },
+  "@vadem/ui/gallery": {
+    "exports": ["VdGallery"],
+    "classes": {
+      "VdGallery": {
+        "kind": "component",
+        "selector": "vd-gallery",
+        "inputs": ["index", "items!"],
+        "outputs": ["indexChange"]
+      }
+    }
+  },
+  "@vadem/ui/hover-card": {
+    "exports": ["VD_HOVER_CARD", "VdHoverCard", "VdHoverCardTrigger"],
+    "classes": {
+      "VdHoverCard": {
+        "kind": "directive",
+        "selector": "[vdHoverCard]",
+        "inputs": ["placement"],
+        "outputs": []
+      },
+      "VdHoverCardTrigger": {
+        "kind": "directive",
+        "selector": "a[vdHoverCardTrigger]",
+        "inputs": ["vdHoverCardTrigger!"],
+        "outputs": []
+      }
+    }
+  },
   "@vadem/ui/icon": {
     "exports": ["VD_ICON_NAMES", "VdIcon", "VdIconName (type)"],
     "classes": {
@@ -883,6 +911,17 @@
         "kind": "component",
         "selector": "vd-icon",
         "inputs": ["label", "name!"],
+        "outputs": []
+      }
+    }
+  },
+  "@vadem/ui/input-mask": {
+    "exports": ["VdInputMask", "vdUnmask"],
+    "classes": {
+      "VdInputMask": {
+        "kind": "directive",
+        "selector": "input[vdInput][vdMask]",
+        "inputs": ["vdMask!"],
         "outputs": []
       }
     }
@@ -1181,6 +1220,21 @@
         "selector": "nav[vdNavigationList]",
         "inputs": ["label"],
         "outputs": []
+      }
+    }
+  },
+  "@vadem/ui/notification-list": {
+    "exports": [
+      "VdNotificationItem (type)",
+      "VdNotificationList",
+      "VdNotificationReadChange (type)"
+    ],
+    "classes": {
+      "VdNotificationList": {
+        "kind": "component",
+        "selector": "vd-notification-list",
+        "inputs": ["items", "loading"],
+        "outputs": ["opened", "readAll", "readChange"]
       }
     }
   },
@@ -1789,6 +1843,17 @@
         "kind": "component",
         "selector": "a[vdTabBarItem], button[vdTabBarItem]",
         "inputs": [],
+        "outputs": []
+      }
+    }
+  },
+  "@vadem/ui/table-of-contents": {
+    "exports": ["VdTableOfContents"],
+    "classes": {
+      "VdTableOfContents": {
+        "kind": "component",
+        "selector": "vd-table-of-contents",
+        "inputs": ["items!", "label"],
         "outputs": []
       }
     }

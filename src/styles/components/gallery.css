@@ -1,0 +1,98 @@
+@layer vd.components {
+  .vd-gallery {
+    --vd-gallery-gap: var(--vd-space-3);
+    --vd-gallery-thumbnail: var(--vd-space-24);
+    --vd-gallery-radius: var(--vd-radius-control);
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vd-gallery-thumbnail)), 1fr));
+    gap: var(--vd-gallery-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .vd-gallery__thumb {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    padding: 0;
+    background: var(--vd-color-surface-sunken);
+    border: var(--vd-border-width) solid var(--vd-color-border);
+    border-radius: var(--vd-gallery-radius);
+    cursor: pointer;
+    transition: var(--vd-transition-colors);
+  }
+  .vd-gallery__thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .vd-gallery__thumb:hover {
+    border-color: var(--vd-color-text);
+  }
+  .vd-gallery__thumb:active {
+    border-color: var(--vd-color-action);
+  }
+  .vd-gallery__thumb:focus-visible {
+    outline: var(--vd-focus-ring-width) solid var(--vd-color-focus);
+    outline-offset: var(--vd-focus-ring-offset);
+  }
+  .vd-dialog.vd-gallery__viewer {
+    --vd-dialog-sheet: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: none;
+    border: 0;
+    border-radius: 0;
+    gap: var(--vd-gallery-gap);
+    padding: var(--vd-gallery-gap);
+    padding-block: max(var(--vd-gallery-gap), env(safe-area-inset-top))
+      max(var(--vd-gallery-gap), env(safe-area-inset-bottom));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .vd-gallery__bar,
+  .vd-gallery__steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vd-gallery-gap);
+    font-variant-numeric: tabular-nums;
+  }
+  .vd-gallery__steps {
+    justify-content: center;
+  }
+  .vd-gallery__viewer figure {
+    display: grid;
+    grid-template-rows: minmax(50%, 1fr) auto;
+    gap: var(--vd-gallery-gap);
+    flex: 1;
+    min-block-size: 0;
+    margin: 0;
+    overflow: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  .vd-gallery__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--vd-color-surface-sunken);
+    border-radius: var(--vd-gallery-radius);
+  }
+  .vd-gallery__stage img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  @media (forced-colors: active) {
+    .vd-gallery__thumb {
+      border-color: ButtonText;
+    }
+  }
+}

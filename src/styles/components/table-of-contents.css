@@ -1,0 +1,20 @@
+@layer vd.components {
+  .vd-table-of-contents {
+    --vd-table-of-contents-indent: var(--vd-space-4);
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-table-of-contents ol {
+    display: grid;
+    gap: var(--vd-navigation-list-gap);
+    list-style: none;
+    padding: calc(var(--vd-focus-ring-width) + var(--vd-focus-ring-offset));
+    margin: 0;
+  }
+  .vd-table-of-contents [data-level='2'] {
+    padding-inline-start: var(--vd-table-of-contents-indent);
+  }
+  .vd-table-of-contents [data-level='3'] {
+    padding-inline-start: calc(2 * var(--vd-table-of-contents-indent));
+  }
+}

@@ -90,3 +90,7 @@
 @import './board.css';
 @import './leaderboard.css';
 @import './bulk-bar.css';
+@import './hover-card.css';
+@import './table-of-contents.css';
+@import './gallery.css';
+@import './notification-list.css';
