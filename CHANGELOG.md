@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-26
 
 Everything below is additive and experimental: see `docs/COMPATIBILITY.md` for what that status means.
 
