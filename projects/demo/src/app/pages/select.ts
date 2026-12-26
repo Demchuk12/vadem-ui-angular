@@ -157,6 +157,35 @@ const people =
         </div>
       </div>
     </section>
+
+    <section class="demo-section" aria-labelledby="objects" lang="uk">
+      <div class="demo-section__head">
+        <h2 id="objects">Вибір об’єкта</h2>
+        <p>Обидва поля зберігають об’єкт і порівнюють міста за кодом.</p>
+      </div>
+      <div class="demo-panel demo-form-grid">
+        <vd-field label="Офіс">
+          <vd-select [(value)]="office" [compareWith]="sameCity">
+            <vd-option [value]="null">Без офісу</vd-option>
+            @for (city of cities; track city.value) {
+              <vd-option [value]="city" [disabled]="city.disabled ?? false">{{
+                city.label
+              }}</vd-option>
+            }
+          </vd-select>
+        </vd-field>
+        <vd-field label="Пошук офісу">
+          <vd-combobox [(value)]="office" [compareWith]="sameCity" emptyText="Міст не знайдено">
+            <vd-option [value]="null">Без офісу</vd-option>
+            @for (city of cities; track city.value) {
+              <vd-option [value]="city" [disabled]="city.disabled ?? false">{{
+                city.label
+              }}</vd-option>
+            }
+          </vd-combobox>
+        </vd-field>
+      </div>
+    </section>
   `,
   styles: `
     .demo-form-grid {
@@ -192,6 +221,10 @@ export default class SelectPage {
     { value: 'chernivtsi', label: 'Чернівці' },
     { value: 'poltava', label: 'Полтава' },
   ];
+  protected readonly office = signal<{ value: string; label: string } | null>({
+    ...this.cities[0],
+  });
+  protected readonly sameCity = (a: { value: string }, b: { value: string }) => a.value === b.value;
   protected readonly towns = [
     'Біла Церква',
     'Бровари',

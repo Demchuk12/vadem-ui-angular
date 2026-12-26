@@ -170,6 +170,9 @@ export interface VdLocale {
   multiSelect: {
     removeLabel: (label: string) => string;
     selectionLabel: (count: number) => string;
+    selectAllText: string;
+    createLabel: (text: string) => string;
+    limitLabel: (count: number) => string;
   };
   sidebar: { label: string; closeLabel: string };
   board: { playedLabel: string };
@@ -415,6 +418,13 @@ export const vdLocaleEn: VdLocale = {
   multiSelect: {
     removeLabel: (label) => `Remove ${label}`,
     selectionLabel: (count) => `${count} selected`,
+    selectAllText: 'Select all',
+    createLabel: (text) => `Add “${text}”`,
+    limitLabel: (count) =>
+      vdPlural('en', count, {
+        one: 'Limit reached: # option',
+        other: 'Limit reached: # options',
+      }),
   },
   sidebar: { label: 'Navigation', closeLabel: 'Close' },
   board: { playedLabel: 'Played' },
@@ -679,6 +689,14 @@ export const vdLocaleUk: VdLocale = {
   multiSelect: {
     removeLabel: (label) => `Вилучити ${label}`,
     selectionLabel: (count) => `Обрано: ${count}`,
+    selectAllText: 'Вибрати всі',
+    createLabel: (text) => `Додати «${text}»`,
+    limitLabel: (count) =>
+      vdPlural('uk', count, {
+        one: 'Досягнуто ліміту: # варіант',
+        few: 'Досягнуто ліміту: # варіанти',
+        other: 'Досягнуто ліміту: # варіантів',
+      }),
   },
   sidebar: { label: 'Навігація', closeLabel: 'Закрити' },
   board: { playedLabel: 'Зіграно' },

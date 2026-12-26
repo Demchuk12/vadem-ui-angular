@@ -72,20 +72,20 @@ import type { VdOption } from './option';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class VdSelect extends VdListboxBase {
-  readonly value = model<string | null>(null);
+export class VdSelect<T = string> extends VdListboxBase<T> {
+  readonly value = model<T | null>(null);
 
-  isSelected(option: VdOption): boolean {
-    return option.value() === this.value();
+  isSelected(option: VdOption<T>): boolean {
+    return this.equal(option.value(), this.value());
   }
 
-  writeValue(value: string | null): void {
+  writeValue(value: T | null): void {
     this.value.set(value ?? null);
   }
 
-  choose(option: VdOption): void {
+  choose(option: VdOption<T>): void {
     if (option.disabled() || this.isDisabled()) return;
-    this.setValue(option.value());
+    if (!this.isSelected(option)) this.setValue(option.value());
     this.onChosen(option);
     this.closeList();
   }

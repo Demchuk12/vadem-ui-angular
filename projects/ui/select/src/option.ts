@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { vdUniqueId } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
-import { VD_LISTBOX } from './listbox-host';
+import { VD_LISTBOX, type VdListboxHost } from './listbox-host';
 
 /** One option of select, combobox, or multi-select. Specs: select.md, multi-select.md. */
 @Component({
@@ -27,7 +27,7 @@ import { VD_LISTBOX } from './listbox-host';
     role: 'option',
     '[id]': 'id',
     '[attr.aria-selected]': 'selected()',
-    '[attr.aria-disabled]': 'disabled() || null',
+    '[attr.aria-disabled]': 'host.optionDisabled(this) || null',
     '[attr.data-active]': 'active() ? "" : null',
     '[hidden]': '!visible()',
     '(click)': 'host.choose(this)',
@@ -38,13 +38,13 @@ import { VD_LISTBOX } from './listbox-host';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class VdOption implements OnInit {
-  readonly value = input.required<string>();
+export class VdOption<T = string> implements OnInit {
+  readonly value = input.required<T>();
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Text for the trigger, typeahead and filtering. Defaults to the option's text content. */
   readonly label = input<string>();
 
-  protected readonly host = inject(VD_LISTBOX);
+  protected readonly host = inject<VdListboxHost<T>>(VD_LISTBOX);
   readonly el: HTMLElement = inject(ElementRef).nativeElement;
   readonly id = vdUniqueId('vd-option');
   private readonly destroyRef = inject(DestroyRef);
