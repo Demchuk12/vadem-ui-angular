@@ -446,6 +446,8 @@ export const CATALOG: Record<
     { name: 'Editable text', route: 'editable-text', experimental: true },
     { name: 'Color picker', route: 'color-picker', experimental: true },
     { name: 'Date picker', route: 'calendar' },
+    { name: 'Date time input', route: 'date-time-input', experimental: true },
+    { name: 'Month picker', route: 'month-picker', experimental: true },
     { name: 'Date range picker', route: 'date-range-picker' },
     { name: 'File upload', route: 'dropzone' },
     { name: 'Rating', route: 'rating', experimental: true },

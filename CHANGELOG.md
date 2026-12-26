@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+Everything below is additive and experimental: see `docs/COMPATIBILITY.md` for what that status means.
+
+### Added
+
+- Select, combobox and multi-select: values of any type with `compareWith`. A `null` option means
+  "none". Without a type argument values stay strings.
+- Multi-select: `remote` search with `queryChange`, `loading` and `errorText`, `labelFor`,
+  `selectAll`, `maxSelected`, and `creatable` with the `create` event.
+- Menu: submenus (`vdSubmenuTrigger`), `vdMenuItemCheckbox`, and `vdMenuRadioGroup` with
+  `vdMenuItemRadio`.
+- Dialog: `VdDialogs.open()` shows a component in a dialog and returns a `VdDialogRef` with its
+  `result`.
+- Toast: `loading` toasts and `VdToaster.update()`.
+- Date range picker: `presets` and a two-month view (`months`).
+- Date and time input (`@vadem/ui/date-time-input`): one local `YYYY-MM-DDTHH:mm` value.
+- Month picker (`@vadem/ui/month-picker`): a month or, with `mode="year"`, a year.
+- Locale: entries for the features above. They are optional and fall back to English, so a custom
+  `VdLocale` keeps compiling.
+
+### Changed
+
+- Toast: an action button closes its toast before it runs, so the action can show or update toasts.
+  When a fourth toast arrives, finished toasts leave before loading ones.
+
+### Fixed
+
+- Date range picker: leaving an unchanged field no longer emits an equal range or closes the open
+  calendar.
+
 ## 1.0.0 - 2026-12-24
 
 No code changes since 0.15.0. From here on, a stable component changes incompatibly only in a major

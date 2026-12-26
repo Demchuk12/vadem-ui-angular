@@ -39,7 +39,8 @@ bounds, with `null` for an absent bound.
 ## Adding a language
 
 Create a full `VdLocale` object; the type lists every required key, so a missing string is a
-compile error. Spreading `vdLocaleEn` gives English fallbacks for sections not yet translated.
+compile error. Entries added after 1.0 are optional and fall back to English, so existing packs keep
+compiling. Spreading `vdLocaleEn` gives English fallbacks for sections not yet translated.
 
 ## Adapter notes
 

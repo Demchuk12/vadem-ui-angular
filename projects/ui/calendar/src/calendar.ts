@@ -12,6 +12,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { vdUniqueId } from '@vadem/ui/field';
 import { VdIcon } from '@vadem/ui/icon';
@@ -25,6 +26,7 @@ import {
   vdFirstDayOfWeek,
   vdFormatDate,
   vdMonthGrid,
+  vdStartOfMonth,
   vdToday,
   vdWeekdayNames,
 } from './core/date';
@@ -49,6 +51,9 @@ import { vdTexts } from '@vadem/ui/locale';
         <vd-icon name="chevron-left" />
       </button>
       <span class="vd-calendar__title" [id]="titleId" aria-live="polite">{{ title() }}</span>
+      @if (secondTitle()) {
+        <span class="vd-calendar__title" [id]="titleId + '-next'">{{ secondTitle() }}</span>
+      }
       <button
         type="button"
         class="vd-calendar__nav"
@@ -64,45 +69,55 @@ import { vdTexts } from '@vadem/ui/locale';
     <table
       class="vd-calendar__grid"
       role="grid"
-      [attr.aria-labelledby]="titleId"
+      [attr.aria-labelledby]="secondTitle() ? titleId + ' ' + titleId + '-next' : titleId"
       [attr.aria-multiselectable]="selectionMode() === 'range' ? true : null"
       (keydown)="onKey($event)"
     >
       <thead>
         <tr>
-          @for (name of weekdays(); track $index) {
-            <th scope="col" [attr.abbr]="weekdaysLong()[$index]">{{ name }}</th>
+          @for (name of headers(); track $index) {
+            @if ($index === 7) {
+              <td class="vd-calendar__gap" aria-hidden="true"></td>
+            }
+            <th scope="col" [attr.abbr]="weekdaysLong()[$index % 7]">{{ name }}</th>
           }
         </tr>
       </thead>
       <tbody>
         @for (week of grid(); track week[0].date) {
           <tr>
-            @for (day of week; track day.date) {
-              <td
-                role="gridcell"
-                class="vd-calendar__day"
-                [attr.data-date]="day.date"
-                [attr.tabindex]="day.date === focused() ? 0 : -1"
-                [attr.aria-selected]="isSelected(day.date)"
-                [attr.data-range-start]="
-                  selectionMode() === 'range' && day.date === rangeStart() ? '' : null
-                "
-                [attr.data-range-end]="
-                  selectionMode() === 'range' && day.date === rangeEnd() ? '' : null
-                "
-                [attr.data-in-range]="
-                  selectionMode() === 'range' && isSelected(day.date) ? '' : null
-                "
-                [attr.aria-disabled]="isDisabled(day.date) || null"
-                [attr.aria-current]="day.date === today ? 'date' : null"
-                [attr.aria-label]="dayLabel(day)"
-                [attr.data-outside]="day.inMonth ? null : ''"
-                (focus)="onDayFocus(day.date, $event)"
-                (click)="choose(day.date)"
-              >
-                {{ numbers().format(day.day) }}
-              </td>
+            @for (day of week; track $index) {
+              @if ($index === 7) {
+                <td class="vd-calendar__gap" aria-hidden="true"></td>
+              }
+              @if (secondTitle() && !day.inMonth) {
+                <td aria-hidden="true"></td>
+              } @else {
+                <td
+                  role="gridcell"
+                  class="vd-calendar__day"
+                  [attr.data-date]="day.date"
+                  [attr.tabindex]="day.date === focused() ? 0 : -1"
+                  [attr.aria-selected]="isSelected(day.date)"
+                  [attr.data-range-start]="
+                    selectionMode() === 'range' && day.date === rangeStart() ? '' : null
+                  "
+                  [attr.data-range-end]="
+                    selectionMode() === 'range' && day.date === rangeEnd() ? '' : null
+                  "
+                  [attr.data-in-range]="
+                    selectionMode() === 'range' && isSelected(day.date) ? '' : null
+                  "
+                  [attr.aria-disabled]="isDisabled(day.date) || null"
+                  [attr.aria-current]="day.date === today ? 'date' : null"
+                  [attr.aria-label]="dayLabel(day)"
+                  [attr.data-outside]="day.inMonth ? null : ''"
+                  (focus)="onDayFocus(day.date, $event)"
+                  (click)="choose(day.date)"
+                >
+                  {{ numbers().format(day.day) }}
+                </td>
+              }
             }
           </tr>
         }
@@ -116,6 +131,7 @@ import { vdTexts } from '@vadem/ui/locale';
 export class VdCalendar {
   /** Selected date, "YYYY-MM-DD" (two-way). */
   readonly value = model<VdIsoDate | null>(null);
+  readonly months = input<1 | 2>(1);
   readonly selectionMode = input<'single' | 'range'>('single');
   readonly rangeStart = input<VdIsoDate | null>(null);
   readonly rangeEnd = input<VdIsoDate | null>(null);
@@ -149,14 +165,38 @@ export class VdCalendar {
   /** The date that has (or would get) keyboard focus. */
   readonly focused = linkedSignal(() => this.initialDate());
   // Focus alone must not replace an adjacent-month cell between pointerdown and click.
-  private readonly displayed = linkedSignal(() => this.initialDate());
+  private readonly displayed = linkedSignal<{ date: string; months: 1 | 2 }, string>({
+    source: () => ({ date: this.initialDate(), months: this.months() }),
+    computation: (current, previous) =>
+      previous && previous.source.months !== current.months
+        ? untracked(this.focused)
+        : current.date,
+  });
   /** Set when the keyboard moved focus, so the grid moves DOM focus after rendering. */
   private readonly focusRequested = signal(false);
 
   protected readonly firstDay = computed(
     () => this.firstDayOfWeek() ?? vdFirstDayOfWeek(this.locale()),
   );
-  protected readonly grid = computed(() => vdMonthGrid(this.displayed(), this.firstDay()));
+  private readonly firstMonth = computed(() => {
+    const date = this.displayed();
+    if (this.months() === 1) return date;
+    const month = vdStartOfMonth(date);
+    return this.max()?.slice(0, 7) === month.slice(0, 7) ? vdAddMonths(month, -1) : month;
+  });
+  private readonly secondMonth = computed(() =>
+    this.months() === 2 ? vdAddMonths(this.firstMonth(), 1) : null,
+  );
+  protected readonly grid = computed(() => {
+    const first = vdMonthGrid(this.firstMonth(), this.firstDay());
+    const next = this.secondMonth();
+    if (!next) return first;
+    const second = vdMonthGrid(next, this.firstDay());
+    return first.map((week, i) => week.concat(second[i]));
+  });
+  protected readonly headers = computed(() =>
+    this.secondMonth() ? this.weekdays().concat(this.weekdays()) : this.weekdays(),
+  );
   /** Short names, or narrow ones where "short" is a whole word (e.g. Arabic). */
   protected readonly weekdays = computed(() => {
     const short = vdWeekdayNames(this.locale(), this.firstDay(), 'short');
@@ -169,15 +209,19 @@ export class VdCalendar {
     vdWeekdayNames(this.locale(), this.firstDay(), 'long'),
   );
   protected readonly title = computed(() =>
-    vdFormatDate(this.displayed(), this.locale(), { month: 'long', year: 'numeric' }),
+    vdFormatDate(this.firstMonth(), this.locale(), { month: 'long', year: 'numeric' }),
   );
+  protected readonly secondTitle = computed(() => {
+    const month = this.secondMonth();
+    return month ? vdFormatDate(month, this.locale(), { month: 'long', year: 'numeric' }) : null;
+  });
   protected readonly canGoBack = computed(() => {
     const min = this.min();
-    return !min || this.displayed().slice(0, 7) > min.slice(0, 7);
+    return !min || this.firstMonth().slice(0, 7) > min.slice(0, 7);
   });
   protected readonly canGoForward = computed(() => {
     const max = this.max();
-    return !max || this.displayed().slice(0, 7) < max.slice(0, 7);
+    return !max || (this.secondMonth() ?? this.displayed()).slice(0, 7) < max.slice(0, 7);
   });
 
   constructor() {
@@ -243,7 +287,7 @@ export class VdCalendar {
   }
 
   protected shiftMonth(months: number): void {
-    const date = vdClampDate(vdAddMonths(this.displayed(), months), this.min(), this.max());
+    const date = vdClampDate(vdAddMonths(this.firstMonth(), months), this.min(), this.max());
     this.focused.set(date);
     this.displayed.set(date);
   }
@@ -263,7 +307,10 @@ export class VdCalendar {
     if (!next) return;
     event.preventDefault();
     this.focused.set(vdClampDate(next, this.min(), this.max()));
-    this.displayed.set(this.focused());
+    const date = this.focused();
+    const second = this.secondMonth();
+    if (!second || date < this.firstMonth()) this.displayed.set(date);
+    else if (date.slice(0, 7) > second.slice(0, 7)) this.displayed.set(vdAddMonths(date, -1));
     this.focusRequested.set(true);
   }
 }

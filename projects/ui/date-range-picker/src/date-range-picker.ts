@@ -17,6 +17,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
@@ -39,7 +40,7 @@ import {
   vdValidRange,
   vdParseRangeDate,
 } from './core/range';
-import { vdTexts } from '@vadem/ui/locale';
+import { VD_LOCALE, vdLocaleEn, vdTexts } from '@vadem/ui/locale';
 export type VdDateRangePickerSize = 'sm' | 'md' | 'lg';
 
 @Component({
@@ -132,6 +133,8 @@ export type VdDateRangePickerSize = 'sm' | 'md' | 'lg';
       vdPopover
       #popup="vdPopover"
       class="vd-date-range-picker__popup"
+      [attr.data-double]="months() === 2 ? '' : null"
+      [attr.data-presets]="presets().length ? '' : null"
       [attr.aria-label]="t().pickerLabel"
       (toggle)="onToggle($event)"
       (focusout)="leavePopup($event)"
@@ -139,7 +142,27 @@ export type VdDateRangePickerSize = 'sm' | 'md' | 'lg';
       <p class="vd-date-range-picker__instruction" role="status">
         {{ selectingEnd() ? t().endInstruction : t().startInstruction }}
       </p>
+      @if (presets().length) {
+        <div class="vd-date-range-picker__presets" role="group" [attr.aria-label]="presetsLabel">
+          @for (preset of presets(); track $index) {
+            <button
+              type="button"
+              vdButton
+              size="sm"
+              variant="ghost"
+              [attr.aria-pressed]="
+                value()?.start === preset.range.start && value()?.end === preset.range.end
+              "
+              [disabled]="!allowed(preset.range)"
+              (click)="complete(preset.range)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+      }
       <vd-calendar
+        [months]="visibleMonths()"
         selectionMode="range"
         [rangeStart]="draftStart()"
         [rangeEnd]="draftEnd()"
@@ -163,6 +186,11 @@ export type VdDateRangePickerSize = 'sm' | 'md' | 'lg';
 })
 export class VdDateRangePicker implements FormValueControl<VdDateRange | null>, OnInit {
   readonly value = model<VdDateRange | null>(null);
+  readonly presets = input<readonly { label: string; range: VdDateRange }[]>([]);
+  readonly months = input<1 | 2>(1);
+  protected readonly presetsLabel =
+    inject(VD_LOCALE).dateRangePicker.presetsLabel ?? vdLocaleEn.dateRangePicker.presetsLabel;
+  protected readonly visibleMonths = signal<1 | 2>(1);
   readonly minDate = input<string | null>(null);
   readonly maxDate = input<string | null>(null);
   readonly locale = input(inject(LOCALE_ID));
@@ -225,7 +253,7 @@ export class VdDateRangePicker implements FormValueControl<VdDateRange | null>, 
       if (!range || !vdRangeAllowed(range, this.safeMin(), this.safeMax())) {
         return { value: null, error: { kind: 'dateRange', message: this.t().errorLabel } };
       }
-      return { value: text.commit ? range : null };
+      return { value: text.commit ? this.keepEqual(range) : null };
     },
   });
   protected readonly startText = computed(() => this.raw().start);
@@ -301,6 +329,27 @@ export class VdDateRangePicker implements FormValueControl<VdDateRange | null>, 
       this.trigger().nativeElement.style.setProperty('anchor-name', anchor);
       this.popup().el.style.setProperty('position-anchor', anchor);
     });
+    afterRenderEffect((onCleanup) => {
+      if (!this.open()) return;
+      const el = this.popup().el.querySelector('vd-calendar')!;
+      const win = el.ownerDocument.defaultView;
+      const sync = () => {
+        const count =
+          this.months() === 2 &&
+          win?.getComputedStyle(el).getPropertyValue('--vd-range-columns').trim() === '2'
+            ? 2
+            : 1;
+        if (this.visibleMonths() === count) return;
+        const restore = el.querySelector('[data-date]:focus');
+        this.visibleMonths.set(count);
+        if (restore) this.calendar().focus();
+      };
+      sync();
+      if (this.months() !== 2 || !win?.ResizeObserver) return;
+      const observer = new win.ResizeObserver(sync);
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
     afterRenderEffect(() => {
       const value = this.value(),
         min = this.safeMin(),
@@ -363,7 +412,13 @@ export class VdDateRangePicker implements FormValueControl<VdDateRange | null>, 
     this.feedback.set(false);
     this.setRange(range);
   }
-  private setRange(range: VdDateRange | null): void {
+  /** Leaving an unchanged field must not emit an equal range or close the open calendar. */
+  private keepEqual(range: VdDateRange): VdDateRange {
+    const current = untracked(this.value);
+    return current?.start === range.start && current.end === range.end ? current : range;
+  }
+  private setRange(next: VdDateRange | null): void {
+    const range = next && this.keepEqual(next);
     this.editedValue = range;
     this.value.set(range);
     this.raw.set({
@@ -419,8 +474,17 @@ export class VdDateRangePicker implements FormValueControl<VdDateRange | null>, 
       this.calendar().focus();
       return;
     }
-    const range = vdRangeBetween(this.draftStart()!, date);
-    if (!vdRangeAllowed(range, this.safeMin(), this.safeMax())) return;
+    this.complete(vdRangeBetween(this.draftStart()!, date));
+  }
+  protected allowed(range: VdDateRange): boolean {
+    return (
+      !this.locked() &&
+      !!vdValidRange(range) &&
+      vdRangeAllowed(range, this.safeMin(), this.safeMax())
+    );
+  }
+  protected complete(range: VdDateRange): void {
+    if (!this.allowed(range)) return;
     this.feedback.set(false);
     this.setRange(range);
     this.popup().hide();
