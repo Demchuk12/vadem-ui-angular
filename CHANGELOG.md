@@ -7,6 +7,7 @@
 - Test helpers (`@vadem/ui/testing`, experimental): `vdTesting()` drives selects, menus, dialogs,
   tabs, fields, tables and toasts by role and accessible name, and `vdInstallDomStubs()` adds the
   popover and dialog methods that jsdom lacks.
+- Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
 
 ## 1.4.0 - 2026-12-27
 

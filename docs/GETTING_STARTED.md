@@ -68,7 +68,8 @@ are alternatives: do not apply `[formControl]` and `[formField]` to the same con
 
 ## Localization
 
-English is the default. To use Ukrainian component text application-wide:
+English is the default; `vdLocaleUk`, `vdLocalePl` and `vdLocaleDe` are also included. To use Ukrainian
+component text application-wide:
 
 ```ts
 import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
