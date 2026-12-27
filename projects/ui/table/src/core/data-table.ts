@@ -2,6 +2,9 @@ export type VdTableRowId = string | number;
 export interface VdTableColumnDefinition {
   key: string;
   required?: boolean;
+  width?: number;
+  minWidth?: number;
+  pinned?: 'start' | 'end';
 }
 
 /** Return a new selection while preserving IDs outside the current page. */

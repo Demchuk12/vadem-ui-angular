@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { vdNextSort, vdSortRows } from './sort';
+import { nextSorts, vdNextSort, vdSortRows } from './sort';
 
 const rows = [
   { name: 'Ярослав', size: 10, file: 'file 10' },
@@ -54,5 +54,38 @@ describe('vdNextSort', () => {
       key: 'size',
       direction: 'ascending',
     });
+  });
+});
+
+describe('multi sort', () => {
+  const primary = { key: 'group', direction: 'ascending' } as const;
+  const secondary = { key: 'value', direction: 'ascending' } as const;
+  it.each([
+    { current: [primary], expected: [primary, secondary] },
+    {
+      current: [primary, secondary],
+      expected: [primary, { ...secondary, direction: 'descending' }],
+    },
+    { current: [primary, { ...secondary, direction: 'descending' as const }], expected: [primary] },
+  ])('cycles a secondary key from $current', ({ current, expected }) => {
+    expect(nextSorts(current, 'value', true)).toEqual(expected);
+    expect(nextSorts(current, 'group', false)).toEqual([{ ...primary, direction: 'descending' }]);
+  });
+  it.each([
+    ['ascending', 'cabed'],
+    ['descending', 'abced'],
+  ] as const)('breaks ties %s with stable empty groups', (direction, expected) => {
+    const source = [
+      { id: 'a', group: 1, value: 2 },
+      { id: 'b', group: 1, value: 2 },
+      { id: 'c', group: 1, value: 1 },
+      { id: 'd', group: null, value: null },
+      { id: 'e', group: null, value: 2 },
+    ];
+    expect(
+      vdSortRows(source, [primary, { ...secondary, direction }])
+        .map((r) => r.id)
+        .join(''),
+    ).toBe(expected);
   });
 });

@@ -26,23 +26,29 @@ export interface VdSortOptions<T> {
  */
 export function vdSortRows<T>(
   rows: readonly T[],
-  sort: VdSort | null,
+  sort: VdSort | readonly VdSort[] | null,
   options: VdSortOptions<T> = {},
 ): T[] {
-  if (!sort) return [...rows];
+  const keys: readonly VdSort[] = !sort ? [] : 'key' in sort ? [sort] : sort;
+  if (!keys.length) return [...rows];
   const read = options.accessor ?? ((row: T, key: string) => (row as Record<string, unknown>)[key]);
   const collator = new Intl.Collator(options.locale, { numeric: true, sensitivity: 'base' });
-  const sign = sort.direction === 'ascending' ? 1 : -1;
   const isEmpty = (v: unknown) => v === null || v === undefined || v === '';
 
   return rows
-    .map((row, index) => ({ row, index, value: read(row, sort.key) }))
+    .map((row, index) => ({ row, index, values: keys.map(({ key }) => read(row, key)) }))
     .sort((a, b) => {
-      const aEmpty = isEmpty(a.value);
-      const bEmpty = isEmpty(b.value);
-      if (aEmpty || bEmpty) return aEmpty === bEmpty ? a.index - b.index : aEmpty ? 1 : -1;
-      const result = compare(a.value, b.value, collator);
-      return result === 0 ? a.index - b.index : result * sign;
+      for (const [i, key] of keys.entries()) {
+        const left = a.values[i],
+          right = b.values[i];
+        if (isEmpty(left) || isEmpty(right)) {
+          if (isEmpty(left) !== isEmpty(right)) return isEmpty(left) ? 1 : -1;
+          continue;
+        }
+        const result = compare(left, right, collator);
+        if (result) return key.direction === 'ascending' ? result : -result;
+      }
+      return a.index - b.index;
     })
     .map((entry) => entry.row);
 }
@@ -52,4 +58,17 @@ function compare(a: unknown, b: unknown, collator: Intl.Collator): number {
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
   return collator.compare(String(a), String(b));
+}
+
+export function nextSorts(
+  current: readonly VdSort[],
+  key: string,
+  extend: boolean,
+): readonly VdSort[] {
+  if (!extend) return [vdNextSort(current[0] ?? null, key)];
+  const active = current.find((item) => item.key === key);
+  if (!active) return [...current, vdNextSort(null, key)];
+  return active.direction === 'descending'
+    ? current.filter((item) => item !== active)
+    : current.map((item) => (item === active ? vdNextSort(active, key) : item));
 }

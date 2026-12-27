@@ -5,6 +5,25 @@ const OPTIONS = '<vd-option value="a">One</vd-option><vd-option value="b">Two</v
 // [entry points, template, text or markup the server HTML must contain]
 export const EXAMPLES = [
   [
+    ['table'],
+    `<table vdTable vdDataTable [columns]="[{key:'city',width:160,pinned:'start'}]" multiSort [sorts]="[{key:'city',direction:'ascending'}]">
+      <thead><tr><th vdTableColumn="city" vdSortHeader="city">City<vd-column-resize /></th></tr></thead>
+      <tbody><tr><td vdTableColumn="city"><button vdRowToggle="details" [expanded]="true"></button></td></tr>
+      <tr vdRowDetail id="details"><td>Kyiv</td></tr></tbody></table>`,
+    /aria-sort="ascending"[\s\S]*aria-valuenow="160"[\s\S]*aria-controls="details"[\s\S]*Kyiv/,
+  ],
+  [
+    ['virtual'],
+    `<div [vdVirtual]="10000" [vdVirtualRowHeight]="40" #v="vdVirtual" style="overflow:auto;height:400px">
+      <div aria-hidden="true" [style.height.px]="v.before()"></div>
+      @for (item of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].slice(v.start(), v.end()); track item) {
+        <div [vdVirtualRow]="item" style="height:40px">{{item}}</div>
+      }
+      <div aria-hidden="true" [style.height.px]="v.after()"></div>
+    </div>`,
+    /data-vd-virtual-row="14"[\s\S]*399400px/,
+  ],
+  [
     ['hover-card'],
     '<a href="/profile" [vdHoverCardTrigger]="p">Profile</a><div vdHoverCard #p="vdHoverCard">Preview</div>',
     /popover="manual".*Preview/,

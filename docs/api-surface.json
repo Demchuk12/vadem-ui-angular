@@ -1861,10 +1861,13 @@
   "@vadem/ui/table": {
     "exports": [
       "VD_TABLE",
+      "VdColumnResize",
       "VdDataTable",
       "vdNextSort",
       "VdRow",
+      "VdRowDetail",
       "VdRowLink",
+      "VdRowToggle",
       "VdSort (type)",
       "VdSortDirection (type)",
       "VdSortHeader",
@@ -1879,11 +1882,30 @@
       "VdTableSize (type)"
     ],
     "classes": {
+      "VdColumnResize": {
+        "kind": "component",
+        "selector": "vd-column-resize",
+        "inputs": [],
+        "outputs": []
+      },
       "VdDataTable": {
         "kind": "directive",
         "selector": "[vdDataTable]",
-        "inputs": ["columnOffset", "columns", "hiddenColumns", "rowIds", "selected"],
-        "outputs": ["hiddenColumnsChange", "selectedChange"]
+        "inputs": [
+          "columnOffset",
+          "columnOrder",
+          "columns",
+          "columnWidths",
+          "hiddenColumns",
+          "rowIds",
+          "selected"
+        ],
+        "outputs": [
+          "columnOrderChange",
+          "columnWidthsChange",
+          "hiddenColumnsChange",
+          "selectedChange"
+        ]
       },
       "VdRow": {
         "kind": "directive",
@@ -1891,11 +1913,23 @@
         "inputs": ["selected"],
         "outputs": []
       },
+      "VdRowDetail": {
+        "kind": "directive",
+        "selector": "tr[vdRowDetail]",
+        "inputs": [],
+        "outputs": []
+      },
       "VdRowLink": {
         "kind": "directive",
         "selector": "tr[vdRowLink]",
         "inputs": [],
         "outputs": []
+      },
+      "VdRowToggle": {
+        "kind": "component",
+        "selector": "button[vdRowToggle]",
+        "inputs": ["expanded", "vdRowToggle!"],
+        "outputs": ["expandedChange"]
       },
       "VdSortHeader": {
         "kind": "component",
@@ -1906,8 +1940,8 @@
       "VdTable": {
         "kind": "directive",
         "selector": "table[vdTable]",
-        "inputs": ["size", "sort", "stickyHeader"],
-        "outputs": ["sortChange"]
+        "inputs": ["multiSort", "size", "sort", "sorts", "stickyHeader"],
+        "outputs": ["sortChange", "sortsChange"]
       },
       "VdTableColumn": {
         "kind": "directive",
@@ -2164,6 +2198,23 @@
         "selector": "ul[vdUploadList]",
         "inputs": ["disabled", "files", "label", "labels"],
         "outputs": ["fileCancel", "fileRemove", "fileRetry"]
+      }
+    }
+  },
+  "@vadem/ui/virtual": {
+    "exports": ["VdVirtual", "VdVirtualRow"],
+    "classes": {
+      "VdVirtual": {
+        "kind": "directive",
+        "selector": "[vdVirtual]",
+        "inputs": ["vdVirtual!", "vdVirtualRowHeight!"],
+        "outputs": []
+      },
+      "VdVirtualRow": {
+        "kind": "directive",
+        "selector": "[vdVirtualRow]",
+        "inputs": ["vdVirtualRow!"],
+        "outputs": []
       }
     }
   },

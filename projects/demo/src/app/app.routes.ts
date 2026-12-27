@@ -101,6 +101,8 @@ export const NAV: DemoNavGroup[] = [
     items: [
       { path: 'card', label: 'Badge & Card' },
       { path: 'table', label: 'Table' },
+      { path: 'table-columns', label: 'Table columns' },
+      { path: 'virtual', label: 'Virtual' },
       { path: 'description-list', label: 'Description list' },
       { path: 'chart', label: 'Charts' },
       { path: 'stat', label: 'Stat' },
@@ -351,6 +353,12 @@ const galleryRoutes: Routes = [
   { path: 'alert', title: 'Alert · Vadem', loadComponent: () => import('./pages/alert') },
   { path: 'avatar', title: 'Avatar · Vadem', loadComponent: () => import('./pages/avatar') },
   { path: 'table', title: 'Table · Vadem', loadComponent: () => import('./pages/table') },
+  {
+    path: 'table-columns',
+    title: 'Table columns · Vadem',
+    loadComponent: () => import('./pages/table-columns'),
+  },
+  { path: 'virtual', title: 'Virtual · Vadem', loadComponent: () => import('./pages/virtual') },
   {
     path: 'progress',
     title: 'Progress & Meter · Vadem',

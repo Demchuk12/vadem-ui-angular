@@ -166,6 +166,11 @@ export interface VdLocale {
   rangeSlider: { lowerLabel: string; upperLabel: string };
   rating: { starLabel: (value: number) => string };
   relativeTime: { justNowText: string; unknownText: string };
+  table?: {
+    sortText: (position: number, total: number, direction: 'ascending' | 'descending') => string;
+    resizeLabel: (name: string) => string;
+    toggleLabel: string;
+  };
   reorderList: {
     label: string;
     instructions: string;
@@ -448,6 +453,12 @@ export const vdLocaleEn: VdLocale = {
       vdPlural('en', value, { one: '# out of 5 stars', other: '# out of 5 stars' }),
   },
   relativeTime: { justNowText: 'Just now', unknownText: 'Unknown time' },
+  table: {
+    sortText: (position, total, direction) =>
+      vdPlural('en', total, { other: `Sort ${position} of #, ${direction}` }),
+    resizeLabel: (name) => `Resize column ${name}`,
+    toggleLabel: 'Toggle row details',
+  },
   reorderList: {
     label: 'Item order',
     instructions:
@@ -760,6 +771,14 @@ export const vdLocaleUk: VdLocale = {
       }),
   },
   relativeTime: { justNowText: 'Щойно', unknownText: 'Час невідомий' },
+  table: {
+    sortText: (position, total, direction) =>
+      vdPlural('uk', total, {
+        other: `Сортування ${position} із #, ${direction === 'ascending' ? 'за зростанням' : 'за спаданням'}`,
+      }),
+    resizeLabel: (name) => `Змінити ширину стовпця ${name}`,
+    toggleLabel: 'Показати або сховати деталі рядка',
+  },
   reorderList: {
     label: 'Порядок елементів',
     instructions:

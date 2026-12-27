@@ -27,7 +27,7 @@ chooser controls. `resetColumns()` restores all columns.
 `[vdDataTable]` is a nonvisual ancestor with no extra role or focus stop. Native checkboxes
 carry checked/mixed selection and use Space; Tab visits controls in DOM order.
 `th[vdTableColumn]` / `td[vdTableColumn]` share a key, reflect native `hidden`, and set
-`aria-colindex` to their original 1-based index plus `columnOffset` (default 0).
+`aria-colindex` to their 1-based index among all ordered columns plus `columnOffset` (default 0).
 `columnCount` includes that offset; the consumer binds it to the native table's
 `aria-colcount`. Offset accounts for leading unconfigured columns such as selection.
 Consumers update empty-state colspan to visibleColumns.length + columnOffset.
@@ -58,3 +58,42 @@ Reset clears search and status only, and is disabled when neither is active. Nar
 use the active filter group’s clear-all button in place of the separate reset control. The empty-state
 “Show all invoices” action resets both. Filtering stays consumer-owned because row schemas
 and predicate semantics belong to the application; no generic query engine is added.
+
+## Column widths
+
+Status: experimental.
+
+Use a single header row in table[vdTable] inside vdTableScroll. Column definitions
+accept width and minWidth (pixels, minimum defaults to 64). An explicit width,
+minimum, override or resize handle enables fixed layout. Unspecified widths start
+at the minimum. The final visible column absorbs extra space. The viewport scrolls
+when the total exceeds its width. Bind [(columnWidths)] to a ReadonlyMap<string, number>
+(initially empty). Put <vd-column-resize /> inside th[vdTableColumn], alongside
+the label, including on sortable headers. The focusable vertical separator reports
+its label, minimum and current width. Drag with mouse, touch or pen, or press Left
+and Right (8px, mirrored in RTL). Home sets the minimum. Enter or double click
+removes the override. User edits emit a fresh map.
+
+## Column pinning
+
+Status: experimental.
+
+Set pinned to 'start' or 'end'. Render columns in orderedColumns() order.
+Leading unconfigured cells (columnOffset, e.g. selection) automatically stick at
+the start when any visible column is pinned. In fixed layout reserve 56px per
+leading cell. Offsets use actual visible widths. Pinning pauses when the combined
+pinned area exceeds half the scroll viewport. Sticky headers stay above body cells.
+Widths, pins and ordering support vdVirtual with equal-height rows and full-width
+spacers. Keep one cell per visible column in each data row.
+
+## Column order
+
+Status: experimental.
+
+[(columnOrder)] is a readonly string array, initially empty. Ignore unknown and
+duplicate keys and append missing definitions. Use
+`@for (column of data.orderedColumns(); track column.key)` for header and body.
+Visible start pins come first, end pins last. Use moveColumn(key, delta) within
+a pin group or bind a chooser built with Reorder list. aria-colindex follows
+the order of all columns, pins included, plus columnOffset. A hidden column leaves
+a gap, as aria-colcount counts it. The consumer owns persistence.

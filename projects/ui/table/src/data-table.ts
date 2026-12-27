@@ -1,3 +1,4 @@
+import { orderColumns, moveColumns } from './core/columns';
 import { computed, Directive, inject, input, model } from '@angular/core';
 import {
   vdSelectTableRows,
@@ -17,6 +18,20 @@ export class VdDataTable {
   readonly visibleColumns = computed(() =>
     vdVisibleTableColumns(this.columns(), this.hiddenColumns()),
   );
+  readonly columnWidths = model<ReadonlyMap<string, number>>(new Map());
+  readonly columnOrder = model<readonly string[]>([]);
+  readonly orderedColumns = computed(() => orderColumns(this.visibleColumns(), this.columnOrder()));
+
+  moveColumn(key: string, delta: number): void {
+    const order = moveColumns(
+      orderColumns(this.columns(), this.columnOrder()),
+      this.orderedColumns(),
+      key,
+      delta,
+    );
+    if (order) this.columnOrder.set(order);
+  }
+
   readonly columnCount = computed(() => this.columns().length + this.columnOffset());
   readonly allSelected = computed(
     () => this.rowIds().length > 0 && this.rowIds().every((id) => this.selected().has(id)),
@@ -85,7 +100,9 @@ export class VdTableColumn {
   readonly vdTableColumn = input.required<string>();
   protected readonly table = inject(VdDataTable);
   protected readonly index = computed(() => {
-    const index = this.table.columns().findIndex((column) => column.key === this.vdTableColumn());
+    const index = orderColumns(this.table.columns(), this.table.columnOrder()).findIndex(
+      (column) => column.key === this.vdTableColumn(),
+    );
     return index < 0 ? null : index + 1 + this.table.columnOffset();
   });
 }
