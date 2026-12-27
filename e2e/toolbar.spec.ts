@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { openGallery, type Theme } from './fixtures';
 
+// Smooth page scroll can move a button away between pointer down and up.
+test.use({ reducedMotion: 'reduce' });
+
 async function openToolbar(page: Page, theme: Theme = 'dark') {
   await openGallery(page, 'toolbar', theme);
   await expect(page.getByRole('heading', { name: 'Toolbar', exact: true })).toBeVisible();
