@@ -118,3 +118,103 @@ The gallery optionally composes [Active filters](active-filters.md) from its sea
 Removal affects only the named condition; clear resets both. These actions reset pagination while
 preserving selected IDs/column visibility. The application restores search focus if it unmounts
 the filter group after removing the final condition. No new Table API or filtering engine.
+
+## Long tables
+
+Use pagination below about 200 rows. For larger equal-height collections, opt into
+[Virtual](virtual.md). Browser find, printing and select-all copy only see rendered rows.
+Keep one header row, include it in aria-rowcount, and pass the absolute zero-based data
+index to vdVirtualRow. The two empty spacer cells must have no padding or borders.
+
+```ts
+import { Component, signal } from '@angular/core';
+import { VdTable, VdTableScroll } from '@vadem/ui/table';
+import { VdVirtual, VdVirtualRow } from '@vadem/ui/virtual';
+
+@Component({
+  selector: 'app-orders',
+  imports: [VdTable, VdTableScroll, VdVirtual, VdVirtualRow],
+  styles: `
+    .orders {
+      block-size: 24rem;
+    }
+    table {
+      table-layout: fixed;
+    }
+    td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    tr[aria-hidden] td {
+      padding: 0;
+      border: 0;
+    }
+  `,
+  template: `
+    <div
+      vdTableScroll
+      class="orders"
+      aria-label="Orders"
+      [vdVirtual]="rows().length"
+      [vdVirtualRowHeight]="46"
+      #v="vdVirtual"
+    >
+      <table vdTable stickyHeader [attr.aria-rowcount]="rows().length + 1">
+        <thead>
+          <tr aria-rowindex="1">
+            <th scope="col">Order</th>
+            <th scope="col">Destination</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr aria-hidden="true">
+            <td colspan="2" [style.height.px]="v.before()"></td>
+          </tr>
+          @for (row of rows().slice(v.start(), v.end()); track row.id) {
+            <tr [vdVirtualRow]="v.start() + $index">
+              <td>{{ row.id }}</td>
+              <td>{{ row.city }}</td>
+            </tr>
+          }
+          <tr aria-hidden="true">
+            <td colspan="2" [style.height.px]="v.after()"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `,
+})
+export class Orders {
+  readonly rows = signal(
+    Array.from({ length: 10000 }, (_, i) => ({ id: i + 1, city: i % 2 ? 'Kyiv' : 'Lviv' })),
+  );
+}
+```
+
+## Multi-column sorting
+
+Status: experimental.
+
+With `multiSort` (default false), `[(sorts)]` (readonly VdSort[], initially empty)
+replaces `sort`. A plain activation toggles the primary key or starts a new ascending
+sort. Shift with click, Enter or Space appends an ascending key, reverses it, then
+removes it. Only the primary header carries aria-sort. Secondary buttons show a
+one-based priority and announce priority and direction in the active locale.
+`vdSortRows` accepts the array, compares keys in sequence and preserves input order
+on ties. Empty values still sort last per key.
+
+## Expandable rows
+
+Status: experimental.
+
+Import VdRowToggle and VdRowDetail separately. Use
+`<button vdRowToggle="details-42" [(expanded)]="open"></button>` in the data row.
+In the same tbody follow it with
+`@if (open()) { <tr vdRowDetail id="details-42"><td colspan="4">…</td></tr> }`.
+Use a unique ID and the visible column count including leading cells. Keep striping
+on data rows with `:nth-child(even of :not([vdRowDetail]))`. The native button
+supports Enter and Space, retains focus, rotates its chevron and exposes aria-expanded
+(default false) and aria-controls while open. Supply a row-specific name or use
+the localized default. Details have no data hover. For equal-height Virtual rows
+show details in a side panel instead.

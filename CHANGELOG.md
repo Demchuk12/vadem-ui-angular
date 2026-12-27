@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added `@vadem/ui/virtual`: `vdVirtual` renders only the visible rows of a long table or list with
+  equal row heights and keeps focus, scroll position and table semantics.
+- Table: sort by several columns with `multiSort` and `sorts`; `vdSortRows` accepts a list of sorts.
+- Data table: resizable columns (`columnWidths`, `vd-column-resize`), pinned columns (`pinned`) and
+  a custom column order (`columnOrder`, `orderedColumns()`, `moveColumn()`).
+- Table: expandable rows with `vdRowToggle` and `vdRowDetail`.
+
 ## 1.2.0 - 2026-12-27
 
 New components for common screens. All of them are experimental.

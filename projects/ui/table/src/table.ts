@@ -1,3 +1,5 @@
+import { vdTexts } from '@vadem/ui/locale';
+import { setupColumns } from './column-layout';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,9 +10,10 @@ import {
   inject,
   input,
   model,
+  signal,
 } from '@angular/core';
 import { VdIcon } from '@vadem/ui/icon';
-import { VdSort, vdNextSort } from './core/sort';
+import { VdSort, vdNextSort, nextSorts } from './core/sort';
 import { VdRowLink } from './row-link';
 
 export type VdTableSize = 'sm' | 'md';
@@ -35,7 +38,18 @@ export class VdTable {
   /** Current sort (two-way). `null` = source order. */
   readonly sort = model<VdSort | null>(null);
 
-  toggleSort(key: string): void {
+  readonly sorts = model<readonly VdSort[]>([]);
+  readonly multiSort = input(false, { transform: booleanAttribute });
+
+  constructor() {
+    setupColumns();
+  }
+
+  toggleSort(key: string, extend = false): void {
+    if (this.multiSort()) {
+      this.sorts.set(nextSorts(this.sorts(), key, extend));
+      return;
+    }
     this.sort.set(vdNextSort(this.sort(), key));
   }
 }
@@ -50,13 +64,25 @@ export class VdTable {
   selector: 'th[vdSortHeader]',
   imports: [VdIcon],
   template: `
-    <button type="button" class="vd-table__sort" (click)="table.toggleSort(vdSortHeader())">
+    <button
+      type="button"
+      class="vd-table__sort"
+      (click)="table.toggleSort(vdSortHeader(), $event.shiftKey)"
+      (keydown)="onKey($event)"
+    >
       <span><ng-content /></span>
       <vd-icon class="vd-table__sort-icon" [name]="icon()" />
+      @if (priority() > 0) {
+        <span aria-hidden="true">{{ priority() + 1 }}</span>
+        <span class="vd-visually-hidden">{{
+          texts().sortText(priority() + 1, table.sorts().length, direction()!)
+        }}</span>
+      }
     </button>
+    <ng-content select="vd-column-resize" />
   `,
   host: {
-    '[attr.aria-sort]': 'direction()',
+    '[attr.aria-sort]': 'priority()>0 ? null : direction()',
     '[attr.data-sorted]': 'direction() ? "" : null',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,7 +93,22 @@ export class VdSortHeader {
   readonly vdSortHeader = input.required<string>();
 
   protected readonly table = inject(VdTable);
+  protected readonly texts = vdTexts('table', { sortText: signal(undefined) });
+  protected readonly priority = computed(() =>
+    this.table.multiSort()
+      ? this.table.sorts().findIndex((item) => item.key === this.vdSortHeader())
+      : -1,
+  );
+
+  protected onKey(event: KeyboardEvent): void {
+    if (this.table.multiSort() && event.shiftKey && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      if (!event.repeat) this.table.toggleSort(this.vdSortHeader(), true);
+    }
+  }
+
   protected readonly direction = computed(() => {
+    if (this.table.multiSort()) return this.table.sorts()[this.priority()]?.direction ?? null;
     const sort = this.table.sort();
     return sort?.key === this.vdSortHeader() ? sort.direction : null;
   });

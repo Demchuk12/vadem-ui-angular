@@ -2354,3 +2354,15 @@ its own pace.
 - The budget for all modules together rises from 170,000 to 190,000 bytes: 1.2 adds five entry points.
   An application loads only the entry points it imports, so the budgets for one module and for the
   styles, which every application pays for, stay as they were.
+
+### D181 — Large tables: equal row heights, consumer-rendered rows (2026-12-27)
+
+- `vdVirtual` supports rows of one height only. Variable heights need a measured cache and make jumps
+  inaccurate. The consumer keeps rendering its own rows and spacers, so one directive serves native
+  tables and lists.
+- The first measurement runs during the first render, and height differences up to 0.05px are
+  ignored. Writing `scrollTop` later would cancel a native smooth scroll, for example after End.
+- Focus scrolls a row into view only for `:focus-visible`. Scrolling between pointer down and up
+  would move the control away from the click.
+- Pinned columns turn off when they would take more than half of the scroll container.
+- Expandable rows do not combine with `vdVirtual`, because they break the equal height.

@@ -498,6 +498,8 @@ export const CATALOG: Record<
     { name: 'Item list', route: 'item-list', experimental: true },
     { name: 'Notification list', route: 'notification-list', experimental: true },
     { name: 'Table & Bulk bar', route: 'table' },
+    { name: 'Table columns', route: 'table-columns', experimental: true },
+    { name: 'Virtual', route: 'virtual', experimental: true },
     { name: 'Schedule', route: 'schedule' },
     { name: 'Kanban', route: 'kanban' },
     { name: 'Charts', route: 'chart' },

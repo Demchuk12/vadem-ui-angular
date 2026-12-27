@@ -17,3 +17,5 @@ export {
 } from './core/sort';
 export { VdDataTable, VdTableColumn } from './data-table';
 export { type VdTableRowId, type VdTableColumnDefinition } from './core/data-table';
+export { VdColumnResize } from './column-resize';
+export { VdRowToggle, VdRowDetail } from './row-detail';
