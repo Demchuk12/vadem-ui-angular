@@ -54,6 +54,16 @@ export interface VdLocale {
     totalLabel: string;
     /** The donut slice that merges the smallest parts. */
     otherLabel: string;
+    /** Table header for rows in a heatmap (optional, falls back to English). */
+    rowLabel?: string;
+    /** Table header for series names in a scatter chart (optional, falls back to English). */
+    seriesLabel?: string;
+    /** Table header for point labels in a scatter chart (optional, falls back to English). */
+    pointLabel?: string;
+    /** Default X coordinate label in a scatter chart (optional, falls back to English). */
+    xLabel?: string;
+    /** Default Y coordinate label in a scatter chart (optional, falls back to English). */
+    yLabel?: string;
   };
   datePicker: { openLabel: string; dialogLabel: string; previousLabel: string; nextLabel: string };
   colorPicker: {
@@ -324,6 +334,11 @@ export const vdLocaleEn: VdLocale = {
     trendSummary: (first, last, min, max) => `from ${first} to ${last}, low ${min}, high ${max}`,
     totalLabel: 'Total',
     otherLabel: 'Other',
+    rowLabel: 'Row',
+    seriesLabel: 'Series',
+    pointLabel: 'Point',
+    xLabel: 'X',
+    yLabel: 'Y',
   },
   datePicker: {
     openLabel: 'Choose date',
@@ -639,6 +654,11 @@ export const vdLocaleUk: VdLocale = {
       `від ${first} до ${last}, мінімум ${min}, максимум ${max}`,
     totalLabel: 'Разом',
     otherLabel: 'Інше',
+    rowLabel: 'Рядок',
+    seriesLabel: 'Ряд',
+    pointLabel: 'Точка',
+    xLabel: 'X',
+    yLabel: 'Y',
   },
   datePicker: {
     openLabel: 'Обрати дату',

@@ -5,16 +5,23 @@ import {
   inject,
   input,
   numberAttribute,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { VD_LOCALE } from '@vadem/ui/locale';
-import { vdLinearScale, vdNiceTicks, vdNearestIndex, type VdChartSeries } from './core/chart-math';
+import {
+  vdAxisLabelWidth,
+  vdKeepInside,
+  vdLabelEvery,
+  vdLinearScale,
+  vdNearestIndex,
+  vdNiceTicks,
+  vdTruncateLabel,
+  type VdChartPointClick,
+  type VdChartSeries,
+} from './core/chart-math';
 import { VdChartFrame, type VdChartFormat, seriesSlot } from './chart-frame';
-
-/** Average glyph width of 12px UI text, used to reserve room for axis labels. */
-const CHAR_PX = 7.4;
-const AXIS_FONT_GAP = 8;
 
 /**
  * Inputs, value scale and keyboard/pointer exploration shared by bar and line charts.
@@ -39,6 +46,9 @@ export abstract class VdChartBase {
    * layout survive (dataviz: refetch keeps the frame, no skeleton).
    */
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Opt in to clickable categories and keyboard activation (Enter / Space). */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  readonly pointClick = output<VdChartPointClick>();
 
   protected readonly frame = viewChild.required(VdChartFrame);
   /** Highlighted category (pointer or keyboard), -1 when none. */
@@ -75,13 +85,10 @@ export abstract class VdChartBase {
   }
 
   /** Room for the widest tick label. */
-  protected readonly tickWidth = computed(
-    () =>
-      Math.max(...this.ticks().map((t) => this.tickText(t).length), 1) * CHAR_PX + AXIS_FONT_GAP,
+  protected readonly tickWidth = computed(() =>
+    vdAxisLabelWidth(this.ticks().map((t) => this.tickText(t))),
   );
-  protected readonly categoryWidth = computed(
-    () => Math.max(...this.categories().map((c) => c.length), 1) * CHAR_PX + AXIS_FONT_GAP,
-  );
+  protected readonly categoryWidth = computed(() => vdAxisLabelWidth(this.categories()));
 
   protected valueScale(range: readonly [number, number]) {
     const ticks = this.ticks();
@@ -108,23 +115,38 @@ export abstract class VdChartBase {
 
   /** Centre of a label near `x`, moved inwards just enough to stay inside the chart. */
   protected keepInside(x: number, text: string): number {
-    const half = (text.length * CHAR_PX) / 2;
-    return Math.max(half, Math.min(x, this.width() - half));
+    return vdKeepInside(x, text, this.width());
   }
 
   /** Trim an axis label to fit `maxPx` so long categories never spill outside the SVG box. */
   protected truncateLabel(text: string, maxPx: number): string {
-    const maxChars = Math.max(1, Math.floor(maxPx / CHAR_PX));
-    if (text.length <= maxChars) return text;
-    if (maxChars <= 1) return '…';
-    return `${text.slice(0, maxChars - 1).trimEnd()}…`;
+    return vdTruncateLabel(text, maxPx);
   }
 
   /** Every `k`-th category label so labels never overlap. */
   protected labelEvery(available: number): number {
-    const per = this.categoryWidth();
-    const fit = Math.max(1, Math.floor(available / per));
-    return Math.max(1, Math.ceil(this.count() / fit));
+    return vdLabelEvery(this.count(), this.categoryWidth(), available);
+  }
+
+  /** Series whose mark lies at a plot position, or null. */
+  protected abstract seriesAt(x: number, y: number, index: number): number | null;
+
+  protected onHitClick(event: MouseEvent, index: number): void {
+    if (!this.interactive()) return;
+    this.active.set(index);
+    const rect = (event.currentTarget as SVGElement).ownerSVGElement!.getBoundingClientRect();
+    this.emitPoint(
+      index,
+      this.seriesAt(event.clientX - rect.left, event.clientY - rect.top, index),
+    );
+  }
+
+  private emitPoint(categoryIndex: number, seriesIndex: number | null): void {
+    this.pointClick.emit({
+      categoryIndex,
+      seriesIndex,
+      category: this.categories()[categoryIndex],
+    });
   }
 
   protected pointerAt(position: number, range: readonly [number, number]): void {
@@ -132,6 +154,11 @@ export abstract class VdChartBase {
   }
 
   protected onKeydown(event: KeyboardEvent, index: number): void {
+    if (this.interactive() && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      this.emitPoint(index, null);
+      return;
+    }
     const last = this.count() - 1;
     const next =
       {

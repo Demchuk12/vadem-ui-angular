@@ -2366,3 +2366,12 @@ its own pace.
   would move the control away from the click.
 - Pinned columns turn off when they would take more than half of the scroll container.
 - Expandable rows do not combine with `vdVirtual`, because they break the equal height.
+
+### D182 — 1.4: helpers between entry points, and the total budget (2026-12-27)
+
+- Heatmap and scatter chart are separate entry points: together with them `@vadem/ui/chart` would
+  exceed the 16,000 byte limit of one module. Code they share with it is exported with the `ɵ`
+  prefix, which marks it private, as Angular does. The same holds for the control behind
+  `@vadem/ui/tree-select`.
+- The budget for all modules together rises from 190,000 to 205,000 bytes: 1.4 adds three entry
+  points. The limits for one module and for the styles stay as they were.

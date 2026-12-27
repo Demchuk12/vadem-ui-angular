@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 
 const CSS_GZIP_LIMIT = 61_000;
 const MODULE_GZIP_LIMIT = 16_000;
-const TOTAL_MODULES_GZIP_LIMIT = 190_000;
+const TOTAL_MODULES_GZIP_LIMIT = 205_000;
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));

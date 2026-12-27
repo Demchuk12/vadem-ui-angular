@@ -6,7 +6,14 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { vdBands, vdBarPath, vdExtent, vdStack } from './core/chart-math';
+import {
+  vdBands,
+  vdBarContains,
+  vdBarPath,
+  vdExtent,
+  vdStack,
+  type VdBar,
+} from './core/chart-math';
 import { VdChartBase } from './chart-base';
 import { VdChartFrame } from './chart-frame';
 
@@ -19,7 +26,7 @@ const GAP = 2;
 const PAD = 8;
 const AXIS_BAND = 22;
 
-interface Mark {
+interface Mark extends VdBar {
   d: string;
   series: number;
   category: number;
@@ -39,6 +46,7 @@ interface Mark {
     '[attr.title]': 'null',
     class: 'vd-bar-chart',
     '[attr.data-orientation]': 'orientation()',
+    '[attr.data-interactive]': 'interactive() ? "" : null',
   },
   template: `
     <vd-chart-frame
@@ -126,7 +134,7 @@ interface Mark {
               <rect
                 class="vd-chart__hit"
                 rx="6"
-                role="img"
+                [attr.role]="interactive() ? 'button' : 'img'"
                 [attr.data-index]="h.index"
                 [attr.tabindex]="h.index === focusIndex() ? 0 : -1"
                 [attr.aria-label]="pointLabel(h.index)"
@@ -137,6 +145,7 @@ interface Mark {
                 (focus)="onFocus(h.index)"
                 (blur)="onBlur($event)"
                 (keydown)="onKeydown($event, h.index)"
+                (click)="onHitClick($event, h.index)"
               />
             }
           </g>
@@ -229,11 +238,8 @@ export class VdBarChart extends VdChartBase {
           // 2px surface gap between stacked segments, taken from the far end.
           const dir = Math.sign(to - from);
           const end = rounded ? to : to - dir * GAP;
-          marks.push({
-            d: vdBarPath(band.center, thickness, from, end, rounded ? RADIUS : 0, orient),
-            series: i,
-            category: c,
-          });
+          const d = vdBarPath(band.center, thickness, from, end, rounded ? RADIUS : 0, orient);
+          marks.push({ d, series: i, category: c, center: band.center, thickness, from, end });
         });
       });
       return marks;
@@ -245,11 +251,9 @@ export class VdBarChart extends VdChartBase {
         const v = s.values[c];
         if (v === null || v === undefined || !Number.isFinite(v)) return;
         const center = band.center - group / 2 + thickness / 2 + i * (thickness + GAP);
-        marks.push({
-          d: vdBarPath(center, thickness, zero, scale(v), RADIUS, orient),
-          series: i,
-          category: c,
-        });
+        const end = scale(v);
+        const d = vdBarPath(center, thickness, zero, end, RADIUS, orient);
+        marks.push({ d, series: i, category: c, center, thickness, from: zero, end });
       });
     });
     return marks;
@@ -349,5 +353,11 @@ export class VdBarChart extends VdChartBase {
     const rect = svg.getBoundingClientRect();
     const pos = this.vertical() ? event.clientX - rect.left : event.clientY - rect.top;
     this.pointerAt(pos, this.categoryRange());
+  }
+
+  protected seriesAt(x: number, y: number, index: number): number | null {
+    const [cross, along] = this.vertical() ? [x, y] : [y, x];
+    const hit = this.marks().find((m) => m.category === index && vdBarContains(m, cross, along));
+    return hit?.series ?? null;
   }
 }

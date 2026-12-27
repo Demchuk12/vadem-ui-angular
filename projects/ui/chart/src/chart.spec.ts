@@ -6,7 +6,7 @@ import { VdBarChart } from './bar-chart';
 import { VdDonutChart } from './donut-chart';
 import { VdLineChart } from './line-chart';
 import { VdSparkline } from './sparkline';
-import type { VdChartSeries } from './core/chart-math';
+import type { VdChartPointClick, VdChartSeries } from './core/chart-math';
 
 @Component({
   imports: [VdBarChart, VdSparkline],
@@ -61,6 +61,47 @@ class TimeHost {
 class DonutHost {
   readonly values = signal<(number | null)[]>([10, 50, 25, 15, 0]);
   readonly colors = signal<(string | null)[]>([]);
+}
+
+@Component({
+  imports: [VdBarChart, VdLineChart, VdDonutChart],
+  providers: [vdLocaleProvider(vdLocaleUk)],
+  template: `
+    <vd-bar-chart
+      title="Збірки"
+      [categories]="['Пн', 'Вт']"
+      [series]="[
+        { name: 'Успішні', values: [40, 80] },
+        { name: 'З помилками', values: [10, 20] },
+      ]"
+      [interactive]="interactive()"
+      (pointClick)="events.push($event)"
+    />
+    <vd-line-chart
+      title="Затримка"
+      [categories]="['Т1', 'Т2']"
+      [series]="[
+        { name: 'Київ', values: [100, 120] },
+        { name: 'Варшава', values: [200, 180] },
+      ]"
+      [interactive]="interactive()"
+      (pointClick)="lineEvents.push($event)"
+    />
+    <vd-donut-chart
+      title="Витрати"
+      [maxSlices]="3"
+      [categories]="['Кава', 'Їжа', 'Таксі', 'Кіно']"
+      [values]="[10, 50, 25, 15]"
+      [interactive]="interactive()"
+      (pointClick)="donutEvents.push($event)"
+    />
+  `,
+})
+class InteractiveHost {
+  readonly interactive = signal(false);
+  readonly events: VdChartPointClick[] = [];
+  readonly lineEvents: VdChartPointClick[] = [];
+  readonly donutEvents: VdChartPointClick[] = [];
 }
 
 describe('Charts', () => {
@@ -220,6 +261,65 @@ describe('Charts', () => {
         el.style.getPropertyValue('--vd-chart-series'),
       );
       expect(colors).toEqual(['green', '', '']);
+    }
+  });
+
+  it('interactive: leaves roles and markup untouched when false, activates buttons and pointClick when true', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    try {
+      const fixture = TestBed.createComponent(InteractiveHost);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const bar = root.querySelector('vd-bar-chart')!;
+      const line = root.querySelector('vd-line-chart')!;
+      const donut = root.querySelector('vd-donut-chart')!;
+
+      expect(bar.hasAttribute('data-interactive')).toBe(false);
+      expect(bar.querySelector('.vd-chart__hit')!.getAttribute('role')).toBe('img');
+      expect(line.querySelector('.vd-chart__hit')!.getAttribute('role')).toBe('img');
+      expect(donut.querySelectorAll('.vd-donut__button')).toHaveLength(0);
+
+      bar
+        .querySelector('.vd-chart__hit')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      bar
+        .querySelector('.vd-chart__hit')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(fixture.componentInstance.events).toEqual([]);
+
+      fixture.componentInstance.interactive.set(true);
+      await fixture.whenStable();
+
+      expect(bar.hasAttribute('data-interactive')).toBe(true);
+      expect(bar.querySelector('.vd-chart__hit')!.getAttribute('role')).toBe('button');
+      expect(line.querySelector('.vd-chart__hit')!.getAttribute('role')).toBe('button');
+
+      bar
+        .querySelectorAll('.vd-chart__hit')[1]
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      line
+        .querySelectorAll('.vd-chart__hit')[0]
+        .dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      expect(fixture.componentInstance.events).toEqual([
+        { categoryIndex: 1, seriesIndex: null, category: 'Вт' },
+      ]);
+      expect(fixture.componentInstance.lineEvents).toEqual([
+        { categoryIndex: 0, seriesIndex: null, category: 'Т1' },
+      ]);
+
+      // Donut: 2 real buttons (Їжа = original index 1, Таксі = original index 2); Інше has no button.
+      const buttons = donut.querySelectorAll<HTMLButtonElement>('.vd-donut__button');
+      expect(buttons).toHaveLength(2);
+      buttons[1].click();
+      // Clicking the merged "Other" slice emits nothing and is not marked interactive.
+      const slices = donut.querySelectorAll<SVGPathElement>('.vd-donut__slice');
+      expect(slices[2].hasAttribute('data-interactive')).toBe(false);
+      slices[2].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(fixture.componentInstance.donutEvents).toEqual([
+        { categoryIndex: 2, seriesIndex: null, category: 'Таксі' },
+      ]);
+    } finally {
+      width.mockRestore();
     }
   });
 });

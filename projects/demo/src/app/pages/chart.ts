@@ -1,16 +1,40 @@
 import { workshopChoice } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VD_CARD } from '@vadem/ui/card';
-import { VdBarChart, VdDonutChart, VdLineChart, VdSparkline } from '@vadem/ui/chart';
+import {
+  VdBarChart,
+  VdDonutChart,
+  VdLineChart,
+  VdSparkline,
+  type VdChartPointClick,
+} from '@vadem/ui/chart';
+import { VdHeatmap, type VdHeatmapCellClick } from '@vadem/ui/heatmap';
+import {
+  VdScatterChart,
+  type VdScatterPointClick,
+  type VdScatterSeries,
+} from '@vadem/ui/scatter-chart';
 import { VdStat } from '@vadem/ui/stat';
 import { DemoUkrainian } from '../shell/ukrainian';
 
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
+const HOURS_SHORT = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+const HOURS_FULL = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
 
 @Component({
   selector: 'demo-chart',
-  imports: [DemoUkrainian, VD_CARD, VdBarChart, VdDonutChart, VdLineChart, VdSparkline, VdStat],
+  imports: [
+    DemoUkrainian,
+    VD_CARD,
+    VdBarChart,
+    VdDonutChart,
+    VdHeatmap,
+    VdLineChart,
+    VdScatterChart,
+    VdSparkline,
+    VdStat,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -206,6 +230,148 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
         />
       </article>
     </section>
+
+    <section class="demo-section" aria-labelledby="chart-interactive">
+      <div class="demo-section__head">
+        <h2 id="chart-interactive">Interactive points (experimental)</h2>
+        <p>
+          Opt in with <code>interactive</code>: pointer cursor, clickable marks, button semantics
+          for assistive technology and Enter/Space activation. Merged donut remainders stay
+          non-interactive.
+        </p>
+      </div>
+      <p
+        lang="uk"
+        class="demo-chart-status"
+        role="status"
+        aria-live="polite"
+        data-testid="chart-selection"
+      >
+        {{ selectionStatus() }}
+      </p>
+      <div lang="uk" class="demo-chart-grid">
+        <article vdCard>
+          <vd-bar-chart
+            title="Інтерактивні збірки"
+            description="Клацніть стовпчик або натисніть Enter на категорії"
+            interactive
+            [categories]="days"
+            [series]="builds"
+            (pointClick)="onBarClick($event)"
+          />
+        </article>
+        <article vdCard>
+          <vd-line-chart
+            title="Інтерактивна затримка"
+            description="Клацніть точку ряду або смугу категорії"
+            interactive
+            [categories]="weeks"
+            [series]="latency"
+            [format]="ms"
+            (pointClick)="onLineClick($event)"
+          />
+        </article>
+        <article vdCard class="demo-chart-wide">
+          <vd-donut-chart
+            title="Інтерактивні витрати"
+            description="Кільце реагує на вказівник, список містить кнопки; «Інше» не клікається"
+            totalLabel="Витрачено"
+            otherLabel="Інше"
+            interactive
+            [categories]="spendingCategories"
+            [values]="spending"
+            [format]="uah"
+            (pointClick)="onDonutClick($event)"
+          />
+        </article>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="chart-heatmap">
+      <div class="demo-section__head">
+        <h2 id="chart-heatmap">Heatmap (experimental)</h2>
+        <p>
+          Five monotonic accent steps over the surface, outlined empty cells for missing data, 2D
+          arrow navigation, Home/End and Ctrl+Home/End. Dense matrices scroll inside their own plot
+          only when cells would fall below 16px.
+        </p>
+      </div>
+      <p
+        lang="uk"
+        class="demo-chart-status"
+        role="status"
+        aria-live="polite"
+        data-testid="heatmap-selection"
+      >
+        {{ heatmapStatus() }}
+      </p>
+      <div lang="uk" class="demo-chart-grid">
+        <article vdCard>
+          <vd-heatmap
+            title="Активність API за змінами"
+            description="Середня кількість запитів за хвилину; порожні клітинки — техобслуговування"
+            interactive
+            [rows]="heatmapDays"
+            [columns]="hoursShort"
+            [values]="heatmapValues"
+            (cellClick)="onHeatmapClick($event)"
+          />
+        </article>
+        <article vdCard>
+          <vd-heatmap
+            title="Добове навантаження (24 години)"
+            description="На вузькому екрані прокручується всередині графіка, коли клітинки менші за 16px"
+            [rows]="heatmapDays"
+            [columns]="hoursFull"
+            [values]="heatmapHourly"
+          />
+        </article>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="chart-scatter">
+      <div class="demo-section__head">
+        <h2 id="chart-scatter">Scatter chart (experimental)</h2>
+        <p>
+          Two linear axes with nice ticks (not forced to zero). Series differ by both palette slot
+          and marker shape (circle, square, triangle, diamond). Hover within 24px or move along
+          points ordered by x then y with the arrow keys.
+        </p>
+      </div>
+      <p
+        lang="uk"
+        class="demo-chart-status"
+        role="status"
+        aria-live="polite"
+        data-testid="scatter-selection"
+      >
+        {{ scatterStatus() }}
+      </p>
+      <div lang="uk" class="demo-chart-grid">
+        <article vdCard>
+          <vd-scatter-chart
+            title="Затримка та доступність вузлів"
+            description="Чотири регіони: колір і форма маркера"
+            xLabel="Затримка, мс"
+            yLabel="Доступність, %"
+            interactive
+            [series]="scatterSeries"
+            [xFormat]="ms"
+            [yFormat]="pct"
+            (pointClick)="onScatterClick($event)"
+          />
+        </article>
+        <article vdCard>
+          <vd-scatter-chart
+            title="Розмір бандла й час збірки"
+            description="Один ряд в акценті без інтерактивності"
+            xLabel="Розмір, КБ"
+            yLabel="Збірка, с"
+            [series]="singleScatter"
+          />
+        </article>
+      </div>
+    </section>
   `,
   styles: `
     .demo-chart-grid {
@@ -220,6 +386,11 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => `Т${i + 1}`);
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       gap: var(--vd-space-4);
+    }
+    .demo-chart-status {
+      margin: 0 0 var(--vd-space-3);
+      color: var(--vd-color-text-muted);
+      font-size: var(--vd-text-sm);
     }
   `,
 })
@@ -280,6 +451,108 @@ export default class ChartPage {
   protected readonly uah = (v: number) =>
     `${new Intl.NumberFormat('uk', { maximumFractionDigits: 0 }).format(v)} ₴`;
   protected readonly bpm = (v: number) => `${new Intl.NumberFormat('uk').format(v)} уд/хв`;
+  protected readonly pct = (v: number) => `${new Intl.NumberFormat('uk').format(v)}%`;
+
+  protected readonly heatmapDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  protected readonly hoursShort = HOURS_SHORT;
+  protected readonly hoursFull = HOURS_FULL;
+  protected readonly heatmapValues: (number | null)[][] = [
+    [12, null, 45, 78, 64, 30],
+    [15, 22, 52, 92, 71, 34],
+    [10, 18, 61, 88, null, 28],
+    [14, 26, 58, 96, 82, 41],
+    [9, 16, 49, 73, 55, 20],
+  ];
+  protected readonly heatmapHourly: (number | null)[][] = [0, 1, 2, 3, 4].map((day) =>
+    HOURS_FULL.map((_, hour) =>
+      hour === 3 && day === 2
+        ? null
+        : Math.round(12 + Math.sin(((hour - 6) / 24) * Math.PI * 2) * 35 + day * 6 + 35),
+    ),
+  );
+
+  protected readonly scatterSeries: VdScatterSeries[] = [
+    {
+      name: 'Київ',
+      points: [
+        { x: 118, y: 99.6, label: 'kyiv-1' },
+        { x: 142, y: 99.3, label: 'kyiv-2' },
+        { x: 165, y: 99.1, label: 'kyiv-3' },
+      ],
+    },
+    {
+      name: 'Варшава',
+      points: [
+        { x: 132, y: 99.4, label: 'waw-1' },
+        { x: 178, y: 98.9, label: 'waw-2' },
+      ],
+    },
+    {
+      name: 'Франкфурт',
+      points: [
+        { x: 154, y: 99.5, label: 'fra-1' },
+        { x: 204, y: 98.7, label: 'fra-2' },
+      ],
+    },
+    {
+      name: 'Амстердам',
+      points: [
+        { x: 190, y: 99.2, label: 'ams-1' },
+        { x: 226, y: 98.5, label: 'ams-2' },
+      ],
+    },
+  ];
+  protected readonly singleScatter: VdScatterSeries[] = [
+    {
+      name: 'Модулі',
+      points: [
+        { x: 4.2, y: 1.1, label: 'button' },
+        { x: 8.6, y: 1.8, label: 'select' },
+        { x: 12.4, y: 2.6, label: 'chart' },
+        { x: 6.1, y: 1.4, label: 'dialog' },
+      ],
+    },
+  ];
+
+  protected readonly selectionStatus = signal('Оберіть точку на графіку або сектор кільця.');
+  protected readonly heatmapStatus = signal('Оберіть клітинку теплової карти.');
+  protected readonly scatterStatus = signal('Оберіть точку діаграми розсіювання.');
+
+  protected onBarClick(event: VdChartPointClick): void {
+    const series =
+      event.seriesIndex === null ? 'уся категорія' : this.builds[event.seriesIndex]?.name;
+    this.selectionStatus.set(
+      `Стовпчики · ${event.category} (індекс ${event.categoryIndex}, ряд: ${series})`,
+    );
+  }
+
+  protected onLineClick(event: VdChartPointClick): void {
+    const series =
+      event.seriesIndex === null ? 'уся категорія' : this.latency[event.seriesIndex]?.name;
+    this.selectionStatus.set(
+      `Лінії · ${event.category} (індекс ${event.categoryIndex}, ряд: ${series})`,
+    );
+  }
+
+  protected onDonutClick(event: VdChartPointClick): void {
+    this.selectionStatus.set(`Кільце · ${event.category} (індекс ${event.categoryIndex})`);
+  }
+
+  protected onHeatmapClick(event: VdHeatmapCellClick): void {
+    const row = this.heatmapDays[event.row];
+    const col = this.hoursShort[event.column];
+    const value = event.value === null ? '—' : String(event.value);
+    this.heatmapStatus.set(`Клітинка · ${row}, ${col}: ${value}`);
+  }
+
+  protected onScatterClick(event: VdScatterPointClick): void {
+    const s = this.scatterSeries[event.seriesIndex];
+    const p = s?.points[event.pointIndex];
+    if (!s || !p) return;
+    this.scatterStatus.set(
+      `Точка · ${s.name}${p.label ? ' / ' + p.label : ''} (${event.seriesIndex}:${event.pointIndex})`,
+    );
+  }
 
   protected readonly exampleOrientation = signal<'vertical' | 'horizontal'>('vertical');
 

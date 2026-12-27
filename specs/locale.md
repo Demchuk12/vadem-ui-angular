@@ -42,6 +42,10 @@ also supply the action in `columnMovedText(title, action, position, total)`.
 `limitedCountText(count, limit)` speaks capacity using plural rules. `lockedText`
 and `fullText` explain unavailable destinations and the former also labels locks.
 
+Optional chart entries for experimental `vd-heatmap` and `vd-scatter-chart` also fall back
+individually to English: `chart.rowLabel` (heatmap table row header), `chart.seriesLabel`,
+`chart.pointLabel`, `chart.xLabel`, and `chart.yLabel` (scatter table headers and default axis names).
+
 ## Adding a language
 
 Create a full `VdLocale` object; the type lists every required key, so a missing string is a

@@ -1,17 +1,23 @@
 import {
   vdArcPath,
   vdAreaPath,
+  vdAxisLabelWidth,
   vdBands,
   vdBarPath,
   vdDonutAngles,
   vdDonutSlices,
   vdExtent,
+  vdBarContains,
+  vdKeepInside,
+  vdLabelEvery,
   vdLinePath,
   vdLinearScale,
   vdNearestIndex,
+  vdNearestSeriesDot,
   vdNiceTicks,
   vdRangeNotes,
   vdStack,
+  vdTruncateLabel,
 } from './chart-math';
 
 describe('chart math', () => {
@@ -128,5 +134,33 @@ describe('chart math', () => {
     expect(vdArcPath(50, 50, 50, 30, 0, 2 * Math.PI)).toBe(
       'M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0Z M50 20 A30 30 0 1 0 50 80 A30 30 0 1 0 50 20Z',
     );
+  });
+
+  it.each([
+    { cross: 30, along: 50, expected: true },
+    { cross: 40, along: 20, expected: true },
+    { cross: 41, along: 50, expected: false },
+    { cross: 30, along: 19, expected: false },
+    { cross: 30, along: 101, expected: false },
+  ])('hit-tests a bar growing either way at ($cross, $along)', ({ cross, along, expected }) => {
+    const bar = { center: 30, thickness: 20, from: 100, end: 20 };
+    expect(vdBarContains(bar, cross, along)).toBe(expected);
+    expect(vdBarContains({ ...bar, from: 20, end: 100 }, cross, along)).toBe(expected);
+  });
+
+  it.each([
+    { px: 100, py: 52, expected: 0 },
+    { px: 104, py: 120, expected: 2 },
+    { px: 100, py: 85, expected: null },
+  ])('finds nearest series dot at ($px, $py) -> $expected', ({ px, py, expected }) => {
+    const pts = [[100, 50], null, [100, 120]] as const;
+    expect(vdNearestSeriesDot(px, py, pts, 10)).toBe(expected);
+  });
+
+  it('computes shared axis label width, clamping, truncation and thinning', () => {
+    expect(vdAxisLabelWidth(['A', 'Longer'])).toBeCloseTo(6 * 7.4 + 8, 5);
+    expect(vdKeepInside(2, 'Label', 200)).toBeCloseTo((5 * 7.4) / 2, 5);
+    expect(vdTruncateLabel('Дуже довга назва', 40)).toBe('Дуже…');
+    expect(vdLabelEvery(24, 30, 180)).toBe(4);
   });
 });

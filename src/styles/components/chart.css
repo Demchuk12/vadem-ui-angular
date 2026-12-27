@@ -189,7 +189,9 @@
     .vd-line-chart .vd-chart__line {
       animation: vd-chart-draw var(--vd-duration-slow) var(--vd-ease-out);
     }
-    .vd-line-chart .vd-chart__area {
+    .vd-line-chart .vd-chart__area,
+    .vd-heatmap .vd-chart__marks,
+    .vd-scatter-chart .vd-chart__marks {
       animation: vd-chart-fade var(--vd-duration-slow) var(--vd-ease-out);
     }
   }
@@ -244,6 +246,11 @@
   .vd-chart__hit {
     fill: transparent;
     outline: none;
+  }
+  :is(.vd-bar-chart, .vd-line-chart, .vd-heatmap, .vd-scatter-chart)[data-interactive]
+    .vd-chart__hit,
+  .vd-scatter-chart[data-interactive] .vd-scatter__svg[data-active] {
+    cursor: pointer;
   }
   .vd-chart__hit:focus-visible {
     stroke: var(--vd-color-focus);
@@ -434,6 +441,9 @@
   .vd-donut__slice[data-muted] {
     fill: color-mix(in oklch, var(--vd-chart-series) 35%, transparent);
   }
+  .vd-donut__slice[data-interactive] {
+    cursor: pointer;
+  }
   /* The centre text must fit the hole (70% of the ring). */
   .vd-donut__center {
     position: relative;
@@ -494,6 +504,30 @@
   }
   .vd-donut__item[data-active] {
     background: var(--vd-color-fill);
+  }
+  .vd-donut__item:has(> .vd-donut__button) {
+    display: block;
+    padding: 0;
+  }
+  .vd-donut__button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 3.5em;
+    align-items: center;
+    gap: var(--vd-space-3);
+    inline-size: 100%;
+    padding-block: var(--vd-space-2);
+    padding-inline: var(--vd-space-2);
+    border: 0;
+    border-radius: var(--vd-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .vd-donut__button:focus-visible {
+    outline: var(--vd-focus-ring-width) solid var(--vd-color-focus);
+    outline-offset: var(--vd-focus-ring-offset);
   }
   .vd-donut__name {
     overflow-wrap: anywhere;
@@ -556,13 +590,160 @@
     }
   }
 
+  /* -------------------------------------------------------------- heatmap */
+
+  /* Five monotonic steps of the accent hue over the surface (lightness decreases in light theme,
+     increases in dark theme). */
+  .vd-heatmap {
+    --vd-heatmap-accent: light-dark(var(--vd-color-action), var(--vd-color-focus));
+    --vd-heatmap-step-1: color-mix(in oklch, var(--vd-heatmap-accent) 16%, var(--vd-color-surface));
+    --vd-heatmap-step-2: color-mix(in oklch, var(--vd-heatmap-accent) 34%, var(--vd-color-surface));
+    --vd-heatmap-step-3: color-mix(in oklch, var(--vd-heatmap-accent) 54%, var(--vd-color-surface));
+    --vd-heatmap-step-4: color-mix(in oklch, var(--vd-heatmap-accent) 74%, var(--vd-color-surface));
+    --vd-heatmap-step-5: color-mix(in oklch, var(--vd-heatmap-accent) 92%, var(--vd-color-surface));
+
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-heatmap__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vd-space-2);
+    color: var(--vd-color-text-muted);
+    font-size: var(--vd-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .vd-heatmap__swatches {
+    display: inline-flex;
+    gap: var(--vd-space-0-5);
+  }
+  .vd-heatmap__swatch {
+    flex: none;
+    inline-size: var(--vd-space-3);
+    block-size: var(--vd-space-3);
+    border-radius: var(--vd-marker-radius);
+    background: var(--vd-color-fill);
+  }
+  .vd-heatmap__swatch[data-step='1'] {
+    background: var(--vd-heatmap-step-1);
+  }
+  .vd-heatmap__swatch[data-step='2'] {
+    background: var(--vd-heatmap-step-2);
+  }
+  .vd-heatmap__swatch[data-step='3'] {
+    background: var(--vd-heatmap-step-3);
+  }
+  .vd-heatmap__swatch[data-step='4'] {
+    background: var(--vd-heatmap-step-4);
+  }
+  .vd-heatmap__swatch[data-step='5'] {
+    background: var(--vd-heatmap-step-5);
+  }
+  .vd-heatmap__swatch[data-empty] {
+    background: transparent;
+    border: var(--vd-border-width) solid var(--vd-color-border-strong);
+  }
+  .vd-heatmap__scroll {
+    max-inline-size: 100%;
+  }
+  .vd-heatmap__scroll[data-scrollable] {
+    overflow-x: auto;
+  }
+  .vd-heatmap__svg {
+    max-inline-size: none;
+  }
+  .vd-heatmap__cell {
+    fill: transparent;
+    transition:
+      fill var(--vd-duration-fast) var(--vd-ease-out),
+      stroke var(--vd-duration-fast) var(--vd-ease-out);
+  }
+  .vd-heatmap__cell[data-step='1'] {
+    fill: var(--vd-heatmap-step-1);
+  }
+  .vd-heatmap__cell[data-step='2'] {
+    fill: var(--vd-heatmap-step-2);
+  }
+  .vd-heatmap__cell[data-step='3'] {
+    fill: var(--vd-heatmap-step-3);
+  }
+  .vd-heatmap__cell[data-step='4'] {
+    fill: var(--vd-heatmap-step-4);
+  }
+  .vd-heatmap__cell[data-step='5'] {
+    fill: var(--vd-heatmap-step-5);
+  }
+  .vd-heatmap__cell[data-empty] {
+    fill: transparent;
+    stroke: var(--vd-color-border-strong);
+    stroke-width: 1;
+  }
+  .vd-heatmap__cell[data-active] {
+    stroke: var(--vd-color-text);
+    stroke-width: 1.5;
+  }
+
+  /* -------------------------------------------------------------- scatter */
+
+  .vd-scatter-chart {
+    display: block;
+    min-inline-size: 0;
+  }
+  .vd-scatter__legend-mark {
+    flex: none;
+    overflow: visible;
+  }
+  .vd-scatter__legend-shape {
+    fill: var(--vd-chart-series);
+  }
+  .vd-scatter__axis-title {
+    fill: var(--vd-chart-axis);
+    font-size: var(--vd-text-xs);
+  }
+  .vd-scatter__point {
+    fill: var(--vd-chart-series);
+    stroke: var(--vd-chart-surface);
+    stroke-width: 2;
+    paint-order: stroke;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale var(--vd-duration-fast) var(--vd-ease-out);
+  }
+  .vd-scatter__point[data-active] {
+    scale: 1.35;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vd-scatter__point[data-active] {
+      scale: 1;
+      stroke: var(--vd-color-text);
+    }
+  }
+  .vd-scatter__tooltip {
+    max-inline-size: min(16rem, 100% - var(--vd-chart-tip-x) - var(--vd-space-3));
+  }
+  .vd-scatter__tooltip[data-side='start'] {
+    max-inline-size: min(16rem, var(--vd-chart-tip-x) - var(--vd-space-3));
+  }
+  .vd-scatter__tooltip-coords {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--vd-space-3);
+  }
+
   @media (forced-colors: active) {
     /* Keep series hues; the legend and data table carry identity as text. */
     .vd-chart__svg,
     .vd-chart__key,
     .vd-donut__svg,
-    .vd-sparkline {
+    .vd-sparkline,
+    .vd-heatmap__swatch,
+    .vd-scatter__legend-mark {
       forced-color-adjust: none;
+    }
+    .vd-heatmap__cell[data-empty] {
+      stroke: CanvasText;
     }
     .vd-chart__tooltip {
       border-color: CanvasText;
