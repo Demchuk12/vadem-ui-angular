@@ -59,4 +59,12 @@ describe('tree hierarchy and keys', () => {
     expect(vdTreeAction(' ', 'locked', nodes)).toBeNull();
     expect(vdTreeAction('ArrowRight', 'last', nodes)).toBeNull();
   });
+  it('opens a lazy branch and waits in a loading one', () => {
+    expect(vdTreeAction('ArrowRight', 'last', nodes, false, true)).toEqual({
+      type: 'expand',
+      key: 'last',
+      expanded: true,
+    });
+    expect(vdTreeAction('ArrowRight', 'root', nodes, false, true, true)).toBeNull();
+  });
 });
