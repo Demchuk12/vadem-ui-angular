@@ -18,6 +18,8 @@ export async function openGallery(page: Page, route: string, theme: Theme = 'dar
   await page.goto(`/${route}`, { waitUntil: 'networkidle' });
   // Pages load lazily: the network can go quiet before the first render on a busy machine.
   await page.locator('main h1').first().waitFor();
+  // A click is lost when the page still scrolls smoothly between pointer down and up.
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
 }
 
 export const browserIs = (name: 'chromium' | 'firefox' | 'webkit') =>
