@@ -51,6 +51,8 @@ export function vdTreeAction(
   current: string,
   nodes: readonly VdTreeNode[],
   rtl = false,
+  lazy = false,
+  loading = false,
 ): VdTreeAction | null {
   const visible = vdTreeVisible(nodes);
   const index = visible.findIndex((node) => node.key === current);
@@ -66,12 +68,12 @@ export function vdTreeAction(
     return node.disabled ? null : { type: 'select', key: current };
   const child = nodes.find((item) => item.parent === current);
   if (key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
-    if (!child) return null;
+    if (loading || (!child && !lazy)) return null;
     if (node.expanded) return focus(visible.find((item) => item.parent === current));
     return node.disabled ? null : { type: 'expand', key: current, expanded: true };
   }
   if (key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
-    if (child && node.expanded)
+    if ((child || lazy || loading) && node.expanded)
       return node.disabled ? null : { type: 'expand', key: current, expanded: false };
     return focus(visible.find((item) => item.key === node.parent));
   }

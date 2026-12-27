@@ -1,3 +1,5 @@
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { VdField } from '@vadem/ui/field';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { VD_TREE } from './tree';
@@ -124,4 +126,121 @@ describe('Tree integration', () => {
     await key(items()[0], 'Enter');
     expect(host.value()).toBe('child');
   });
+});
+
+@Component({
+  imports: [VD_TREE],
+  template: `
+    <ul vdTree id="files" (valueChange)="select($event)">
+      <li vdTreeItem value="file" label="File"></li>
+    </ul>
+    <ul vdTree checkable value="other" [(checked)]="checked">
+      <li
+        vdTreeItem
+        value="folder"
+        label="Folder"
+        [lazy]="!loaded()"
+        [(expanded)]="expanded"
+        [loading]="loading()"
+        (expandedChange)="requests.push($event)"
+      >
+        @if (loaded()) {
+          <ul vdTreeGroup>
+            <li vdTreeItem value="first" label="First"></li>
+            <li vdTreeItem value="last" label="Last"></li>
+          </ul>
+        }
+      </li>
+    </ul>
+  `,
+})
+class LazyHost {
+  readonly checked = signal<ReadonlySet<string>>(new Set(['folder', 'unknown']));
+  readonly expanded = signal(false);
+  readonly loading = signal(false);
+  readonly loaded = signal(false);
+  readonly requests: boolean[] = [];
+  selected: string | null = null;
+  select(value: string | null): void {
+    this.selected = value;
+  }
+}
+
+it('preserves single selection and defers normalization until a user toggle', async () => {
+  const fixture = TestBed.createComponent(LazyHost);
+  const host = fixture.componentInstance;
+  const root = fixture.nativeElement as HTMLElement;
+  fixture.detectChanges();
+  const file = root.querySelector<HTMLElement>('#files li')!;
+  file.click();
+  expect(host.selected).toBe('file');
+  expect(file.hasAttribute('aria-checked')).toBe(false);
+  const folder = root.querySelectorAll<HTMLElement>('li')[1];
+  const press = (key: string) =>
+    folder.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  press('ArrowRight');
+  host.loading.set(true);
+  await fixture.whenStable();
+  press('ArrowRight');
+  press('*');
+  folder.querySelector<HTMLElement>('.vd-tree-item__toggle')!.click();
+  expect(host.requests).toEqual([true]);
+  expect(folder.getAttribute('aria-busy')).toBe('true');
+  host.loaded.set(true);
+  host.loading.set(false);
+  await fixture.whenStable();
+  expect(host.checked()).toEqual(new Set(['folder', 'unknown']));
+  const first = folder.querySelector<HTMLElement>('li')!;
+  expect(first.getAttribute('aria-checked')).toBe('true');
+  first.click();
+  await fixture.whenStable();
+  expect(host.checked()).toEqual(new Set(['last', 'unknown']));
+  expect(folder.getAttribute('aria-checked')).toBe('mixed');
+});
+
+@Component({
+  imports: [VD_TREE, VdField, ReactiveFormsModule],
+  template: `
+    <vd-field label="Permissions" hint="Choose one" error="Missing">
+      <ul vdTree checkable [formControl]="keys">
+        <li vdTreeItem label="A" value="a"></li>
+        <li vdTreeItem label="B" value="b"></li>
+      </ul>
+    </vd-field>
+    <button type="button">Leave</button>
+  `,
+})
+class TreeFieldHost {
+  readonly keys = new FormControl<ReadonlySet<string>>(new Set(), Validators.required);
+}
+
+it('reports touched only when leaving the tree and follows field state', async () => {
+  const fixture = TestBed.createComponent(TreeFieldHost);
+  const control = fixture.componentInstance.keys;
+  const root = fixture.nativeElement as HTMLElement;
+  document.body.appendChild(root);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const tree = root.querySelector('ul')!;
+  const [a, b] = root.querySelectorAll('li');
+  expect(tree.getAttribute('aria-label')).toBe('Permissions');
+  expect(tree.getAttribute('aria-required')).toBe('true');
+  expect(tree.getAttribute('aria-describedby')).toBe(root.querySelector('.vd-field__hint')!.id);
+  a.focus();
+  b.focus();
+  expect(control.touched).toBe(false);
+  root.querySelector('button')!.focus();
+  await fixture.whenStable();
+  expect(control.touched).toBe(true);
+  expect(tree.getAttribute('aria-invalid')).toBe('true');
+  expect(tree.getAttribute('aria-describedby')).toBe(root.querySelector('.vd-field__error')!.id);
+  a.click();
+  await fixture.whenStable();
+  expect(control.value).toEqual(new Set(['a']));
+  expect(tree.hasAttribute('aria-invalid')).toBe(false);
+  control.disable();
+  await fixture.whenStable();
+  b.click();
+  expect(control.value).toEqual(new Set(['a']));
+  expect(tree.getAttribute('aria-disabled')).toBe('true');
 });

@@ -228,6 +228,7 @@ export interface VdLocale {
   toast: { label: string; closeLabel: string };
   toolbar: { label: string };
   tree: { label: string };
+  treeSelect?: { countText: (count: number) => string; clearLabel: string };
   uploadList: {
     label: string;
     labels: {
@@ -532,6 +533,11 @@ export const vdLocaleEn: VdLocale = {
   toast: { label: 'Notifications', closeLabel: 'Close' },
   toolbar: { label: 'Toolbar' },
   tree: { label: 'Tree' },
+  treeSelect: {
+    countText: (count) =>
+      vdPlural('en', count, { one: '# item selected', other: '# items selected' }),
+    clearLabel: 'Clear selection',
+  },
   uploadList: {
     label: 'Uploads',
     labels: {
@@ -854,6 +860,16 @@ export const vdLocaleUk: VdLocale = {
   toast: { label: 'Сповіщення', closeLabel: 'Закрити' },
   toolbar: { label: 'Панель інструментів' },
   tree: { label: 'Дерево' },
+  treeSelect: {
+    countText: (count) =>
+      vdPlural('uk', count, {
+        one: 'Вибрано # елемент',
+        few: 'Вибрано # елементи',
+        many: 'Вибрано # елементів',
+        other: 'Вибрано # елемента',
+      }),
+    clearLabel: 'Очистити вибір',
+  },
   uploadList: {
     label: 'Завантаження',
     labels: {

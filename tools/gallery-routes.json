@@ -31,6 +31,7 @@
   "select",
   "autocomplete",
   "multi-select",
+  "tree-select",
   "stepper",
   "command",
   "timeline",

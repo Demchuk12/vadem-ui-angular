@@ -165,6 +165,11 @@ export const EXAMPLES = [
     'Done',
   ],
   [
+    ['tree-select', 'tree'],
+    '<vd-tree-select placeholder="Folder" checkable><ul vdTree><li vdTreeItem value="a" label="Reports" lazy></li></ul></vd-tree-select>',
+    'Reports',
+  ],
+  [
     ['table', 'tree'],
     '<table vdTable><thead><tr><th vdSortHeader="a">A</th></tr></thead></table><ul vdTree><li vdTreeItem value="a" label="Root">Root</li></ul>',
     'Root',

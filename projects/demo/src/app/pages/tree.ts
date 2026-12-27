@@ -1,11 +1,13 @@
 import { workshopToggle } from './workshop-properties';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { VdField } from '@vadem/ui/field';
 import { VD_TREE } from '@vadem/ui/tree';
 import { VdButton } from '@vadem/ui/button';
 
 @Component({
   selector: 'demo-tree',
-  imports: [VD_TREE, VdButton],
+  imports: [VD_TREE, VdButton, ReactiveFormsModule, VdField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="demo-page-head">
@@ -155,6 +157,54 @@ import { VdButton } from '@vadem/ui/button';
         </div>
       </div>
     </section>
+    <section class="demo-section" lang="uk" aria-labelledby="tree-access">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">Множинний вибір</p>
+        <h2 id="tree-access">Доступ до папок</h2>
+        <p>
+          Позначте всю папку або окремі матеріали. Розгорніть архів, щоб завантажити його вміст.
+        </p>
+      </div>
+      <div class="demo-panel">
+        <vd-field
+          label="Спільні матеріали"
+          hint="Виберіть хоча б один матеріал."
+          error="Вибір обов’язковий."
+        >
+          <ul vdTree checkable [formControl]="access">
+            <li vdTreeItem value="reports" label="Звіти" [expanded]="true">
+              <ul vdTreeGroup>
+                <li vdTreeItem value="annual" label="Річний звіт"></li>
+                <li vdTreeItem value="quarter" label="Квартальний звіт"></li>
+                <li vdTreeItem value="private" label="Приватні дані" disabled></li>
+              </ul>
+            </li>
+            <li
+              vdTreeItem
+              value="history"
+              label="Архів"
+              [lazy]="!loaded()"
+              [loading]="loading()"
+              (expandedChange)="load($event)"
+            >
+              @if (loaded()) {
+                <ul vdTreeGroup>
+                  <li vdTreeItem value="plan" label="План робіт"></li>
+                  <li vdTreeItem value="cost" label="Кошторис"></li>
+                </ul>
+              }
+            </li>
+          </ul>
+        </vd-field>
+        <button
+          vdButton
+          variant="secondary"
+          (click)="access.disabled ? access.enable() : access.disable()"
+        >
+          Перемкнути доступ до папок
+        </button>
+      </div>
+    </section>
   `,
   styles: `
     .demo-tree-states h3 {
@@ -169,6 +219,22 @@ export default class TreePage {
   protected readonly componentsOpen = signal(true);
   protected readonly showTree = signal(true);
   protected readonly disabled = signal(false);
+
+  protected readonly access = new FormControl<ReadonlySet<string>>(new Set(['annual']), {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+  protected readonly loaded = signal(false);
+  protected readonly loading = signal(false);
+
+  protected load(expanded: boolean): void {
+    if (!expanded || this.loaded() || this.loading()) return;
+    this.loading.set(true);
+    setTimeout(() => {
+      this.loaded.set(true);
+      this.loading.set(false);
+    }, 900);
+  }
 
   readonly workshopProperties = [workshopToggle('Disabled tree', this.disabled)];
 }

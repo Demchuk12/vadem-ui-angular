@@ -460,6 +460,7 @@ export const CATALOG: Record<
     { name: 'Radio', route: 'radio' },
     { name: 'Select', route: 'select' },
     { name: 'Multi-select', route: 'multi-select', experimental: true },
+    { name: 'Tree select', route: 'tree-select', experimental: true },
     { name: 'Autocomplete', route: 'autocomplete' },
     { name: 'Segmented', route: 'segmented' },
     { name: 'Slider', route: 'slider', experimental: true },

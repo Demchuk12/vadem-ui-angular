@@ -9,7 +9,7 @@ chevron, visible text label and persistent selected check. Its projected `ul[vdT
 contains child items and is hidden while its parent is collapsed. Groups must be direct
 content of their parent item; item labels are plain text, with no nested interactive controls.
 Keys are unique, non-empty and stable within a tree. Consumers own navigation and content.
-The full hierarchy stays mounted; no virtualization, async loading or forms binding.
+Mounted groups stay in the hierarchy when collapsed. Consumers can load branches on demand.
 
 ## Props
 
@@ -91,3 +91,72 @@ runs after render. No SSR/hydration execution is claimed without dedicated verif
 Import `VD_TREE` in the consumer's standalone imports. `selected` starts at null or an
 existing key; `docsOpen` is a boolean. Use explicit boolean bindings for expanded, such
 as `[expanded]="true"`, and replace/update lists through normal consumer rendering.
+
+## Checking and loading
+
+Tree `checkable` (false) replaces single selection with `checked`, a two-way
+`ReadonlySet<string>` (empty by default). Row clicks, Enter and Space toggle checks,
+leaving `value` alone. The tree has aria-multiselectable=true. Each treeitem
+uses aria-checked (true, false or mixed) instead of aria-selected. The checkbox
+is decorative. The chevron still controls expansion independently.
+
+Only leaf keys are stored. All enabled descendant leaves checked means checked,
+some means mixed. A branch with no enabled leaves is unchecked and inert for checking.
+Toggle selects all enabled leaves unless all are checked, then clears them.
+Disabled leaf keys and unknown keys survive. An unloaded item is itself a leaf.
+Once children arrive, a checked parent key stands for its enabled leaves. Rendering
+never writes the model. The next user toggle emits the normalized set via
+`checkedChange`, replacing loaded parent keys with leaves.
+
+Item `lazy` (false) gives an unloaded branch a chevron and aria-expanded.
+`loading` (false) shows a spinner and aria-busy and suppresses repeated expansion
+and navigation into the branch. Children arriving leave focus on the parent.
+Clear lazy after success, including an empty response. On failure collapse,
+keep lazy for retry, and show an application message.
+
+### Angular forms and lazy example
+
+Bind ngModel, reactive forms or Signal Forms via the value accessor. Use a key
+or null for single selection and a set for checking. A null reset clears selection.
+vd-field supplies the label and hint/error description. Disabled, required,
+invalid and touched follow Select. Leaving the entire tree marks it touched.
+Use a size validator for Signal Forms if an empty set must be rejected.
+
+```html
+<li
+  vdTreeItem
+  value="docs"
+  label="Documents"
+  [(expanded)]="open"
+  [lazy]="!loaded()"
+  [loading]="busy()"
+  (expandedChange)="load($event)"
+>
+  @if (files().length) {
+  <ul vdTreeGroup>
+    @for (file of files(); track file.id) {
+    <li vdTreeItem [value]="file.id" [label]="file.name"></li>
+    }
+  </ul>
+  }
+</li>
+```
+
+Render `message()` beside the tree in a status region.
+
+```ts
+async load(expanded: boolean) {
+  if (!expanded || this.loaded() || this.busy()) return;
+  this.busy.set(true);
+  this.message.set('');
+  try {
+    this.files.set(await this.library.documents());
+    this.loaded.set(true);
+  } catch {
+    this.open.set(false);
+    this.message.set('Could not load documents. Expand to retry.');
+  } finally {
+    this.busy.set(false);
+  }
+}
+```

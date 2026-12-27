@@ -5,7 +5,7 @@ import { openGallery, type Theme } from './fixtures';
 async function openTree(page: Page, theme: Theme = 'dark') {
   await openGallery(page, 'tree', theme);
   await expect(page.getByRole('heading', { name: 'Tree view', exact: true })).toBeVisible();
-  await expect(page.locator('.vd-tree')).toHaveCount(6);
+  await expect(page.locator('.vd-tree')).toHaveCount(7);
 }
 
 test('preorder arrows, branch keys, separate selection, single Tab stop and typeahead', async ({
@@ -173,6 +173,7 @@ test('disabled container, forced colors focus/selection and reduced motion', asy
 
 for (const theme of ['dark', 'light'] as const) {
   test(`tree axe including disabled nodes (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openTree(page, theme);
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -207,4 +208,49 @@ test('row click selects only its own item; IME and modified keys remain untouche
   );
   expect(results).toEqual([true, true, true]);
   await expect(item).toBeFocused();
+});
+
+test('checks leaf keys, keeps disabled leaves and validates on exit', async ({ page }) => {
+  await openTree(page);
+  const tree = page.getByRole('tree', { name: 'Спільні матеріали', exact: true });
+  const item = (name: string) => tree.getByRole('treeitem', { name, exact: true });
+  const parent = item('Звіти');
+  await expect(tree).toHaveAttribute('aria-multiselectable', 'true');
+  await expect(tree).toHaveAttribute('aria-required', 'true');
+  await expect(parent).toHaveAttribute('aria-checked', 'mixed');
+  await expect(parent).not.toHaveAttribute('aria-selected');
+  await parent.press('Space');
+  await expect(item('Квартальний звіт')).toHaveAttribute('aria-checked', 'true');
+  await expect(item('Приватні дані')).toHaveAttribute('aria-checked', 'false');
+  await expect(parent).toHaveAttribute('aria-checked', 'true');
+  await item('Річний звіт').locator('.vd-checkbox').click();
+  await expect(parent).toHaveAttribute('aria-checked', 'mixed');
+  await item('Квартальний звіт').press('Enter');
+  await expect(parent).toHaveAttribute('aria-checked', 'false');
+  await expect(tree).not.toHaveAttribute('aria-invalid');
+  await item('Квартальний звіт').press('Tab');
+  await expect(tree).toHaveAttribute('aria-invalid', 'true');
+  await expect(tree).toHaveAccessibleDescription('Вибір обов’язковий.');
+  await page.getByRole('button', { name: 'Перемкнути доступ до папок', exact: true }).click();
+  await expect(tree).toHaveAttribute('aria-disabled', 'true');
+  await expect(tree).toHaveAttribute('tabindex', '0');
+});
+
+test('a delayed branch keeps focus and inherits the checked key', async ({ page }) => {
+  await openTree(page);
+  const branch = page.getByRole('treeitem', { name: 'Архів', exact: true });
+  await branch.press('Space');
+  await branch.press('ArrowRight');
+  await expect(branch).toHaveAttribute('aria-busy', 'true');
+  await branch.press('ArrowRight');
+  await expect(branch).toBeFocused();
+  const child = page.getByRole('treeitem', { name: 'План робіт', exact: true });
+  await expect(child).toBeVisible();
+  await expect(branch).not.toHaveAttribute('aria-busy');
+  await expect(branch).toBeFocused();
+  await expect(child).toHaveAttribute('aria-checked', 'true');
+  await branch.press('ArrowRight');
+  await expect(child).toBeFocused();
+  await child.press('Space');
+  await expect(branch).toHaveAttribute('aria-checked', 'mixed');
 });
