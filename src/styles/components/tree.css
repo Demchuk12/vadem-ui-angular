@@ -72,6 +72,9 @@
     outline: var(--vd-border-width) solid var(--vd-color-danger);
     border-radius: var(--vd-tree-radius);
   }
+  .vd-tree-item__row > .vd-checkbox {
+    margin-inline-end: var(--vd-space-1);
+  }
   .vd-tree-item[data-disabled] > .vd-tree-item__row > .vd-checkbox {
     opacity: var(--vd-opacity-disabled);
     pointer-events: none;

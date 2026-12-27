@@ -244,3 +244,19 @@ it('reports touched only when leaving the tree and follows field state', async (
   expect(control.value).toEqual(new Set(['a']));
   expect(tree.getAttribute('aria-disabled')).toBe('true');
 });
+
+it('keeps an id and description bound by the consumer outside a field', async () => {
+  @Component({
+    imports: [VD_TREE],
+    template: `<ul vdTree [id]="id()" [attr.aria-describedby]="hint()"></ul>`,
+  })
+  class Bound {
+    readonly id = signal('files');
+    readonly hint = signal('files-hint');
+  }
+  const fixture = TestBed.createComponent(Bound);
+  await fixture.whenStable();
+  const tree = fixture.nativeElement.querySelector('ul') as HTMLElement;
+  expect(tree.id).toBe('files');
+  expect(tree.getAttribute('aria-describedby')).toBe('files-hint');
+});

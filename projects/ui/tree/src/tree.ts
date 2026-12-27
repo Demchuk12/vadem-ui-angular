@@ -3,7 +3,7 @@ import {
   afterNextRender,
   signal,
   forwardRef,
-  HostAttributeToken,
+  effect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -35,9 +35,7 @@ import { vdTexts } from '@vadem/ui/locale';
     class: 'vd-tree',
     role: 'tree',
     '[attr.aria-label]': 'fieldLabel() || t().label',
-    '[attr.id]': 'controlId ?? originalId',
     '[attr.aria-multiselectable]': 'control.checkable() || null',
-    '[attr.aria-describedby]': 'field?.describedBy() ?? originalDescription',
     '[attr.aria-invalid]': 'showInvalid() || null',
     '[attr.data-invalid]': 'showInvalid() ? "" : null',
     '[attr.aria-required]': 'isRequired() || null',
@@ -90,10 +88,6 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
   }
 
   readonly label = input<string>();
-  protected readonly originalDescription = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
-  protected readonly originalId = inject(new HostAttributeToken('id'), { optional: true });
   /** Text inputs resolved against the active VD_LOCALE. */
   protected readonly t = vdTexts('tree', { label: this.label });
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -124,6 +118,15 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
 
   constructor() {
     super();
+    // Host bindings would also clear an id or description bound by a tree outside a field.
+    if (this.controlId) this.element.id = this.controlId;
+    if (this.field) {
+      effect(() => {
+        const ids = this.field!.describedBy();
+        if (ids) this.element.setAttribute('aria-describedby', ids);
+        else this.element.removeAttribute('aria-describedby');
+      });
+    }
     afterRenderEffect(() => {
       const keys = this.visible().map((item) => item.key);
       const target = this.focused();
@@ -260,16 +263,17 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
           <vd-icon [name]="open() ? 'chevron-down' : 'chevron-right'" />
         }
       </span>
+      @if (tree.control.checkable()) {
+        <span class="vd-checkbox" [attr.data-check]="checked()" aria-hidden="true"></span>
+      }
       <span class="vd-tree-item__label" [id]="labelId">{{ label() }}</span>
-      <span
-        [class]="tree.control.checkable() ? 'vd-checkbox' : 'vd-tree-item__check'"
-        [attr.data-check]="checked()"
-        aria-hidden="true"
-      >
-        @if (selected()) {
-          <vd-icon name="check" />
-        }
-      </span>
+      @if (!tree.control.checkable()) {
+        <span class="vd-tree-item__check" aria-hidden="true">
+          @if (selected()) {
+            <vd-icon name="check" />
+          }
+        </span>
+      }
     </span>
     <ng-content />
   `,

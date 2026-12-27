@@ -2,6 +2,7 @@
   .vd-tree-select .vd-popover {
     --vd-popover-padding: var(--vd-space-1);
     --vd-popover-width: anchor-size(inline);
+    margin-inline: 0;
   }
   .vd-tree-select .vd-select__value {
     position: relative;
