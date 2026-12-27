@@ -2101,6 +2101,22 @@
       }
     }
   },
+  "@vadem/ui/testing": {
+    "exports": [
+      "VdDialogHandle (type)",
+      "VdFieldHandle (type)",
+      "vdInstallDomStubs",
+      "VdMenuHandle (type)",
+      "VdMultiSelectHandle (type)",
+      "VdSelectHandle (type)",
+      "VdTableHandle (type)",
+      "VdTabsHandle (type)",
+      "vdTesting",
+      "VdTesting (type)",
+      "VdTestingOptions (type)"
+    ],
+    "classes": {}
+  },
   "@vadem/ui/text-highlight": {
     "exports": ["VdTextHighlight"],
     "classes": {

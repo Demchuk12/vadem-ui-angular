@@ -43,8 +43,11 @@ function checkBudgets(packageDir) {
       const path = join(fesm, file);
       const data = readFileSync(path);
       checkSize(path, data, MODULE_GZIP_LIMIT);
-      return data;
-    });
+      return { file, data };
+    })
+    // Test helpers never reach an application's bundle.
+    .filter(({ file }) => file !== 'vadem-ui-testing.mjs')
+    .map(({ data }) => data);
   checkSize(join(fesm, '*.mjs'), Buffer.concat(modules), TOTAL_MODULES_GZIP_LIMIT);
 }
 

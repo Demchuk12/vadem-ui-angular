@@ -2375,3 +2375,12 @@ its own pace.
   `@vadem/ui/tree-select`.
 - The budget for all modules together rises from 190,000 to 205,000 bytes: 1.4 adds three entry
   points. The limits for one module and for the styles stay as they were.
+
+### D183 — Test helpers: roles instead of markup (2026-12-27)
+
+- `@vadem/ui/testing` finds elements by role and accessible name and acts through DOM events. An
+  application's tests then survive markup changes and also notice a lost label or role.
+- It has no Angular import and no dependency on a test runner. Angular CDK harnesses would bring a
+  dependency the library avoids (D52).
+- The module keeps the 16,000 byte limit but does not count toward the budget of all modules:
+  it never reaches an application's bundle.

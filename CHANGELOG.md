@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Test helpers (`@vadem/ui/testing`, experimental): `vdTesting()` drives selects, menus, dialogs,
+  tabs, fields, tables and toasts by role and accessible name, and `vdInstallDomStubs()` adds the
+  popover and dialog methods that jsdom lacks.
+
 ## 1.4.0 - 2026-12-27
 
 Everything new is additive and experimental.
