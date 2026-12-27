@@ -50,7 +50,7 @@ import {
           loading() ? '' : t.unreadText(unreadCount())
         }}</span>
       </div>
-      @if (!loading() && unreadCount() > 0) {
+      @if (canMarkAll()) {
         <button
           #markAllBtn
           vdButton
@@ -135,6 +135,7 @@ export class VdNotificationList {
   protected readonly titleId = vdUniqueId('vd-notification-list-title');
   protected readonly rows = computed(() => vdNotificationRows(this.items()));
   protected readonly unreadCount = computed(() => vdUnreadCount(this.items()));
+  protected readonly canMarkAll = computed(() => !this.loading() && this.unreadCount() > 0);
   protected readonly now = computed(() => {
     this.items();
     return Date.now();
@@ -162,7 +163,8 @@ export class VdNotificationList {
   }
 
   protected onMarkAllBlur(): void {
-    if (this.markAllBtn()?.nativeElement.isConnected) this.markAllFocused = false;
+    // Chromium also fires blur while the focused button is being removed.
+    if (this.canMarkAll()) this.markAllFocused = false;
   }
 
   protected onReadAll(): void {

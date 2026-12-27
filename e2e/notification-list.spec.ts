@@ -7,6 +7,10 @@ test.use({ reducedMotion: 'reduce', viewport: { width: 320, height: 720 } });
 test('popover opens by keyboard, scrolls, retains focus and passes axe at 320px', async ({
   page,
 }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await openGallery(page, 'notification-list', 'light');
   const bell = page.getByRole('button', { name: 'Сповіщення, 3 непрочитані' });
   const panel = page.locator('.vd-popover[aria-label="Сповіщення"]');
@@ -67,6 +71,7 @@ test('popover opens by keyboard, scrolls, retains focus and passes axe at 320px'
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(page.getByRole('button', { name: 'Сповіщення, немає непрочитаних' })).toBeFocused();
+  expect(errors).toEqual([]);
 });
 
 test('RTL layout and dark theme pass axe at 320px without horizontal overflow', async ({
