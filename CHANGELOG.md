@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-27
 
 New components for common screens. All of them are experimental.
 
