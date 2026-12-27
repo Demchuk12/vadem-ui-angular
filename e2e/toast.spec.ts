@@ -32,6 +32,29 @@ test.describe('toast', () => {
     await expect(page.getByText(/звіт-жовтень\.csv/)).toBeHidden();
   });
 
+  test('a loading toast turns into its result in place', async ({ page }) => {
+    await page.clock.install();
+    await openGallery(page, 'toast');
+    await page.getByRole('button', { name: 'Зберегти звіт' }).click();
+    const toast = page.locator('.vd-toast');
+    await expect(toast).toHaveAttribute('data-loading', '');
+    await expect(toast).toContainText('Зберігаємо звіт…');
+    await page.clock.runFor(2000);
+    await expect(toast).toHaveCount(1);
+    await expect(toast).toContainText('Звіт збережено');
+    await expect(toast).toHaveAttribute('data-variant', 'success');
+    await expect(toast).not.toHaveAttribute('data-loading');
+  });
+
+  test('a retry action can reopen the loading state', async ({ page }) => {
+    await page.clock.install();
+    await openGallery(page, 'toast');
+    await page.getByRole('button', { name: 'Завантажити файл' }).click();
+    await page.clock.runFor(2000);
+    await page.getByRole('button', { name: 'Повторити' }).click();
+    await expect(page.locator('.vd-toast[data-state=open]')).toContainText('Завантажуємо файл…');
+  });
+
   test('shows at most three', async ({ page }) => {
     await openGallery(page, 'toast');
     await page.getByRole('button', { name: 'Чотири поспіль' }).click();

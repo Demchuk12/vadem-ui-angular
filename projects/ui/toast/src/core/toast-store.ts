@@ -16,11 +16,13 @@ export interface VdToastInput {
   description?: string;
   variant?: VdToastVariant;
   action?: VdToastAction;
+  /** Work in progress: a spinner instead of the variant icon; stays until updated or dismissed. */
+  loading?: boolean;
   /** Auto-dismiss after ms. `Infinity` keeps it until dismissed. Default depends on content. */
   duration?: number;
 }
 
-export interface VdToast extends Required<Pick<VdToastInput, 'title' | 'variant'>> {
+export interface VdToast extends Required<Pick<VdToastInput, 'title' | 'variant' | 'loading'>> {
   id: number;
   description?: string;
   action?: VdToastAction;
@@ -66,24 +68,30 @@ export class VdToastStore {
 
   show(input: VdToastInput): number {
     const id = this.nextId++;
-    const duration =
-      input.duration ?? (input.action ? this.options.duration * 2 : this.options.duration);
-    const toast: VdToast = {
-      id,
-      title: input.title,
-      description: input.description,
-      variant: input.variant ?? 'neutral',
-      action: input.action,
-      duration,
-      state: 'open',
-    };
-    this.toasts = [...this.toasts, toast];
-    this.startTimer(id, duration);
-
+    const toast = this.create(id, input);
     const open = this.toasts.filter((t) => t.state === 'open');
-    for (const extra of open.slice(0, Math.max(0, open.length - this.options.max))) {
+    this.toasts = [...this.toasts, toast];
+    this.startTimer(id, toast.duration);
+
+    // Finished messages give way before running work.
+    const oldest = [...open.filter((t) => !t.loading), ...open.filter((t) => t.loading)];
+    for (const extra of oldest.slice(0, Math.max(0, open.length + 1 - this.options.max))) {
       this.dismiss(extra.id);
     }
+    this.emit();
+    return id;
+  }
+
+  /**
+   * Replaces the content of a shown toast in place and restarts its timer. Shows a new toast when
+   * the old one is gone, so a result is never lost. Returns the id of the toast on screen.
+   */
+  update(id: number, input: VdToastInput): number {
+    if (!this.toasts.some((t) => t.id === id && t.state === 'open')) return this.show(input);
+    const toast = this.create(id, input);
+    this.clearTimer(id);
+    this.toasts = this.toasts.map((t) => (t.id === id ? toast : t));
+    this.startTimer(id, toast.duration);
     this.emit();
     return id;
   }
@@ -131,6 +139,21 @@ export class VdToastStore {
   destroy(): void {
     for (const id of [...this.timers.keys()]) this.clearTimer(id);
     this.listeners.clear();
+  }
+
+  private create(id: number, input: VdToastInput): VdToast {
+    const loading = input.loading ?? false;
+    const lifetime = input.action ? this.options.duration * 2 : this.options.duration;
+    return {
+      id,
+      title: input.title,
+      description: input.description,
+      variant: input.variant ?? 'neutral',
+      action: input.action,
+      loading,
+      duration: input.duration ?? (loading ? Infinity : lifetime),
+      state: 'open',
+    };
   }
 
   private startTimer(id: number, duration: number): void {

@@ -38,6 +38,14 @@ export class VdToaster {
     return this.store.show(toast);
   }
 
+  /**
+   * Replaces a shown toast, for example a loading one with its result. Shows a new toast if the
+   * user already closed it. Returns the id of the toast on screen.
+   */
+  update(id: number, toast: VdToastInput): number {
+    return this.store.update(id, toast);
+  }
+
   success(title: string, description?: string): number {
     return this.show({ title, description, variant: 'success' });
   }
@@ -62,16 +70,19 @@ const ICONS: Partial<Record<VdToastVariant, VdIconName>> = {
   selector: 'vd-toaster',
   imports: [VdButton, VdIcon],
   template: `
-    <ol class="vd-toaster__list" aria-live="polite" aria-relevant="additions">
+    <ol class="vd-toaster__list" aria-live="polite" aria-relevant="additions text">
       @for (toast of toaster.toasts(); track toast.id) {
         <li
           class="vd-toast"
           [attr.data-variant]="toast.variant"
           [attr.data-state]="toast.state"
           [attr.role]="toast.variant === 'danger' ? 'alert' : null"
+          [attr.data-loading]="toast.loading ? '' : null"
           aria-atomic="true"
         >
-          @if (icons[toast.variant]; as icon) {
+          @if (toast.loading) {
+            <vd-icon class="vd-toast__icon" name="loader" />
+          } @else if (icons[toast.variant]; as icon) {
             <vd-icon class="vd-toast__icon" [name]="icon" />
           }
           <div class="vd-toast__content">
@@ -85,7 +96,7 @@ const ICONS: Partial<Record<VdToastVariant, VdIconName>> = {
               vdButton
               size="sm"
               class="vd-toast__action"
-              (click)="action.onClick(); toaster.dismiss(toast.id)"
+              (click)="toaster.dismiss(toast.id); action.onClick()"
             >
               {{ action.label }}
             </button>

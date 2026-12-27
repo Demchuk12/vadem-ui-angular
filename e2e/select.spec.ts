@@ -293,3 +293,24 @@ test.describe('select inside a modal dialog', () => {
     await expect(dialog).toBeHidden();
   });
 });
+
+test('object values and the none option work from both keyboards', async ({ page }) => {
+  await openGallery(page, 'select');
+  const section = page.locator('section[aria-labelledby="objects"]');
+  const trigger = section.getByRole('combobox', { name: 'Офіс', exact: true });
+  const search = section.getByRole('combobox', { name: 'Пошук офісу' });
+  await expect(trigger).toHaveText('Київ');
+  await trigger.press('Home');
+  const none = section.getByRole('option', { name: 'Без офісу' });
+  await expect(trigger).toHaveAttribute('aria-activedescendant', (await none.getAttribute('id'))!);
+  const results = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="objects"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await trigger.press('Enter');
+  await expect(search).toHaveValue('Без офісу');
+  await search.fill('Льв');
+  await search.press('Enter');
+  await expect(trigger).toHaveText('Львів');
+});

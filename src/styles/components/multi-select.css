@@ -1,5 +1,12 @@
 /* Multiple selection shares the select field tokens and listbox/option styles. */
 @layer vd.components {
+  :where(.vd-multi-select__list > button).vd-option {
+    inline-size: 100%;
+    text-align: start;
+    border: none;
+    background: transparent;
+  }
+
   .vd-multi-select {
     --vd-multi-select-gap: var(--vd-space-1);
     --vd-multi-select-chip-bg: var(--vd-color-fill);

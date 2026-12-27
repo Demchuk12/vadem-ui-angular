@@ -10,3 +10,4 @@ export {
   type VdDialogPlacement,
   type VdDialogSize,
 } from './dialog';
+export { VdDialogs, VdDialogRef, type VdDialogOptions } from './dialogs';

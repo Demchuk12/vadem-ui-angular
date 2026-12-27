@@ -56,4 +56,7 @@ The owner merges and publishes each release.
 
 - Patches fix, minors add, majors break. Deprecate in a minor before removing in a major.
 - A new Angular major is added to the peer range in a minor version, after all checks pass on it.
-- Then, on a concrete need: a React adapter, virtualization, tree select, rich text, Gantt, chat.
+- The limit on new components ended with 1.0 (D180). The library stays general-purpose and grows on its
+  own: a new component does not need an application that asks for it.
+- Applications upgrade only when the owner asks for it, separately from library releases.
+- Candidates: a React adapter, virtualization, tree select, rich text, Gantt, chat.

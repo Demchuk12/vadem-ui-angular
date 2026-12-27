@@ -59,7 +59,7 @@ returns to the calendar trigger through native Popover invoker. A complete choic
 Group, fields, dialog and grid are named. Descriptions combine Field feedback with localized
 local error. Required uses native input required. Calendar selected interval sets aria-selected
 for every included day and aria-multiselectable on the grid. No arbitrary unavailable-day API,
-hover preview, shortcuts/presets, time zone, multiple months or booking policy is introduced.
+hover preview, time zone or booking policy is introduced.
 
 ## Tokens and layout
 
@@ -79,3 +79,20 @@ reuse Input CSS without secondary Field registrations. Pure range logic reuses C
 helpers. Browser render hooks own explicit anchors/focus/lock dismissal, without DOM globals.
 Calendar adds optional range mode/start/end and dateSelected event; default single-date behavior
 and valueChange remain unchanged. Explicit activation emits even for repeated same-date choice.
+
+## Presets
+
+Status: experimental.
+
+presets defaults to an empty readonly array of { label: string, range: VdDateRange }.
+Applications own dates and labels. A named group of buttons sits beside the calendar or
+above it on narrow panels. aria-pressed compares both committed endpoints. Invalid and
+out-of-bounds presets are disabled. Activation commits immediately and returns trigger focus.
+
+## Two months
+
+Status: experimental.
+
+months accepts 1 (default) or 2. With room for two months one grid presents consecutive
+months without duplicate days. Arrow and page keys move across the seam with a single
+roving Tab stop. Narrow panels show the focused month alone, including after resize.

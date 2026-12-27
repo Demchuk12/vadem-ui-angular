@@ -146,13 +146,17 @@ export class VdDatePicker implements ControlValueAccessor, OnInit {
   });
 
   protected readonly open = signal(false);
+  /** Optional text owned by a composite field while a date is incomplete. */
+  readonly draftText = input<string>();
   /** What the user typed; follows the value until they type. */
   protected readonly text = linkedSignal(() => {
+    const draft = this.draftText();
+    if (draft !== undefined) return draft;
     const value = this.value();
     return value ? vdFormatShort(value, this.locale()) : '';
   });
   /** Typed text that isn't a valid, available date. */
-  private readonly parseError = signal(false);
+  private readonly parseError = linkedSignal({ source: this.draftText, computation: () => false });
   private readonly formDisabled = signal(false);
   private readonly ngSource = signal<Signal<VdNgControlState> | null>(null);
   private readonly ngState = computed(() => this.ngSource()?.() ?? NO_NG_STATE);

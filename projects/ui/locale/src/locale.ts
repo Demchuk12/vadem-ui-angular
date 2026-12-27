@@ -26,21 +26,25 @@ export function vdLocaleProvider(locale: VdLocale): Provider {
 }
 
 type Section = Exclude<keyof VdLocale, 'code'>;
+type Texts<S extends Section> = NonNullable<VdLocale[S]>;
 
 /**
  * Resolves a component's text inputs against the active locale: an input that is set wins,
- * otherwise the locale entry of the same name. Call in a field initializer (injection context).
+ * otherwise the locale entry of the same name, otherwise English (entries added after 1.0 are
+ * optional in custom packs). Call in a field initializer (injection context).
  */
-export function vdTexts<S extends Section, K extends keyof VdLocale[S]>(
+export function vdTexts<S extends Section, K extends keyof Texts<S>>(
   section: S,
-  inputs: { [P in K]: Signal<VdLocale[S][P] | undefined> },
-): Signal<Pick<VdLocale[S], K>> {
-  const locale = inject(VD_LOCALE)[section];
+  inputs: { [P in K]: Signal<Texts<S>[P] | undefined> },
+): Signal<Required<Pick<Texts<S>, K>>> {
+  type Resolved = Pick<Texts<S>, K>;
+  const locale = inject(VD_LOCALE)[section] as Partial<Resolved> | undefined;
+  const english = vdLocaleEn[section] as Resolved;
   return computed(() => {
-    const resolved = {} as Pick<VdLocale[S], K>;
+    const resolved = {} as Resolved;
     for (const key of Object.keys(inputs) as K[]) {
-      resolved[key] = inputs[key]() ?? locale[key];
+      resolved[key] = inputs[key]() ?? locale?.[key] ?? english[key];
     }
-    return resolved;
+    return resolved as Required<Resolved>;
   });
 }

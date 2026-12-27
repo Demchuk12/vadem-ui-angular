@@ -2342,3 +2342,12 @@ From the roadmap to 1.0, approved by the owner.
   same change.
 - 0.15 itself is the release candidate. The publish workflow takes stable versions only, and a
   separate `rc` channel would serve no one but the owner's apps, which can move to 0.15.
+
+### D180 — New components no longer wait for an application (2026-12-26)
+
+The owner relaxed the rule from the roadmap to 1.0: the library should stay universal and develop at
+its own pace.
+
+- A new component needs a common use case, not an application that is blocked without it. The
+  definition of done does not change, and new components ship as `experimental`.
+- Upgrading the applications is separate work, started only when the owner asks for it.

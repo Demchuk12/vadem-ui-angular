@@ -29,6 +29,11 @@ import { vdTexts } from '@vadem/ui/locale';
 
 export type VdSelectSize = 'sm' | 'md' | 'lg';
 
+export interface ListAction {
+  id: string;
+  disabled(): boolean;
+}
+
 const NO_NG_STATE: VdNgControlState = {
   invalid: false,
   touched: false,
@@ -42,11 +47,14 @@ const NO_NG_STATE: VdNgControlState = {
  * the field, value + ControlValueAccessor, and `vd-field` wiring.
  */
 @Directive()
-export abstract class VdListboxBase<T = string | null>
-  implements VdListboxHost, ControlValueAccessor, OnInit
+export abstract class VdListboxBase<T, V = T | null>
+  implements VdListboxHost<T>, ControlValueAccessor, OnInit
 {
   /** Concrete controls define a single-value or array-valued selection model. */
-  abstract readonly value: ModelSignal<T>;
+  abstract readonly value: ModelSignal<V>;
+  readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => a === b);
+  protected readonly equal = (a: T | null, b: T | null): boolean =>
+    a == null || b == null ? a === b : this.compareWith()(a, b);
   readonly placeholder = input('');
   readonly size = input<VdSelectSize>('md');
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -73,7 +81,7 @@ export abstract class VdListboxBase<T = string | null>
 
   private readonly contentRevision = signal(0);
   readonly optionContentRevision = this.contentRevision.asReadonly();
-  private readonly options = signal<readonly VdOption[]>([]);
+  private readonly options = signal<readonly VdOption<T>[]>([]);
   protected readonly open = signal(false);
   protected readonly activeId = signal<string | null>(null);
   private readonly formDisabled = signal(false);
@@ -93,6 +101,14 @@ export abstract class VdListboxBase<T = string | null>
   protected readonly visibleOptions = computed(() =>
     this.ordered().filter((o) => this.isVisible(o)),
   );
+  protected navigationRows(): readonly (VdOption<T> | ListAction)[] {
+    return this.visibleOptions();
+  }
+
+  private rowDisabled(row: VdOption<T> | ListAction): boolean {
+    return 'value' in row ? this.optionDisabled(row) : row.disabled();
+  }
+
   protected readonly selectedOption = computed(() =>
     this.ordered().find((o) => this.isSelected(o)),
   );
@@ -108,7 +124,7 @@ export abstract class VdListboxBase<T = string | null>
   protected readonly isRequired = computed(() => this.required() || this.ngState().required);
   protected readonly describedBy = computed(() => this.field?.describedBy() ?? null);
 
-  private onChange: (value: T) => void = () => undefined;
+  private onChange: (value: V) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   constructor() {
@@ -150,8 +166,8 @@ export abstract class VdListboxBase<T = string | null>
     afterRenderEffect(() => {
       if (this.isDisabled()) this.closeList();
       else if (this.open()) {
-        const active = this.activeOption();
-        if (!active || active.disabled()) this.activate('first');
+        const active = this.navigationRows().find((row) => row.id === this.activeId());
+        if (!active || this.rowDisabled(active)) this.activate('first');
       }
     });
 
@@ -159,9 +175,9 @@ export abstract class VdListboxBase<T = string | null>
     afterRenderEffect(() => {
       const id = this.activeId();
       if (!this.open() || !id) return;
-      this.ordered()
-        .find((o) => o.id === id)
-        ?.el.scrollIntoView({ block: 'nearest' });
+      this.listEl()
+        ?.querySelector<HTMLElement>('[id="' + id + '"]')
+        ?.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -173,32 +189,36 @@ export abstract class VdListboxBase<T = string | null>
 
   // ------------------------------------------------------------- VdListboxHost
 
-  abstract isSelected(option: VdOption): boolean;
+  abstract isSelected(option: VdOption<T>): boolean;
 
-  isActive(option: VdOption): boolean {
+  isActive(option: VdOption<T>): boolean {
     return option.id === this.activeId();
   }
 
-  isVisible(_option: VdOption): boolean {
+  isVisible(_option: VdOption<T>): boolean {
     return true;
   }
 
-  abstract choose(option: VdOption): void;
+  abstract choose(option: VdOption<T>): void;
 
-  hover(option: VdOption): void {
-    if (!option.disabled()) this.activeId.set(option.id);
+  optionDisabled(option: VdOption<T>): boolean {
+    return option.disabled();
   }
 
-  register(option: VdOption): () => void {
+  hover(option: VdOption<T>): void {
+    if (!this.optionDisabled(option)) this.activeId.set(option.id);
+  }
+
+  register(option: VdOption<T>): () => void {
     this.options.update((list) => [...list, option]);
     return () => this.options.update((list) => list.filter((o) => o !== option));
   }
 
   // --------------------------------------------------------- ControlValueAccessor
 
-  abstract writeValue(value: T | null): void;
+  abstract writeValue(value: V | null): void;
 
-  registerOnChange(fn: (value: T) => void): void {
+  registerOnChange(fn: (value: V) => void): void {
     this.onChange = fn;
   }
 
@@ -213,7 +233,7 @@ export abstract class VdListboxBase<T = string | null>
   // ------------------------------------------------------------------ internals
 
   /** Hook for subclasses after an option was chosen. */
-  protected onChosen(_option: VdOption): void {
+  protected onChosen(_option: VdOption<T>): void {
     /* default: nothing */
   }
 
@@ -222,8 +242,7 @@ export abstract class VdListboxBase<T = string | null>
     /* default: nothing */
   }
 
-  protected setValue(value: T): void {
-    if (value === this.value()) return;
+  protected setValue(value: V): void {
     this.value.set(value);
     this.onChange(value);
   }
@@ -250,25 +269,26 @@ export abstract class VdListboxBase<T = string | null>
   }
 
   protected activate(start: 'selected' | 'first' | 'last'): void {
-    const visible = this.visibleOptions();
-    const enabled = visible.filter((o) => !o.disabled());
+    const enabled = this.navigationRows().filter((row) => !this.rowDisabled(row));
+    // Enter right after typing must pick a match, never an action such as "Select all".
+    const first = enabled.find((row) => 'value' in row) ?? enabled[0];
     const pick =
       start === 'selected'
-        ? (enabled.find((o) => this.isSelected(o)) ?? enabled[0])
+        ? (enabled.find((row) => 'value' in row && this.isSelected(row)) ?? first)
         : start === 'first'
-          ? enabled[0]
+          ? first
           : enabled[enabled.length - 1];
     this.activeId.set(pick?.id ?? null);
   }
 
   /** Handles list navigation keys. Returns true when the key was used. */
   protected navigate(event: KeyboardEvent): boolean {
-    const visible = this.visibleOptions();
+    const visible = this.navigationRows();
     const current = visible.findIndex((o) => o.id === this.activeId());
     const target = vdListTarget(
       event.key,
       current,
-      visible.map((o) => o.disabled()),
+      visible.map((row) => this.rowDisabled(row)),
       { loop: false, pageSize: 10 },
     );
     if (target === null) return false;
@@ -278,7 +298,7 @@ export abstract class VdListboxBase<T = string | null>
   }
 
   /** Feeds a printable key to typeahead. Returns the matched option, if any. */
-  protected typeaheadMatch(event: KeyboardEvent): VdOption | undefined {
+  protected typeaheadMatch(event: KeyboardEvent): VdOption<T> | undefined {
     if (!VdTypeahead.accepts(event)) return undefined;
     const visible = this.visibleOptions();
     const current = visible.findIndex(
@@ -293,7 +313,7 @@ export abstract class VdListboxBase<T = string | null>
     return idx === null ? undefined : visible[idx];
   }
 
-  protected activeOption(): VdOption | undefined {
+  protected activeOption(): VdOption<T> | undefined {
     return this.visibleOptions().find((o) => o.id === this.activeId());
   }
 

@@ -165,6 +165,16 @@ test.describe('dialog bottom sheet swipe', () => {
     await expect(page.getByText('Профіль: закрито без дії')).toBeVisible();
   });
 
+  test('service sheets use the same handle and dismiss without a result', async ({ page }) => {
+    const dialog = await openSheet(page, 'Вибрати формат');
+    const header = dialog.locator('.vd-dialog__header');
+    expect(await header.evaluate((h) => getComputedStyle(h, '::before').content)).not.toBe('none');
+    const box = (await header.boundingBox())!;
+    await drag(page, box.x + 60, box.y + 10, 150, 12);
+    await expect(page.getByText('Формат не вибрано')).toBeVisible();
+    await expect(page.locator('vd-dialog-host')).toHaveCount(0);
+  });
+
   test('a short slow drag snaps back', async ({ page }) => {
     const dialog = await openSheet(page, 'Редагувати профіль');
     const header = (await dialog.locator('.vd-dialog__header').boundingBox())!;
@@ -189,3 +199,32 @@ test.describe('dialog bottom sheet swipe', () => {
     await expect(dialog).toBeVisible();
   });
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`service dialog stack, accessible names, focus and result (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGallery(page, 'dialog', theme);
+    const trigger = page.getByRole('button', { name: 'Вибрати формат' });
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Експорт даних' });
+    await expect(dialog).toHaveAccessibleDescription(/Платформа оплат/);
+    const help = dialog.getByRole('button', { name: 'Чим відрізняються формати?' });
+    await expect(help).toBeFocused();
+    await help.press('Enter');
+    await expect(page.locator('vd-dialog-host dialog[open]')).toHaveCount(2);
+    await expect(page.getByRole('dialog', { name: 'Формати експорту' })).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(help).toBeFocused();
+    await dialog.getByRole('button', { name: 'CSV' }).click();
+    await expect(trigger).toBeFocused();
+    await expect(page.getByText('Вибрано CSV')).toBeVisible();
+    await expect(page.locator('vd-dialog-host')).toHaveCount(0);
+    await trigger.press('Enter');
+    await dialog.getByRole('button', { name: 'Скасувати' }).click();
+    await expect(page.getByText('Формат не вибрано')).toBeVisible();
+  });
+}

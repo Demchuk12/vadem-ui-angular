@@ -73,7 +73,17 @@ export interface VdLocale {
     errorLabel: string;
     errorMessage: string;
   };
+  dateTimeInput?: { groupLabel: string; dateLabel: string; timeLabel: string; errorLabel: string };
+  monthPicker?: {
+    monthLabel: string;
+    yearLabel: string;
+    previousYear: string;
+    nextYear: string;
+    previousPage: string;
+    nextPage: string;
+  };
   dateRangePicker: {
+    presetsLabel?: string;
     groupLabel: string;
     startLabel: string;
     endLabel: string;
@@ -170,6 +180,9 @@ export interface VdLocale {
   multiSelect: {
     removeLabel: (label: string) => string;
     selectionLabel: (count: number) => string;
+    selectAllText?: string;
+    createLabel?: (text: string) => string;
+    limitLabel?: (count: number) => string;
   };
   sidebar: { label: string; closeLabel: string };
   board: { playedLabel: string };
@@ -308,7 +321,22 @@ export const vdLocaleEn: VdLocale = {
     errorLabel: 'Try again',
     errorMessage: 'Could not copy. Select the text and copy it manually.',
   },
+  dateTimeInput: {
+    groupLabel: 'Date and time',
+    dateLabel: 'Date',
+    timeLabel: 'Time',
+    errorLabel: 'Enter a valid date and time',
+  },
+  monthPicker: {
+    monthLabel: 'Choose month',
+    yearLabel: 'Choose year',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    previousPage: 'Previous 12 years',
+    nextPage: 'Next 12 years',
+  },
   dateRangePicker: {
+    presetsLabel: 'Preset ranges',
     groupLabel: 'Date range',
     startLabel: 'Start date',
     endLabel: 'End date',
@@ -415,6 +443,13 @@ export const vdLocaleEn: VdLocale = {
   multiSelect: {
     removeLabel: (label) => `Remove ${label}`,
     selectionLabel: (count) => `${count} selected`,
+    selectAllText: 'Select all',
+    createLabel: (text) => `Add “${text}”`,
+    limitLabel: (count) =>
+      vdPlural('en', count, {
+        one: 'Limit reached: # option',
+        other: 'Limit reached: # options',
+      }),
   },
   sidebar: { label: 'Navigation', closeLabel: 'Close' },
   board: { playedLabel: 'Played' },
@@ -561,7 +596,22 @@ export const vdLocaleUk: VdLocale = {
     errorLabel: 'Спробувати ще раз',
     errorMessage: 'Не вдалося скопіювати. Виділіть текст і скопіюйте вручну.',
   },
+  dateTimeInput: {
+    groupLabel: 'Дата й час',
+    dateLabel: 'Дата',
+    timeLabel: 'Час',
+    errorLabel: 'Введіть коректні дату й час',
+  },
+  monthPicker: {
+    monthLabel: 'Оберіть місяць',
+    yearLabel: 'Оберіть рік',
+    previousYear: 'Попередній рік',
+    nextYear: 'Наступний рік',
+    previousPage: 'Попередні 12 років',
+    nextPage: 'Наступні 12 років',
+  },
   dateRangePicker: {
+    presetsLabel: 'Готові періоди',
     groupLabel: 'Діапазон дат',
     startLabel: 'Дата початку',
     endLabel: 'Дата завершення',
@@ -679,6 +729,14 @@ export const vdLocaleUk: VdLocale = {
   multiSelect: {
     removeLabel: (label) => `Вилучити ${label}`,
     selectionLabel: (count) => `Обрано: ${count}`,
+    selectAllText: 'Вибрати всі',
+    createLabel: (text) => `Додати «${text}»`,
+    limitLabel: (count) =>
+      vdPlural('uk', count, {
+        one: 'Досягнуто ліміту: # варіант',
+        few: 'Досягнуто ліміту: # варіанти',
+        other: 'Досягнуто ліміту: # варіантів',
+      }),
   },
   sidebar: { label: 'Навігація', closeLabel: 'Закрити' },
   board: { playedLabel: 'Зіграно' },

@@ -37,6 +37,8 @@ export const NAV: DemoNavGroup[] = [
       { path: 'tag-input', label: 'Tag input' },
       { path: 'time-input', label: 'Time input' },
       { path: 'calendar', label: 'Date picker' },
+      { path: 'date-time-input', label: 'Date time input' },
+      { path: 'month-picker', label: 'Month picker' },
       { path: 'date-range-picker', label: 'Date range picker' },
       { path: 'select', label: 'Select' },
       { path: 'autocomplete', label: 'Autocomplete' },
@@ -235,6 +237,16 @@ const galleryRoutes: Routes = [
     loadComponent: () => import('./pages/copy-button'),
   },
   { path: 'skeleton', title: 'Skeleton · Vadem', loadComponent: () => import('./pages/skeleton') },
+  {
+    path: 'date-time-input',
+    title: 'Date time input · Vadem',
+    loadComponent: () => import('./pages/date-time-input'),
+  },
+  {
+    path: 'month-picker',
+    title: 'Month picker · Vadem',
+    loadComponent: () => import('./pages/month-picker'),
+  },
   {
     path: 'date-range-picker',
     title: 'Date range picker · Vadem',

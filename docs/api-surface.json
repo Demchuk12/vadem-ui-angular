@@ -263,6 +263,7 @@
           "locale",
           "max",
           "min",
+          "months",
           "nextLabel",
           "previousLabel",
           "rangeEnd",
@@ -280,6 +281,7 @@
           "dateDisabled",
           "dialogLabel",
           "disabled",
+          "draftText",
           "firstDayOfWeek",
           "invalid",
           "locale",
@@ -590,15 +592,40 @@
           "locale",
           "maxDate",
           "minDate",
+          "months",
           "nextLabel",
           "openLabel",
           "pickerLabel",
+          "presets",
           "previousLabel",
           "readonly",
           "required",
           "size",
           "startInstruction",
           "startLabel",
+          "touched",
+          "value"
+        ],
+        "outputs": ["touch", "valueChange"]
+      }
+    }
+  },
+  "@vadem/ui/date-time-input": {
+    "exports": ["VdDateTimeInput"],
+    "classes": {
+      "VdDateTimeInput": {
+        "kind": "component",
+        "selector": "vd-date-time-input",
+        "inputs": [
+          "disabled",
+          "invalid",
+          "locale",
+          "maxDateTime",
+          "minDateTime",
+          "minuteStep",
+          "readonly",
+          "required",
+          "size",
           "touched",
           "value"
         ],
@@ -626,7 +653,10 @@
       "VdDialogDescription",
       "VdDialogFooter",
       "VdDialogHeader",
+      "VdDialogOptions (type)",
       "VdDialogPlacement (type)",
+      "VdDialogRef",
+      "VdDialogs",
       "VdDialogSize (type)",
       "VdDialogTitle"
     ],
@@ -1041,10 +1071,14 @@
       "VdContextMenu",
       "VdMenu",
       "VdMenuItem",
+      "VdMenuItemCheckbox",
+      "VdMenuItemRadio",
       "VdMenuItemVariant (type)",
       "VdMenuLabel",
+      "VdMenuRadioGroup",
       "VdMenuSeparator",
-      "VdMenuTrigger"
+      "VdMenuTrigger",
+      "VdSubmenuTrigger"
     ],
     "classes": {
       "VdContextMenu": {
@@ -1060,11 +1094,29 @@
         "inputs": ["disabled", "variant"],
         "outputs": []
       },
+      "VdMenuItemCheckbox": {
+        "kind": "component",
+        "selector": "button[vdMenuItemCheckbox]",
+        "inputs": ["checked", "closeOnSelect"],
+        "outputs": ["checkedChange"]
+      },
+      "VdMenuItemRadio": {
+        "kind": "component",
+        "selector": "button[vdMenuItemRadio]",
+        "inputs": ["closeOnSelect", "value!"],
+        "outputs": []
+      },
       "VdMenuLabel": {
         "kind": "directive",
         "selector": "[vdMenuLabel]",
         "inputs": [],
         "outputs": []
+      },
+      "VdMenuRadioGroup": {
+        "kind": "directive",
+        "selector": "[vdMenuRadioGroup]",
+        "inputs": ["label!", "value"],
+        "outputs": ["valueChange"]
       },
       "VdMenuSeparator": {
         "kind": "directive",
@@ -1077,6 +1129,35 @@
         "selector": "button[vdMenuTrigger]",
         "inputs": ["vdMenuTrigger!"],
         "outputs": []
+      },
+      "VdSubmenuTrigger": {
+        "kind": "component",
+        "selector": "button[vdMenuItem][vdSubmenuTrigger]",
+        "inputs": ["vdSubmenuTrigger!"],
+        "outputs": []
+      }
+    }
+  },
+  "@vadem/ui/month-picker": {
+    "exports": ["VdMonthPicker"],
+    "classes": {
+      "VdMonthPicker": {
+        "kind": "component",
+        "selector": "vd-month-picker",
+        "inputs": [
+          "disabled",
+          "invalid",
+          "locale",
+          "max",
+          "min",
+          "mode",
+          "readonly",
+          "required",
+          "size",
+          "touched",
+          "value"
+        ],
+        "outputs": ["touch", "valueChange"]
       }
     }
   },
@@ -1465,6 +1546,7 @@
         "inputs": [
           "aria-label",
           "aria-labelledby",
+          "compareWith",
           "disabled",
           "emptyText",
           "errorText",
@@ -1487,18 +1569,30 @@
         "inputs": [
           "aria-label",
           "aria-labelledby",
+          "compareWith",
+          "creatable",
+          "createLabel",
           "disabled",
           "emptyText",
+          "errorText",
           "invalid",
+          "labelFor",
+          "limitLabel",
+          "loading",
+          "loadingText",
+          "maxSelected",
           "placeholder",
+          "remote",
           "removeLabel",
           "required",
+          "selectAll",
+          "selectAllText",
           "selectionLabel",
           "size",
           "touched",
           "value"
         ],
-        "outputs": ["valueChange"]
+        "outputs": ["create", "queryChange", "valueChange"]
       },
       "VdOption": {
         "kind": "component",
@@ -1518,6 +1612,7 @@
         "inputs": [
           "aria-label",
           "aria-labelledby",
+          "compareWith",
           "disabled",
           "emptyText",
           "invalid",
@@ -1841,7 +1936,7 @@
     }
   },
   "@vadem/ui/time-input": {
-    "exports": ["VdTimeInput"],
+    "exports": ["vdTimeAllowed", "VdTimeInput"],
     "classes": {
       "VdTimeInput": {
         "kind": "directive",

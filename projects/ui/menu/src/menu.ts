@@ -1,4 +1,8 @@
 import {
+  Component,
+  ChangeDetectionStrategy,
+  ViewEncapsulation,
+  model,
   DestroyRef,
   Directive,
   ElementRef,
@@ -9,7 +13,8 @@ import {
   signal,
 } from '@angular/core';
 import { vdUniqueId } from '@vadem/ui/field';
-import { VdMenuController } from './core/menu-controller';
+import { VdIcon } from '@vadem/ui/icon';
+import { MENU_ITEM, VdMenuController } from './core/menu-controller';
 
 /** Menu panel: a `popover="auto"` with `role="menu"`. Open it with `vdMenuTrigger`. */
 @Directive({
@@ -30,7 +35,9 @@ export class VdMenu {
   readonly labelledBy = signal<string | null>(null);
 
   items(): HTMLElement[] {
-    return Array.from(this.el.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    return Array.from(this.el.querySelectorAll<HTMLElement>(MENU_ITEM)).filter(
+      (item) => item.closest('[role=menu]') === this.el,
+    );
   }
 }
 
@@ -47,23 +54,53 @@ export class VdMenu {
 export class VdMenuTrigger {
   readonly vdMenuTrigger = input.required<VdMenu>();
   protected readonly open = signal(false);
-  private readonly el: HTMLButtonElement = inject(ElementRef).nativeElement;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const menu = this.vdMenuTrigger();
-      if (!this.el.id) this.el.id = vdUniqueId('vd-menu-trigger');
-      menu.labelledBy.set(this.el.id);
-      const name = `--${menu.id}`;
-      this.el.style.setProperty('anchor-name', name);
-      menu.el.style.setProperty('position-anchor', name);
-      const controller = new VdMenuController(this.el, menu.el, {
-        items: () => menu.items(),
-        onOpenChange: (open) => this.open.set(open),
-      });
-      destroyRef.onDestroy(() => controller.destroy());
+    bindTrigger(this.vdMenuTrigger, (open) => this.open.set(open), false);
+  }
+}
+
+function bindTrigger(
+  target: () => VdMenu,
+  onOpenChange: (open: boolean) => void,
+  submenu: boolean,
+) {
+  const el: HTMLButtonElement = inject(ElementRef).nativeElement;
+  const destroyRef = inject(DestroyRef);
+  afterNextRender(() => {
+    const menu = target();
+    if (!el.id) el.id = vdUniqueId('vd-menu-trigger');
+    menu.labelledBy.set(el.id);
+    const name = `--${menu.id}`;
+    el.style.setProperty('anchor-name', name);
+    menu.el.style.setProperty('position-anchor', name);
+    const controller = new VdMenuController(el, menu.el, {
+      items: () => menu.items(),
+      onOpenChange,
+      submenu,
     });
+    destroyRef.onDestroy(() => controller.destroy());
+  });
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'button[vdMenuItem][vdSubmenuTrigger]',
+  imports: [VdIcon],
+  template: '<ng-content /><vd-icon class="vd-menu__chevron" name="chevron-right" />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    'aria-haspopup': 'menu',
+    '[attr.aria-expanded]': 'open()',
+    '[attr.aria-controls]': 'vdSubmenuTrigger().id',
+  },
+})
+export class VdSubmenuTrigger {
+  readonly vdSubmenuTrigger = input.required<VdMenu>();
+  protected readonly open = signal(false);
+  constructor() {
+    bindTrigger(this.vdSubmenuTrigger, (open) => this.open.set(open), true);
   }
 }
 
@@ -101,4 +138,70 @@ export class VdMenuSeparator {}
 })
 export class VdMenuLabel {}
 
-export const VD_MENU = [VdMenu, VdMenuTrigger, VdMenuItem, VdMenuSeparator, VdMenuLabel] as const;
+@Directive({
+  selector: '[vdMenuRadioGroup]',
+  host: { role: 'group', '[attr.aria-label]': 'label()' },
+})
+export class VdMenuRadioGroup {
+  readonly value = model<string | null>(null);
+  readonly label = input.required<string>();
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'button[vdMenuItemCheckbox]',
+  imports: [VdIcon],
+  hostDirectives: [{ directive: VdMenuItem, inputs: ['variant', 'disabled'] }],
+  template: '<vd-icon class="vd-menu__check" name="check" /><ng-content />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    role: 'menuitemcheckbox',
+    '[attr.aria-checked]': 'checked()',
+    '[attr.data-keep-open]': 'closeOnSelect() ? null : ""',
+    '(click)': 'select()',
+  },
+})
+export class VdMenuItemCheckbox {
+  readonly closeOnSelect = input(true, { transform: booleanAttribute });
+  readonly checked = model(false);
+  protected select(): void {
+    this.checked.update((value) => !value);
+  }
+}
+
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'button[vdMenuItemRadio]',
+  imports: [VdIcon],
+  hostDirectives: [{ directive: VdMenuItem, inputs: ['variant', 'disabled'] }],
+  template: '<vd-icon class="vd-menu__check" name="check" /><ng-content />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    role: 'menuitemradio',
+    '[attr.aria-checked]': 'group.value() === value()',
+    '[attr.data-keep-open]': 'closeOnSelect() ? null : ""',
+    '(click)': 'select()',
+  },
+})
+export class VdMenuItemRadio {
+  readonly closeOnSelect = input(true, { transform: booleanAttribute });
+  readonly value = input.required<string>();
+  protected readonly group = inject(VdMenuRadioGroup);
+  protected select(): void {
+    this.group.value.set(this.value());
+  }
+}
+
+export const VD_MENU = [
+  VdMenu,
+  VdMenuTrigger,
+  VdMenuItem,
+  VdMenuSeparator,
+  VdMenuLabel,
+  VdSubmenuTrigger,
+  VdMenuItemCheckbox,
+  VdMenuRadioGroup,
+  VdMenuItemRadio,
+] as const;

@@ -2,14 +2,15 @@ import { InjectionToken } from '@angular/core';
 import type { VdOption } from './option';
 
 /** What an option needs from the select, combobox, or multi-select that owns it. */
-export interface VdListboxHost {
+export interface VdListboxHost<T = unknown> {
+  optionDisabled(option: VdOption<T>): boolean;
   optionContentRevision(): number;
-  isSelected(option: VdOption): boolean;
-  isActive(option: VdOption): boolean;
-  isVisible(option: VdOption): boolean;
-  choose(option: VdOption): void;
-  hover(option: VdOption): void;
-  register(option: VdOption): () => void;
+  isSelected(option: VdOption<T>): boolean;
+  isActive(option: VdOption<T>): boolean;
+  isVisible(option: VdOption<T>): boolean;
+  choose(option: VdOption<T>): void;
+  hover(option: VdOption<T>): void;
+  register(option: VdOption<T>): () => void;
 }
 
 export const VD_LISTBOX = new InjectionToken<VdListboxHost>('VD_LISTBOX');

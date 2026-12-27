@@ -1,0 +1,45 @@
+@layer vd.components {
+  .vd-date-time-input {
+    display: block;
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+  .vd-date-time-input__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--vd-space-3);
+  }
+  .vd-date-time-input__part {
+    display: grid;
+    gap: var(--vd-space-1-5);
+    min-inline-size: 0;
+    font-size: var(--vd-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .vd-date-time-input__part .vd-date-picker {
+    max-inline-size: none;
+  }
+  .vd-date-time-input__part .vd-input {
+    min-inline-size: 0;
+  }
+  .vd-date-time-input__part :is(.vd-date-picker__panel, .vd-time-picker) {
+    --vd-popover-padding: var(--vd-space-2);
+    max-inline-size: calc(100vw - var(--vd-space-4));
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --vd-date-range-center;
+    block-size: fit-content;
+  }
+  .vd-date-time-input__error {
+    margin-block: var(--vd-space-2) 0;
+    color: var(--vd-color-danger-text);
+    font-size: var(--vd-text-sm);
+  }
+  @container (inline-size < 24rem) {
+    .vd-date-time-input__fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

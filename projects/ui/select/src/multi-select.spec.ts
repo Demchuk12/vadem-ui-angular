@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { VdField } from '@vadem/ui/field';
+import { provideVdLocale, vdLocaleUk } from '@vadem/ui/locale';
 import { VdMultiSelect, VdOption } from '@vadem/ui/select';
 import { installFakePopover } from '../../test-utils/fake-popover';
 
@@ -162,5 +163,241 @@ describe('VdMultiSelect', () => {
     await fixture.whenStable();
     const active = root.querySelector('#' + input.getAttribute('aria-activedescendant'));
     expect(active?.textContent).toContain('Львів');
+  });
+});
+
+@Component({
+  imports: [VdMultiSelect, VdOption, ReactiveFormsModule],
+  template: `
+    <vd-multi-select
+      [formControl]="values"
+      [remote]="remote()"
+      [loading]="loading()"
+      [errorText]="error()"
+      loadingText="Wait"
+      [selectAll]="all()"
+      [maxSelected]="limit()"
+      [creatable]="creatable()"
+      (create)="created.push($event)"
+      (queryChange)="queries.push($event)"
+    >
+      @for (name of names(); track name) {
+        <vd-option [value]="name" [disabled]="name === 'Alex'">{{ name }}</vd-option>
+      }
+    </vd-multi-select>
+  `,
+})
+class Features {
+  readonly values = new FormControl<string[]>([]);
+  readonly remote = signal(false);
+  readonly loading = signal(false);
+  readonly error = signal('');
+  readonly all = signal(true);
+  readonly limit = signal<number | undefined>(undefined);
+  readonly creatable = signal(true);
+  readonly names = signal(['Alice', 'Alex', 'Alan', 'Bob']);
+  readonly created: string[] = [];
+  readonly queries: string[] = [];
+}
+
+describe('multi-select actions and search', () => {
+  beforeAll(installFakePopover);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function setup() {
+    const fixture = TestBed.createComponent(Features);
+    const host = fixture.componentInstance;
+    const render = () => fixture.detectChanges();
+    render();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input')!;
+    const list = root.querySelector<HTMLElement>('[role=listbox]')!;
+    const rows = () =>
+      Array.from(list.querySelectorAll<HTMLElement>('[role=option]:not([hidden])'));
+    const active = () =>
+      rows().find((row) => row.id === input.getAttribute('aria-activedescendant'));
+    const key = (key: string) => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      render();
+    };
+    const type = (text: string, isComposing = false) => {
+      input.value = text;
+      input.dispatchEvent(new InputEvent('input', { isComposing }));
+      render();
+    };
+    return { fixture, host, render, root, input, list, rows, active, key, type };
+  }
+
+  it('localizes both actions and announces the limit alongside the selected count', () => {
+    TestBed.configureTestingModule({ providers: [provideVdLocale(vdLocaleUk)] });
+    const { host, rows, root, type, key, render } = setup();
+    host.limit.set(2);
+    render();
+    type('Al');
+    expect(rows()[0].textContent).toContain('Вибрати всі');
+    expect(rows().at(-1)?.textContent).toContain('Додати «Al»');
+    key('ArrowUp');
+    key('Enter');
+    expect(root.querySelector('[role=status]')?.textContent).toContain(
+      'Обрано: 2. Досягнуто ліміту: 2 варіанти',
+    );
+  });
+
+  it('uses the supplied action and limit labels', () => {
+    const fixture = TestBed.createComponent(VdMultiSelect);
+    const control = fixture.componentRef;
+    control.setInput('creatable', true);
+    control.setInput('createLabel', (text: string) => 'New ' + text);
+    control.setInput('limitLabel', (count: number) => 'Maximum ' + count);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input')!;
+    input.value = 'Example';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('[role=option]')?.textContent).toContain('New Example');
+    control.setInput('maxSelected', 0);
+    fixture.detectChanges();
+    expect(root.querySelector('[role=option]')).toBeNull();
+    expect(root.querySelector('[role=status]')?.textContent).toContain('Maximum 0');
+  });
+
+  it('navigates the first and last rows, toggling only filtered enabled values', () => {
+    const { host, rows, key, active, type, render } = setup();
+    host.values.setValue(['Alex', 'Bob']);
+    type('al');
+    expect(active()?.textContent).toContain('Alice');
+    expect(rows()[0].getAttribute('aria-selected')).toBe('false');
+    key('ArrowUp');
+    expect(active()?.textContent).toContain('Select all');
+    key('Enter');
+    expect(host.values.value).toEqual(['Alex', 'Bob', 'Alice', 'Alan']);
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    key('ArrowDown');
+    expect(active()?.textContent).toContain('Alice');
+    key('ArrowDown');
+    expect(active()?.textContent).toContain('Alan');
+    key('ArrowDown');
+    expect(active()?.textContent).toContain('Add “al”');
+    rows()[0].click();
+    render();
+    expect(host.values.value).toEqual(['Alex', 'Bob']);
+    expect(rows()[0].getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('caps bulk and individual picks, keeps external values, and permits removal', () => {
+    const { host, rows, key, root, render, type } = setup();
+    host.limit.set(2);
+    render();
+    key('ArrowDown');
+    key('ArrowUp');
+    key('Enter');
+    expect(host.values.value).toEqual(['Alice', 'Alan']);
+    expect(root.querySelector('[role=status]')?.textContent).toContain('Limit reached: 2 options');
+    expect(rows()[0].getAttribute('aria-selected')).toBe('false');
+    expect(rows()[4].getAttribute('aria-disabled')).toBe('true');
+    rows()[4].click();
+    expect(host.values.value).toEqual(['Alice', 'Alan']);
+    type('al');
+    expect(rows()).toHaveLength(4);
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    key('ArrowUp');
+    key('Enter');
+    expect(host.values.value).toEqual([]);
+    host.values.setValue(['Alice', 'Bob', 'Alan']);
+    render();
+    expect(root.querySelectorAll('.vd-multi-select__chip')).toHaveLength(3);
+    rows()[1].click();
+    render();
+    expect(host.values.value).toEqual(['Bob', 'Alan']);
+    expect(rows()[1].getAttribute('aria-disabled')).toBe('true');
+    rows()[3].click();
+    render();
+    expect(rows()[1].hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('offers creation alongside the empty message and leaves values to the application', () => {
+    const { host, type, rows, input, key, list, render } = setup();
+    type('  New  ');
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].getAttribute('aria-selected')).toBe('false');
+    expect(list.querySelector('p')?.textContent).toContain('No options');
+    key('Enter');
+    expect(input.value).toBe('');
+    expect(host.created).toEqual(['New']);
+    expect(host.values.value).toEqual([]);
+    type('  aLiCe ');
+    expect(rows().some((row) => row.textContent.includes('Add'))).toBe(false);
+    type('  ');
+    expect(rows().some((row) => row.textContent.includes('Add'))).toBe(false);
+    type('Next', true);
+    expect(rows()).toHaveLength(0);
+    key('Enter');
+    input.dispatchEvent(new CompositionEvent('compositionend'));
+    render();
+    expect(rows()).toHaveLength(1);
+    host.loading.set(true);
+    render();
+    expect(rows()).toHaveLength(0);
+    host.loading.set(false);
+    render();
+    rows()[0].click();
+    render();
+    expect(host.created).toEqual(['New', 'Next']);
+    expect(input.value).toBe('');
+  });
+
+  it('shares remote debounce, trimming, deduplication and loading/error announcements', () => {
+    const { host, rows, key, list, root, type, render } = setup();
+    host.remote.set(true);
+    host.creatable.set(false);
+    host.all.set(false);
+    render();
+    key('ArrowDown');
+    type('a');
+    vi.advanceTimersByTime(200);
+    type('  abc ');
+    vi.advanceTimersByTime(249);
+    expect(host.queries).toEqual(['']);
+    expect(rows()).toHaveLength(4);
+    host.names.set([]);
+    render();
+    expect(list.getAttribute('aria-busy')).toBe('true');
+    expect(root.querySelector('p[role=status]')?.textContent).toBe('Wait');
+    vi.advanceTimersByTime(1);
+    type('abc');
+    vi.advanceTimersByTime(250);
+    expect(host.queries).toEqual(['', 'abc']);
+    host.error.set('Offline');
+    render();
+    expect(list.hasAttribute('aria-busy')).toBe(false);
+    expect(list.textContent.trim()).toBe('Offline');
+    host.loading.set(true);
+    render();
+    expect(list.textContent.trim()).toBe('Wait');
+    key('Escape');
+    expect(root.querySelector('p[role=status]')?.textContent).toBe('');
+    key('ArrowDown');
+    expect(host.queries).toEqual(['', 'abc', '']);
+  });
+
+  it.each(['Escape', 'disable', 'destroy', 'dismiss'])('cancels pending search on %s', (action) => {
+    const { fixture, host, key, list, type, render } = setup();
+    host.remote.set(true);
+    render();
+    type('abc');
+    if (action === 'destroy') fixture.destroy();
+    else if (action === 'disable') {
+      host.values.disable();
+      render();
+    } else if (action === 'dismiss') list.hidePopover();
+    else key(action);
+    vi.advanceTimersByTime(300);
+    expect(host.queries).toEqual([]);
   });
 });

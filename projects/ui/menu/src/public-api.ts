@@ -1,5 +1,9 @@
 export {
   VD_MENU,
+  VdSubmenuTrigger,
+  VdMenuItemCheckbox,
+  VdMenuRadioGroup,
+  VdMenuItemRadio,
   VdMenu,
   VdMenuItem,
   VdMenuLabel,

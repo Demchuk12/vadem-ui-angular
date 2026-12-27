@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vdLocaleUk } from './core/locale';
 import { provideVdLocale, vdLocaleProvider, vdTexts } from './locale';
@@ -46,5 +46,19 @@ describe('vdTexts', () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     expect(texts(fixture.nativeElement)[0]).toBe('Закрити|Сповіщення');
+  });
+
+  it('falls back to English for entries a custom pack does not have yet', () => {
+    const { removeLabel, selectionLabel } = vdLocaleUk.multiSelect;
+    const pack = { ...vdLocaleUk, multiSelect: { removeLabel, selectionLabel } };
+    TestBed.configureTestingModule({ providers: [provideVdLocale(pack)] });
+    const texts = TestBed.runInInjectionContext(() =>
+      vdTexts('multiSelect', {
+        selectAllText: signal(undefined),
+        selectionLabel: signal(undefined),
+      }),
+    );
+    expect(texts().selectAllText).toBe('Select all');
+    expect(texts().selectionLabel(2)).toBe('Обрано: 2');
   });
 });

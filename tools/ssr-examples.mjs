@@ -55,6 +55,16 @@ export const EXAMPLES = [
     'Day',
   ],
   [
+    ['date-time-input', 'field'],
+    FIELD('<vd-date-time-input value="2026-10-08T09:30" />'),
+    /vd-date-picker.*vd-time-input/,
+  ],
+  [
+    ['month-picker'],
+    '<vd-month-picker value="2026-10" locale="en" /><vd-month-picker mode="year" value="2026"/>',
+    /October 2026.*2026/,
+  ],
+  [
     ['calendar', 'date-range-picker'],
     '<vd-calendar /><vd-date-picker /><vd-date-range-picker />',
     'vd-calendar',

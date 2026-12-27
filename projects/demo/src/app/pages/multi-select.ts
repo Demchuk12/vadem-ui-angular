@@ -4,10 +4,12 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { form, FormField, minLength, required } from '@angular/forms/signals';
 import { VdButton } from '@vadem/ui/button';
 import { VdField } from '@vadem/ui/field';
+import { vdLocaleProvider, vdLocaleUk } from '@vadem/ui/locale';
 import { VdMultiSelect, VdOption } from '@vadem/ui/select';
 
 @Component({
   selector: 'demo-multi-select',
+  providers: [vdLocaleProvider(vdLocaleUk)],
   imports: [ReactiveFormsModule, FormField, VdButton, VdField, VdMultiSelect, VdOption],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -180,6 +182,70 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         </vd-multi-select>
       </vd-field>
     </section>
+
+    <section class="demo-section" aria-labelledby="multi-remote" lang="uk">
+      <div class="demo-section__head">
+        <h2 id="multi-remote">Пошук на сервері</h2>
+        <p>Знайдіть кілька міст по черзі. Вибрані міста залишаться в полі після нового пошуку.</p>
+      </div>
+      <div class="demo-multi-layout">
+        <vd-field label="Пункти видачі" hint="Демо імітує відповідь сервера">
+          <vd-multi-select
+            remote
+            [(value)]="points"
+            [compareWith]="samePoint"
+            [labelFor]="pointLabel"
+            [loading]="loading()"
+            (queryChange)="search($event)"
+            placeholder="Введіть назву міста"
+          >
+            @for (point of matches(); track point.value) {
+              <vd-option [value]="point" [disabled]="point.disabled ?? false">{{
+                point.label
+              }}</vd-option>
+            }
+          </vd-multi-select>
+        </vd-field>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="multi-limit" lang="uk">
+      <div class="demo-section__head">
+        <h2 id="multi-limit">Груповий вибір з обмеженням</h2>
+      </div>
+      <div class="demo-multi-layout">
+        <vd-field
+          label="Дні доставки"
+          hint="Виберіть до трьох днів. Фільтр звужує перелік для групового вибору."
+        >
+          <vd-multi-select selectAll [maxSelected]="3" placeholder="Знайти день">
+            @for (day of days; track day) {
+              <vd-option [value]="day">{{ day }}</vd-option>
+            }
+          </vd-multi-select>
+        </vd-field>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="multi-create" lang="uk">
+      <div class="demo-section__head">
+        <h2 id="multi-create">Створення міток</h2>
+      </div>
+      <div class="demo-multi-layout">
+        <vd-field label="Мітки" hint="Введіть нову назву й натисніть Enter, щоб додати мітку.">
+          <vd-multi-select
+            creatable
+            [(value)]="chosenTags"
+            (create)="addTag($event)"
+            placeholder="Знайти або додати мітку"
+          >
+            @for (tag of tags(); track tag) {
+              <vd-option [value]="tag">{{ tag }}</vd-option>
+            }
+          </vd-multi-select>
+        </vd-field>
+      </div>
+    </section>
   `,
   styles: `
     .demo-multi-layout {
@@ -210,6 +276,37 @@ export default class MultiSelectPage {
     { value: 'odesa', label: 'Одеса' },
     { value: 'kharkiv', label: 'Харків' },
   ];
+  protected readonly points = signal([{ ...this.options[0] }]);
+  protected readonly samePoint = (a: { value: string }, b: { value: string }) =>
+    a.value === b.value;
+  protected readonly pointLabel = (point: { label: string }) => point.label;
+  protected readonly matches = signal<typeof this.options>([]);
+  protected readonly loading = signal(false);
+  private request = 0;
+
+  protected search(query: string): void {
+    const request = ++this.request;
+    this.loading.set(true);
+    setTimeout(() => {
+      if (request !== this.request) return;
+      this.matches.set(
+        this.options
+          .filter((city) => city.label.toLowerCase().includes(query.toLowerCase()))
+          .map((city) => ({ ...city })),
+      );
+      this.loading.set(false);
+    }, 400);
+  }
+
+  protected readonly days = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'];
+  protected readonly tags = signal(['Терміново', 'На перевірку']);
+  protected readonly chosenTags = signal<string[]>([]);
+
+  protected addTag(tag: string): void {
+    this.tags.update((tags) => [...tags, tag]);
+    this.chosenTags.update((tags) => [...tags, tag]);
+  }
+
   protected readonly cities = new FormControl<string[]>(['kyiv', 'lviv'], Validators.required);
   protected readonly sizes = ['sm', 'md', 'lg'] as const;
   protected readonly longLabel =

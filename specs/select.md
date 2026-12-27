@@ -45,14 +45,14 @@ platform), anchored under the field with CSS anchor positioning (flips up when n
 
 ## Props (both)
 
-| Name                               | Type                   | Default                    | Notes                                                                |
-| ---------------------------------- | ---------------------- | -------------------------- | -------------------------------------------------------------------- |
-| `value`                            | `string \| null`       | `null`                     | Two-way; also ControlValueAccessor and Signal Forms (`value` model). |
-| `placeholder`                      | `string`               | `''`                       |                                                                      |
-| `size`                             | `'sm' \| 'md' \| 'lg'` | `md`                       | Matches input/button heights.                                        |
-| `disabled`                         | `boolean`              | `false`                    | Also from forms.                                                     |
-| `invalid` / `touched` / `required` |                        |                            | Same contract as input (shown after touch).                          |
-| `emptyText`                        | `string`               | locale: `select.emptyText` | Override only when application-specific wording is needed.           |
+| Name                               | Type                   | Default                    | Notes                                                      |
+| ---------------------------------- | ---------------------- | -------------------------- | ---------------------------------------------------------- |
+| `value`                            | `T \| null`            | `null`                     | Two-way selection.                                         |
+| `placeholder`                      | `string`               | `''`                       |                                                            |
+| `size`                             | `'sm' \| 'md' \| 'lg'` | `md`                       | Matches input/button heights.                              |
+| `disabled`                         | `boolean`              | `false`                    | Also from forms.                                           |
+| `invalid` / `touched` / `required` |                        |                            | Same contract as input (shown after touch).                |
+| `emptyText`                        | `string`               | locale: `select.emptyText` | Override only when application-specific wording is needed. |
 
 Option: `value` (required), `disabled`, `label` (text for trigger/typeahead/filter; defaults to
 text content). Content may include icons.
@@ -60,6 +60,19 @@ text content). Content may include icons.
 Select content with `slot="start"` is projected into the trigger before the value, not into the
 listbox. The application binds it to the current value, for example to keep the selected option's
 icon visible when the list is closed. It is decorative: the trigger's name comes from the label.
+
+## Typed values
+
+Status: experimental.
+
+The value type `T` defaults to string. Options may also hold numbers (including zero),
+booleans (including false), and objects. The optional `compareWith(a: T, b: T): boolean`
+defaults to strict equality. It governs selection and matching a remembered remote label.
+Null only equals null and never reaches the comparator. A null option represents no selection
+and supplies its own label whenever the value is null. Without it the placeholder applies.
+
+Picking a different value emits `valueChange` with the new value. Picking an equal value
+closes the list without replacing the existing value or emitting a change.
 
 ## Keyboard - select
 
@@ -96,12 +109,8 @@ commits the active option.
   not silently clear that value. Outside remote mode, the label becomes unavailable until a
   matching option returns. Applications should explicitly clear or validate unavailable values
   when their domain requires it.
-- Form writes through the Angular value accessor discard an uncommitted Combobox query and show
-  the written selection's label (or an empty field for null). The write does not itself select
-  a match, emit a user value change, or force the popup closed. The same reset behavior is
-  verified with `[formField]`, including when its model value remains null.
-- Reactive form reset clears displayed errors through the form's untouched state. Required
-  validator changes are reflected after the consumer calls `updateValueAndValidity()`.
+- A form write discards an uncommitted Combobox query and restores the selection label.
+  It does not commit a match or force the list closed.
 
 ## States
 
@@ -151,6 +160,7 @@ Status: experimental.
 `queryChange` emits the trimmed text 250ms after the last keystroke, and an empty string at once when
 the list opens without typed text. It does not repeat the previous query while the list stays open.
 While that text waits and the list has no options, the list already reads as loading.
+Closing, disabling or destroying the control cancels a pending emission.
 Requests, their cancellation and dropping stale answers belong to the application.
 
 Picking an option remembers its label, so the field keeps it after the options change. Loading, error
@@ -166,9 +176,18 @@ List: `--vd-listbox-padding`, `--vd-listbox-radius` (options are concentric),
 ## Core
 
 `@vadem/ui/keyboard`: `vdListTarget` (arrows/Home/End/Page), `VdTypeahead`,
-`vdMatchesQuery`/`vdNormalize`. Shared Angular base `VdListboxBase` (not public API).
+`vdMatchesQuery`/`vdNormalize`.
 
 ## Adapter notes
+
+Angular supports two-way model binding, ControlValueAccessor and Signal Forms.
+A bare type annotation `VdSelect` defaults to `VdSelect<string>`. When a generic class is
+passed as a token, TypeScript can infer `VdSelect<any>`. Use `viewChild<VdSelect>(VdSelect)`
+or `inject<VdSelect>(VdSelect)` for a strictly typed string value.
+
+Reset discards the query even when the model stays null. Reactive Forms reset clears
+displayed errors via untouched state. Required validator changes are reflected after
+`updateValueAndValidity()`.
 
 Angular imports `VdSelect`, `VdCombobox`, `VdOption`, and `VdOptionGroup` from `@vadem/ui/select`;
 there is no separate `@vadem/ui/combobox` entry point. Both controls expose `focus()`.

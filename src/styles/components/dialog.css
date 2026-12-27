@@ -107,6 +107,8 @@
   }
 
   /* A form wrapping the parts (the usual submit pattern) doesn't add a layout box. */
+  .vd-dialog > .vd-dialog__content,
+  .vd-dialog > .vd-dialog__content > form,
   .vd-dialog > form {
     display: contents;
   }
@@ -319,6 +321,8 @@
 
     /* Grab handle: only when the sheet can be swiped away. The header is the drag zone. */
     .vd-dialog[data-dismissible] > .vd-dialog__header,
+    .vd-dialog[data-dismissible] > .vd-dialog__content > .vd-dialog__header,
+    .vd-dialog[data-dismissible] > .vd-dialog__content > form > .vd-dialog__header,
     .vd-dialog[data-dismissible] > form > .vd-dialog__header {
       padding-block-start: calc(var(--vd-dialog-padding) + var(--vd-space-2));
       touch-action: none;
@@ -326,6 +330,8 @@
     }
 
     .vd-dialog[data-dismissible] > .vd-dialog__header::before,
+    .vd-dialog[data-dismissible] > .vd-dialog__content > .vd-dialog__header::before,
+    .vd-dialog[data-dismissible] > .vd-dialog__content > form > .vd-dialog__header::before,
     .vd-dialog[data-dismissible] > form > .vd-dialog__header::before {
       content: '';
       position: absolute;
@@ -339,6 +345,8 @@
     }
 
     .vd-dialog[data-dragging] > .vd-dialog__header,
+    .vd-dialog[data-dragging] > .vd-dialog__content > .vd-dialog__header,
+    .vd-dialog[data-dragging] > .vd-dialog__content > form > .vd-dialog__header,
     .vd-dialog[data-dragging] > form > .vd-dialog__header {
       cursor: grabbing;
     }
