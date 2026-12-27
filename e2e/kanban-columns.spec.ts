@@ -202,13 +202,10 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 test('forced colors preserve both capacity indicators and the lock', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await openGallery(page, 'kanban');
-  await expect(column(page, 'review').locator('.vd-kanban__count')).toHaveCSS(
-    'text-decoration-line',
-    'underline',
-  );
-  await expect(column(page, 'ready').locator('.vd-kanban__count')).toHaveCSS(
-    'text-decoration-style',
-    'double',
-  );
+  const count = (id: string) => column(page, id).locator('.vd-kanban__count');
+  await expect(count('review')).toHaveText('2 / 2');
+  await expect(count('review')).toHaveCSS('font-weight', '700');
+  await expect(count('ready')).toHaveText('1 / 0');
+  await expect(count('ready')).toHaveCSS('font-weight', '700');
   await expect(column(page, 'archive').getByRole('img', { name: 'Заблоковано' })).toBeVisible();
 });
