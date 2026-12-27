@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Everything new is additive and experimental.
+
+### Added
+
+- Tree select (`@vadem/ui/tree-select`): a form field that opens a tree and shows the chosen value.
+- Tree: checkboxes with a mixed state (`checkable`, `checked`), branches loaded on demand (`lazy`,
+  `loading`) and Angular forms support.
+- Kanban: columns that can be reordered (`reorderColumns`, `columnMove`), column limits (`limit`,
+  `enforceLimits`), and `locked` cards and columns.
+- Charts: `interactive` with `pointClick` on bar, line and donut charts.
+- Heatmap (`@vadem/ui/heatmap`) and scatter chart (`@vadem/ui/scatter-chart`).
+- Schedule: `resources` as columns of the day view, moving and resizing events by touch, and
+  `selectable` with `slotSelect` to create an event by dragging over empty time.
+
+### Fixed
+
+- Schedule: the `label` input now names the calendar, so several schedules on one page can be told
+  apart by assistive technology.
+- Notification list: "Mark all as read" no longer reports an error in the console.
+
 ## 1.3.0 - 2026-12-27
 
 - Added `@vadem/ui/virtual`: `vdVirtual` renders only the visible rows of a long table or list with

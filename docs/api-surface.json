@@ -373,11 +373,19 @@
   },
   "@vadem/ui/chart": {
     "exports": [
+      "ɵaxisLabelWidth",
+      "ɵkeepInside",
+      "ɵlabelEvery",
+      "ɵlinearScale",
+      "ɵniceTicks",
+      "ɵseriesSlot",
+      "ɵtruncateLabel",
       "VdBarChart",
       "VdBarOrientation (type)",
       "VdChartFormat (type)",
       "VdChartFrame",
       "VdChartKind (type)",
+      "VdChartPointClick (type)",
       "VdChartRange (type)",
       "VdChartSeries (type)",
       "VdDonutChart",
@@ -396,13 +404,14 @@
           "format",
           "height",
           "highlight",
+          "interactive",
           "loading",
           "orientation",
           "series",
           "stacked",
           "title!"
         ],
-        "outputs": []
+        "outputs": ["pointClick"]
       },
       "VdChartFrame": {
         "kind": "component",
@@ -411,6 +420,8 @@
           "active",
           "categories",
           "categoryLabel",
+          "customLegend",
+          "customTable",
           "description",
           "format",
           "kind",
@@ -433,6 +444,7 @@
           "colors",
           "description",
           "format",
+          "interactive",
           "loading",
           "maxSlices",
           "otherLabel",
@@ -440,7 +452,7 @@
           "totalLabel",
           "values"
         ],
-        "outputs": []
+        "outputs": ["pointClick"]
       },
       "VdLineChart": {
         "kind": "component",
@@ -453,6 +465,7 @@
           "description",
           "format",
           "height",
+          "interactive",
           "loading",
           "rangeLabel",
           "ranges",
@@ -460,7 +473,7 @@
           "title!",
           "zero"
         ],
-        "outputs": []
+        "outputs": ["pointClick"]
       },
       "VdSparkline": {
         "kind": "component",
@@ -887,6 +900,27 @@
       }
     }
   },
+  "@vadem/ui/heatmap": {
+    "exports": ["VdHeatmap", "VdHeatmapCellClick (type)"],
+    "classes": {
+      "VdHeatmap": {
+        "kind": "component",
+        "selector": "vd-heatmap",
+        "inputs": [
+          "columns",
+          "description",
+          "format",
+          "interactive",
+          "loading",
+          "rows",
+          "tableLabel",
+          "title!",
+          "values"
+        ],
+        "outputs": ["cellClick"]
+      }
+    }
+  },
   "@vadem/ui/hover-card": {
     "exports": ["VD_HOVER_CARD", "VdHoverCard", "VdHoverCardTrigger"],
     "classes": {
@@ -998,6 +1032,7 @@
     "exports": [
       "VD_KANBAN",
       "VdKanban",
+      "vdKanbanApplyColumnMove",
       "vdKanbanApplyMove",
       "VdKanbanCard",
       "VdKanbanCardContext (type)",
@@ -1005,6 +1040,7 @@
       "VdKanbanColumn (type)",
       "VdKanbanColumnContext (type)",
       "VdKanbanColumnHeader",
+      "VdKanbanColumnMove (type)",
       "VdKanbanMove (type)",
       "VdKanbanPosition (type)"
     ],
@@ -1019,15 +1055,17 @@
           "disabled",
           "downText",
           "emptyText",
+          "enforceLimits",
           "instructions",
           "invalidText",
           "label",
           "movedText",
           "moveLabel",
           "moveToText",
+          "reorderColumns",
           "upText"
         ],
-        "outputs": ["cardMove"]
+        "outputs": ["cardMove", "columnMove"]
       },
       "VdKanbanCard": {
         "kind": "directive",
@@ -1488,6 +1526,34 @@
       }
     }
   },
+  "@vadem/ui/scatter-chart": {
+    "exports": [
+      "VdScatterChart",
+      "VdScatterPoint (type)",
+      "VdScatterPointClick (type)",
+      "VdScatterSeries (type)"
+    ],
+    "classes": {
+      "VdScatterChart": {
+        "kind": "component",
+        "selector": "vd-scatter-chart",
+        "inputs": [
+          "description",
+          "height",
+          "interactive",
+          "loading",
+          "series",
+          "tableLabel",
+          "title!",
+          "xFormat",
+          "xLabel",
+          "yFormat",
+          "yLabel"
+        ],
+        "outputs": ["pointClick"]
+      }
+    }
+  },
   "@vadem/ui/schedule": {
     "exports": [
       "VdIsoDate (type)",
@@ -1496,7 +1562,9 @@
       "VdScheduleColor (type)",
       "VdScheduleEvent (type)",
       "VdScheduleEventChange (type)",
+      "VdScheduleResource (type)",
       "VdScheduleSlot (type)",
+      "VdScheduleSlotSelect (type)",
       "VdScheduleView (type)"
     ],
     "classes": {
@@ -1527,15 +1595,25 @@
           "nextLabel",
           "now",
           "previousLabel",
+          "resources",
           "scrollToHour",
+          "selectable",
           "slotMinutes",
           "todayText",
+          "unassignedText",
           "view",
           "viewLabel",
           "views",
           "weekText"
         ],
-        "outputs": ["dateChange", "eventActivate", "eventChange", "slotActivate", "viewChange"]
+        "outputs": [
+          "dateChange",
+          "eventActivate",
+          "eventChange",
+          "slotActivate",
+          "slotSelect",
+          "viewChange"
+        ]
       }
     }
   },
@@ -2162,14 +2240,41 @@
       }
     }
   },
+  "@vadem/ui/tree-select": {
+    "exports": ["VdTreeSelect"],
+    "classes": {
+      "VdTreeSelect": {
+        "kind": "component",
+        "selector": "vd-tree-select",
+        "inputs": [
+          "aria-label",
+          "aria-labelledby",
+          "clearable",
+          "displayWith",
+          "placeholder",
+          "size"
+        ],
+        "outputs": []
+      }
+    }
+  },
   "@vadem/ui/tree": {
-    "exports": ["VD_TREE", "VdTree", "VdTreeGroup", "VdTreeItem"],
+    "exports": ["ɵTreeControl", "VD_TREE", "VdTree", "VdTreeGroup", "VdTreeItem"],
     "classes": {
       "VdTree": {
         "kind": "directive",
         "selector": "ul[vdTree]",
-        "inputs": ["disabled", "label", "value"],
-        "outputs": ["valueChange"]
+        "inputs": [
+          "checkable",
+          "checked",
+          "disabled",
+          "invalid",
+          "label",
+          "required",
+          "touched",
+          "value"
+        ],
+        "outputs": ["checkedChange", "valueChange"]
       },
       "VdTreeGroup": {
         "kind": "directive",
@@ -2180,7 +2285,7 @@
       "VdTreeItem": {
         "kind": "component",
         "selector": "li[vdTreeItem]",
-        "inputs": ["disabled", "expanded", "label!", "value!"],
+        "inputs": ["disabled", "expanded", "label!", "lazy", "loading", "value!"],
         "outputs": ["expandedChange"]
       }
     }
