@@ -105,7 +105,7 @@ test('reorders and hides columns with the chooser', async ({ page }) => {
   await expect(header).toHaveAttribute('aria-colindex', '3');
   await chooser.getByRole('checkbox', { name: 'Замовник', exact: true }).uncheck();
   await expect(header.getByRole('button')).toHaveAccessibleName('Місто');
-  await expect(header).toHaveAttribute('aria-colindex', '3');
+  await expect(header).toHaveAttribute('aria-colindex', '4');
 });
 
 test('cycles secondary sorts with Shift and exposes only the primary aria-sort', async ({

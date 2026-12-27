@@ -141,6 +141,10 @@ it('keeps auto layout by default and updates pins for replaced rows and visible 
   data.setColumnVisible('b', false);
   await fixture.whenStable();
   expect(head.cells[2].getAttribute('aria-colindex')).toBe('4');
+  host.columns.update(([a, b, c]) => [a, b, { ...c, pinned: 'start' }]);
+  await fixture.whenStable();
+  expect(head.cells[2].getAttribute('aria-colindex')).toBe('3');
+  host.columns.update(([a, b, c]) => [a, b, { ...c, pinned: undefined }]);
   data.setColumnVisible('b', true);
   data.moveColumn('c', -1);
   host.ids.set([2, 3]);

@@ -27,7 +27,7 @@ chooser controls. `resetColumns()` restores all columns.
 `[vdDataTable]` is a nonvisual ancestor with no extra role or focus stop. Native checkboxes
 carry checked/mixed selection and use Space; Tab visits controls in DOM order.
 `th[vdTableColumn]` / `td[vdTableColumn]` share a key, reflect native `hidden`, and set
-`aria-colindex` to their original 1-based index plus `columnOffset` (default 0).
+`aria-colindex` to their 1-based index among all ordered columns plus `columnOffset` (default 0).
 `columnCount` includes that offset; the consumer binds it to the native table's
 `aria-colcount`. Offset accounts for leading unconfigured columns such as selection.
 Consumers update empty-state colspan to visibleColumns.length + columnOffset.
@@ -94,6 +94,6 @@ Status: experimental.
 duplicate keys and append missing definitions. Use
 `@for (column of data.orderedColumns(); track column.key)` for header and body.
 Visible start pins come first, end pins last. Use moveColumn(key, delta) within
-a pin group or bind a chooser built with Reorder list. With explicit order,
-aria-colindex follows visible order plus columnOffset. Without it the original
-definition indices remain. The consumer owns persistence.
+a pin group or bind a chooser built with Reorder list. aria-colindex follows
+the order of all columns, pins included, plus columnOffset. A hidden column leaves
+a gap, as aria-colcount counts it. The consumer owns persistence.

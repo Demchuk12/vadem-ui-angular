@@ -100,10 +100,9 @@ export class VdTableColumn {
   readonly vdTableColumn = input.required<string>();
   protected readonly table = inject(VdDataTable);
   protected readonly index = computed(() => {
-    const columns = this.table.columnOrder().length
-      ? this.table.orderedColumns()
-      : this.table.columns();
-    const index = columns.findIndex((column) => column.key === this.vdTableColumn());
+    const index = orderColumns(this.table.columns(), this.table.columnOrder()).findIndex(
+      (column) => column.key === this.vdTableColumn(),
+    );
     return index < 0 ? null : index + 1 + this.table.columnOffset();
   });
 }
