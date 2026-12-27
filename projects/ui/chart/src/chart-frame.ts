@@ -5,6 +5,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -51,7 +52,9 @@ export function seriesSlot(index: number, count: number): string {
         }
       </figcaption>
       <div class="vd-chart__toolbar">
-        @if (series().length > 1) {
+        @if (customLegend()) {
+          <ng-content select="[vdChartLegend]" />
+        } @else if (series().length > 1) {
           <ul class="vd-chart__legend" role="list">
             @for (s of series(); track $index) {
               <li class="vd-chart__legend-item">
@@ -82,6 +85,7 @@ export function seriesSlot(index: number, count: number): string {
 
       <div #plot class="vd-chart__plot" [hidden]="tableShown()" (pointerleave)="leave()">
         <ng-content />
+        <ng-content select="[vdChartTooltip]" />
         @if (active() >= 0 && tooltipX() !== null) {
           <div
             class="vd-chart__tooltip"
@@ -119,32 +123,36 @@ export function seriesSlot(index: number, count: number): string {
         [hidden]="!tableShown()"
       >
         @if (tableShown()) {
-          <table class="vd-chart__table">
-            <thead>
-              <tr>
-                <th scope="col">{{ t().categoryLabel }}</th>
-                @if (hasNotes()) {
-                  <th scope="col">{{ t().rangeLabel }}</th>
-                }
-                @for (s of series(); track $index) {
-                  <th scope="col">{{ s.name }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of categories(); track $index; let i = $index) {
+          @if (customTable()) {
+            <ng-content select="[vdChartTable]" />
+          } @else {
+            <table class="vd-chart__table">
+              <thead>
                 <tr>
-                  <th scope="row">{{ c }}</th>
+                  <th scope="col">{{ t().categoryLabel }}</th>
                   @if (hasNotes()) {
-                    <td>{{ notes()[i] ?? '—' }}</td>
+                    <th scope="col">{{ t().rangeLabel }}</th>
                   }
                   @for (s of series(); track $index) {
-                    <td>{{ valueText(s.values[i]) }}</td>
+                    <th scope="col">{{ s.name }}</th>
                   }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (c of categories(); track $index; let i = $index) {
+                  <tr>
+                    <th scope="row">{{ c }}</th>
+                    @if (hasNotes()) {
+                      <td>{{ notes()[i] ?? '—' }}</td>
+                    }
+                    @for (s of series(); track $index) {
+                      <td>{{ valueText(s.values[i]) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         }
       </div>
     </figure>
@@ -168,6 +176,9 @@ export class VdChartFrame {
   /** Per-category note (labels of highlighted ranges); shown in the tooltip and the table. */
   readonly notes = input<readonly (string | null)[]>([]);
   readonly rangeLabel = input<string>();
+  /** Project custom legend / table markup into the shared frame (heatmap, scatter). */
+  readonly customLegend = input(false, { transform: booleanAttribute });
+  readonly customTable = input(false, { transform: booleanAttribute });
 
   protected readonly t = vdTexts('chart', {
     tableLabel: this.tableLabel,
@@ -215,7 +226,9 @@ export class VdChartFrame {
   }
 
   /** The tooltip sits on the roomier side of its anchor. */
-  protected readonly tooltipSide = computed(() =>
-    (this.tooltipX() ?? 0) > this.width() / 2 ? 'start' : 'end',
-  );
+  tooltipSideAt(x: number): 'start' | 'end' {
+    return x > this.width() / 2 ? 'start' : 'end';
+  }
+
+  protected readonly tooltipSide = computed(() => this.tooltipSideAt(this.tooltipX() ?? 0));
 }

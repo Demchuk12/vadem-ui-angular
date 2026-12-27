@@ -50,6 +50,7 @@ for other entry points and fall outside the compatibility promise: `@vadem/ui/ke
 `VdTooltipController`, `VD_TOOLTIP_DEFAULTS`, `vdCalendarKey`, `vdClampDate`, `vdFirstDayOfWeek`,
 `vdWeekdayNames`, `vdNgControlState` and `vdUniqueId`. Do not import source files or generated
 `fesm2022` or `types` paths directly.
+Exports that start with `ɵ` are private in the same way.
 
 An output in the present tense (`cardMove`, `fileRemove`, `clear`, `dismiss`) asks the application
 to do something. An output in the past tense (`canceled`, `copied`, `closed`) reports what

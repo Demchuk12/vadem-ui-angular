@@ -119,6 +119,16 @@ export const EXAMPLES = [
     /1.?234/,
   ],
   [
+    ['heatmap'],
+    '<vd-heatmap title="Activity" [rows]="[\'Mon\',\'Tue\']" [columns]="[\'09:00\',\'12:00\']" [values]="[[10,null],[25,50]]" />',
+    /vd-heatmap[\s\S]*Activity[\s\S]*10[\s\S]*50/,
+  ],
+  [
+    ['scatter-chart'],
+    '<vd-scatter-chart title="Latency" xLabel="ms" yLabel="%" [series]="[{name:\'Kyiv\',points:[{x:120,y:99}]},{name:\'Warsaw\',points:[{x:150,y:98}]}]" />',
+    /vd-scatter-chart[\s\S]*Latency[\s\S]*Kyiv[\s\S]*Warsaw/,
+  ],
+  [
     ['amount-input', 'color-picker', 'rating', 'range-slider', 'tag-input'],
     '<vd-amount-input currency="USD" [value]="1234.5" /><vd-color-picker /><vd-rating label="Rate" /><vd-range-slider label="Range" /><vd-tag-input />',
     /vd-amount-input__currency.*Rate/,
@@ -141,8 +151,8 @@ export const EXAMPLES = [
   ],
   [
     ['kanban', 'schedule', 'reorder-list'],
-    '<vd-kanban [columns]="[]" /><vd-schedule [events]="[]" date="2026-10-20" /><vd-reorder-list [items]="[]" />',
-    'vd-schedule',
+    `<vd-kanban [columns]="[]" /><vd-schedule [events]="[]" date="2026-10-20" /><vd-schedule view="day" date="2026-10-20" selectable [resources]="[{id:'a',title:'Olena'}]" [events]="[{id:'1',title:'Call',start:'2026-10-20T09:00',end:'2026-10-20T10:00'}]" /><vd-reorder-list [items]="[]" />`,
+    /vd-schedule[\s\S]*Olena[\s\S]*Unassigned/,
   ],
   [
     ['menu'],
@@ -163,6 +173,11 @@ export const EXAMPLES = [
     ['stepper', 'timeline'],
     '<nav vdStepper label="L"><button vdStep value="a" completed>One</button><button vdStep value="b">Two</button></nav><ol vdTimeline><li vdTimelineItem status="success">Done</li></ol>',
     'Done',
+  ],
+  [
+    ['tree-select', 'tree'],
+    '<vd-tree-select placeholder="Folder" checkable><ul vdTree><li vdTreeItem value="a" label="Reports" lazy></li></ul></vd-tree-select>',
+    'Reports',
   ],
   [
     ['table', 'tree'],

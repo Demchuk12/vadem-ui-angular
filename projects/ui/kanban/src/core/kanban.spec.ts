@@ -1,4 +1,7 @@
 import {
+  vdKanbanApplyColumnMove,
+  vdKanbanLimit,
+  vdKanbanLimitState,
   vdKanbanApplyMove,
   vdKanbanColumnAt,
   vdKanbanInsertIndex,
@@ -64,5 +67,83 @@ describe('kanban core', () => {
     ];
     expect(vdKanbanColumnAt(150, cols)).toBe(1);
     expect(vdKanbanColumnAt(105, cols)).toBe(-1);
+  });
+});
+
+describe('experimental kanban rules', () => {
+  it.each([
+    [0, 2, [1, 2, 0]],
+    [2, 0, [2, 0, 1]],
+  ] as const)('moves column %i to %i without cloning', (fromIndex, toIndex, order) => {
+    const move = { columnId: board[fromIndex].id, fromIndex, toIndex, method: 'pointer' } as const;
+    const next = vdKanbanApplyColumnMove(board, move);
+    order.forEach((original, i) => expect(next[i]).toBe(board[original]));
+    expect(vdKanbanApplyColumnMove(next, move)).toBe(next);
+  });
+
+  it.each([
+    ['missing', 0, 1],
+    ['new', 1, 2],
+    ['new', 0, 0],
+    ['new', 0, -1],
+    ['new', 0, 3],
+    ['new', 0, 1.5],
+    ['won', 1, 2],
+    ['new', 0, 1],
+    ['lost', 2, 0],
+  ] as const)(
+    'ignores stale, invalid and locked moves %s %i to %i',
+    (columnId, fromIndex, toIndex) => {
+      const columns = [board[0], { ...board[1], locked: true }, board[2]];
+      expect(
+        vdKanbanApplyColumnMove(columns, { columnId, fromIndex, toIndex, method: 'menu' }),
+      ).toBe(columns);
+    },
+  );
+
+  it.each([
+    [undefined, null, null],
+    [-1, null, null],
+    [NaN, null, null],
+    [Infinity, null, null],
+    [0.5, null, null],
+    [0, 0, 'exceeded'],
+    [1, 1, 'reached'],
+    [2, 2, null],
+  ] as const)('normalizes limit %s and applies it only on request', (limit, normalized, state) => {
+    const target = { ...board[1], limit };
+    expect(vdKanbanLimit(target)).toBe(normalized);
+    expect(vdKanbanLimitState(target)).toBe(state);
+    const move = (enforce: boolean) =>
+      vdKanbanMoveRequest(
+        [board[0], target],
+        'a',
+        { columnId: 'won', index: 1 },
+        'pointer',
+        enforce,
+      );
+    expect(move(false)).not.toBeNull();
+    expect(move(true) === null).toBe(state !== null);
+  });
+
+  it.each([
+    ['a', 'new', 1, false],
+    ['a', 'lost', 0, false],
+    ['b', 'new', 0, true],
+    ['b', 'new', 2, true],
+    ['b', 'won', 0, false],
+    ['d', 'lost', 0, false],
+    ['d', 'won', 1, false],
+    ['b', 'lost', 0, true],
+  ] as const)('checks %s into %s at %i', (cardId, columnId, index, allowed) => {
+    const columns = [
+      { ...board[0], limit: 2, cards: [{ ...card('a'), locked: true }, card('b'), card('c')] },
+      { ...board[1], locked: true, cards: [card('d'), card('e')] },
+      board[2],
+    ];
+    expect(!!vdKanbanMoveRequest(columns, cardId, { columnId, index }, 'menu', true)).toBe(allowed);
+    expect(
+      vdKanbanApplyMove(columns, { cardId, toColumnId: columnId, toIndex: index }) !== columns,
+    ).toBe(allowed);
   });
 });

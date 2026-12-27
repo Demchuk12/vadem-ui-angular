@@ -10,6 +10,7 @@ import {
   vdAreaPath,
   vdExtent,
   vdLinePath,
+  vdNearestSeriesDot,
   vdRangeNotes,
   type VdChartRange,
   type VdPoint,
@@ -36,6 +37,7 @@ const END_LABEL_GAP = 14;
     // The `title` input would otherwise also stay as a native tooltip on the host.
     '[attr.title]': 'null',
     class: 'vd-line-chart',
+    '[attr.data-interactive]': 'interactive() ? "" : null',
   },
   template: `
     <vd-chart-frame
@@ -152,7 +154,7 @@ const END_LABEL_GAP = 14;
               <rect
                 class="vd-chart__hit"
                 rx="6"
-                role="img"
+                [attr.role]="interactive() ? 'button' : 'img'"
                 [attr.data-index]="i"
                 [attr.tabindex]="i === focusIndex() ? 0 : -1"
                 [attr.aria-label]="pointLabel(i)"
@@ -163,6 +165,7 @@ const END_LABEL_GAP = 14;
                 (focus)="onFocus(i)"
                 (blur)="onBlur($event)"
                 (keydown)="onKeydown($event, i)"
+                (click)="onHitClick($event, i)"
               />
             }
           </g>
@@ -312,5 +315,13 @@ export class VdLineChart extends VdChartBase {
     const { x0, x1 } = this.box();
     const half = this.step() / 2;
     this.pointerAt(event.clientX - rect.left, [x0 - half, x1 + half]);
+  }
+
+  protected seriesAt(x: number, y: number, index: number): number | null {
+    return vdNearestSeriesDot(
+      x,
+      y,
+      this.points().map((points) => points[index]),
+    );
   }
 }

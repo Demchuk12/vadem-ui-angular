@@ -9,6 +9,79 @@ export interface VdChartSeries {
   values: readonly (number | null)[];
 }
 
+/** Emitted when an interactive bar, line or donut chart point is activated. */
+export interface VdChartPointClick {
+  categoryIndex: number;
+  seriesIndex: number | null;
+  category: string;
+}
+
+/** Average glyph width of 12px UI text, used to reserve room for axis labels. */
+const VD_CHART_CHAR_PX = 7.4;
+const VD_CHART_AXIS_FONT_GAP = 8;
+
+/** Pixel width reserved for the widest label in an axis set. */
+export function vdAxisLabelWidth(labels: readonly string[]): number {
+  return Math.max(...labels.map((l) => l.length), 1) * VD_CHART_CHAR_PX + VD_CHART_AXIS_FONT_GAP;
+}
+
+/** Centre of a label near `x`, moved inwards just enough to stay inside `width`. */
+export function vdKeepInside(x: number, text: string, width: number): number {
+  const half = (text.length * VD_CHART_CHAR_PX) / 2;
+  return Math.max(half, Math.min(x, width - half));
+}
+
+/** Trim an axis label to fit `maxPx` so long names never spill outside the SVG box. */
+export function vdTruncateLabel(text: string, maxPx: number): string {
+  const maxChars = Math.max(1, Math.floor(maxPx / VD_CHART_CHAR_PX));
+  if (text.length <= maxChars) return text;
+  if (maxChars <= 1) return '…';
+  return `${text.slice(0, maxChars - 1).trimEnd()}…`;
+}
+
+/** Every `k`-th axis label so neighbouring labels never overlap. */
+export function vdLabelEvery(count: number, maxLabelWidth: number, available: number): number {
+  const fit = Math.max(1, Math.floor(available / Math.max(1, maxLabelWidth)));
+  return Math.max(1, Math.ceil(count / fit));
+}
+
+/** A bar on its band: `center` and `thickness` across, `from` to `end` along the value axis. */
+export interface VdBar {
+  center: number;
+  thickness: number;
+  from: number;
+  end: number;
+}
+
+export function vdBarContains(bar: VdBar, cross: number, along: number): boolean {
+  return (
+    Math.abs(cross - bar.center) <= bar.thickness / 2 &&
+    along >= Math.min(bar.from, bar.end) &&
+    along <= Math.max(bar.from, bar.end)
+  );
+}
+
+/** Series index of the closest dot within `maxDistance` px of `(px, py)`, or `null`. */
+export function vdNearestSeriesDot(
+  px: number,
+  py: number,
+  points: readonly VdPoint[],
+  maxDistance = 10,
+): number | null {
+  let best: number | null = null;
+  let bestDist = maxDistance;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (!p) continue;
+    const d = Math.hypot(px - p[0], py - p[1]);
+    if (d <= bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
 /**
  * A highlighted stretch of categories, drawn behind the marks (a set, a sale, an outage).
  * `from` and `to` are category indexes, inclusive. `tone` becomes `data-tone`: `neutral`

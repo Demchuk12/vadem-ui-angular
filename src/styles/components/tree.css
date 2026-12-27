@@ -68,6 +68,17 @@
     color: var(--vd-tree-muted);
     cursor: not-allowed;
   }
+  .vd-tree[data-invalid] {
+    outline: var(--vd-border-width) solid var(--vd-color-danger);
+    border-radius: var(--vd-tree-radius);
+  }
+  .vd-tree-item__row > .vd-checkbox {
+    margin-inline-end: var(--vd-space-1);
+  }
+  .vd-tree-item[data-disabled] > .vd-tree-item__row > .vd-checkbox {
+    opacity: var(--vd-opacity-disabled);
+    pointer-events: none;
+  }
   @media (hover: hover) {
     .vd-tree-item:not([data-disabled]) > .vd-tree-item__row:hover {
       background: var(--vd-tree-bg-hover);

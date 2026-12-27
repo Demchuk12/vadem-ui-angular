@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,13 +11,14 @@ import {
   inject,
   input,
   numberAttribute,
+  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { vdUniqueId } from '@vadem/ui/field';
 import { VD_LOCALE, vdTexts } from '@vadem/ui/locale';
-import { vdArcPath, vdDonutAngles, vdDonutSlices } from './core/chart-math';
+import { vdArcPath, vdDonutAngles, vdDonutSlices, type VdChartPointClick } from './core/chart-math';
 import { seriesSlot, type VdChartFormat } from './chart-frame';
 
 /** Drawing box 100×100; the ring scales with `--vd-donut-size`. */
@@ -40,12 +42,14 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
  */
 @Component({
   selector: 'vd-donut-chart',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     // The `title` input would otherwise also stay as a native tooltip on the host.
     '[attr.title]': 'null',
     class: 'vd-chart vd-donut-chart',
+    '[attr.data-interactive]': 'interactive() ? "" : null',
   },
   template: `
     <figure
@@ -90,9 +94,11 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
                   [style.--vd-chart-series]="color($index)"
                   [attr.data-active]="active() === $index ? '' : null"
                   [attr.data-muted]="active() >= 0 && active() !== $index ? '' : null"
+                  [attr.data-interactive]="isSliceInteractive($index) ? '' : null"
                   [style.--vd-donut-dx.px]="arc.dx"
                   [style.--vd-donut-dy.px]="arc.dy"
                   (pointerenter)="active.set($index)"
+                  (click)="onSliceClick($index)"
                 />
               }
             </g>
@@ -140,17 +146,32 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
                 (pointerenter)="active.set(i)"
                 (pointerleave)="active.set(-1)"
               >
-                <span
-                  class="vd-chart__key"
-                  aria-hidden="true"
-                  [attr.data-series]="slot(i)"
-                  [style.--vd-chart-series]="color(i)"
-                ></span>
-                <span class="vd-donut__name" dir="auto">{{ s.label }}</span>
-                <span class="vd-visually-hidden">: </span>
-                <span class="vd-donut__value">{{ valueText(s.value) }}</span>
-                <span class="vd-visually-hidden">, </span>
-                <span class="vd-donut__share">{{ shareText(s.share) }}</span>
+                @if (isSliceInteractive(i)) {
+                  <button
+                    type="button"
+                    class="vd-donut__button"
+                    (focus)="active.set(i)"
+                    (blur)="onRowBlur($event)"
+                    (click)="onSliceClick(i)"
+                  >
+                    <ng-container [ngTemplateOutlet]="row" />
+                  </button>
+                } @else {
+                  <ng-container [ngTemplateOutlet]="row" />
+                }
+                <ng-template #row>
+                  <span
+                    class="vd-chart__key"
+                    aria-hidden="true"
+                    [attr.data-series]="slot(i)"
+                    [style.--vd-chart-series]="color(i)"
+                  ></span>
+                  <span class="vd-donut__name" dir="auto">{{ s.label }}</span>
+                  <span class="vd-visually-hidden">: </span>
+                  <span class="vd-donut__value">{{ valueText(s.value) }}</span>
+                  <span class="vd-visually-hidden">, </span>
+                  <span class="vd-donut__share">{{ shareText(s.share) }}</span>
+                </ng-template>
               </li>
             }
           </ul>
@@ -178,6 +199,9 @@ export class VdDonutChart {
   readonly totalLabel = input<string>();
   readonly otherLabel = input<string>();
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Opt in to clickable slices and native buttons in the list (excluding the merged remainder). */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  readonly pointClick = output<VdChartPointClick>();
 
   protected readonly t = vdTexts('chart', {
     totalLabel: this.totalLabel,
@@ -323,6 +347,29 @@ export class VdDonutChart {
   private readonly percentFormat = computed(
     () => new Intl.NumberFormat(this.locale.code, { style: 'percent', maximumFractionDigits: 0 }),
   );
+
+  protected isSliceInteractive(index: number): boolean {
+    const slice = this.slices()[index];
+    return this.interactive() && !!slice && !slice.rest;
+  }
+
+  protected onSliceClick(index: number): void {
+    if (!this.interactive()) return;
+    const slice = this.slices()[index];
+    if (!slice) return;
+    this.active.set(index);
+    if (slice.rest || slice.index < 0) return;
+    this.pointClick.emit({
+      categoryIndex: slice.index,
+      seriesIndex: null,
+      category: slice.label,
+    });
+  }
+
+  protected onRowBlur(event: FocusEvent): void {
+    const next = event.relatedTarget as Element | null;
+    if (!next?.closest('.vd-donut__list')) this.active.set(-1);
+  }
 
   protected color(index: number): string | null {
     const slice = this.slices()[index];

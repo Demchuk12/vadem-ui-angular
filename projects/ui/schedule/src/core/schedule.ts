@@ -45,6 +45,16 @@ function weekStart(date: VdIsoDate, firstDay: number): VdIsoDate {
 export type VdScheduleView = 'month' | 'week' | 'day' | 'agenda';
 export type VdScheduleColor = 'accent' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
+export interface VdScheduleResource {
+  readonly id: string;
+  readonly title: string;
+}
+
+export interface VdScheduleResourceColumn {
+  readonly id: string | null;
+  readonly title: string;
+}
+
 export interface VdScheduleEvent {
   readonly id: string;
   readonly title: string;
@@ -54,15 +64,55 @@ export interface VdScheduleEvent {
   readonly end: string;
   readonly allDay?: boolean;
   readonly color?: VdScheduleColor;
+  readonly resourceId?: string;
 }
 
-/** A requested change of an event's time (from dragging or resizing). Same formats as the event. */
+/** A requested change of an event's time or resource (from dragging or resizing). */
 export interface VdScheduleEventChange {
   readonly id: string;
   readonly start: string;
   readonly end: string;
   readonly allDay: boolean;
   readonly kind: 'move' | 'resize';
+  /** Present only when resources are in use; null for the unassigned column. */
+  readonly resourceId?: string | null;
+}
+
+/** A dragged time range on empty space in week or day views. */
+export interface VdScheduleSlotSelect {
+  readonly date: VdIsoDate;
+  /** "HH:mm" snapped to slotMinutes. */
+  readonly start: string;
+  /** "HH:mm" snapped to slotMinutes ("24:00" for the end of the day). */
+  readonly end: string;
+  /** Present only when resources are in use; null for the unassigned column. */
+  readonly resourceId?: string | null;
+}
+
+export interface VdScheduleRect {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+export interface VdScheduleHitTarget {
+  readonly date: VdIsoDate;
+  readonly resourceId?: string | null;
+  readonly rect: VdScheduleRect;
+}
+
+export interface VdScheduleHit {
+  readonly date: VdIsoDate;
+  readonly resourceId?: string | null;
+  readonly minute: number;
+}
+
+export interface VdScheduleSelectionRange {
+  readonly startMin: number;
+  readonly endMin: number;
+  readonly start: string;
+  readonly end: string;
 }
 
 /** A normalized event: minutes since the epoch (wall clock), exclusive end. */
@@ -132,14 +182,69 @@ export function vdScheduleNormalize<E extends VdScheduleEvent>(event: E): VdSche
 }
 
 /** IDs unique and non-empty; every event parses and ends after it starts. */
-export function vdScheduleValid(events: readonly VdScheduleEvent[]): boolean {
+export function vdScheduleValid(
+  events: readonly VdScheduleEvent[],
+  resources?: readonly VdScheduleResource[],
+): boolean {
   const ids = new Set<string>();
   for (const event of events) {
     if (typeof event.id !== 'string' || !event.id.trim() || ids.has(event.id)) return false;
     if (!vdScheduleNormalize(event)) return false;
     ids.add(event.id);
   }
+  if (resources) {
+    const resourceIds = new Set<string>();
+    for (const resource of resources) {
+      if (typeof resource.id !== 'string' || !resource.id.trim() || resourceIds.has(resource.id)) {
+        return false;
+      }
+      resourceIds.add(resource.id);
+    }
+  }
   return true;
+}
+
+/** Formats minutes of the day (0..1440) as "HH:mm" ("24:00" for the end of the day). */
+export function vdScheduleClock(minutes: number): string {
+  const clamped = Math.max(0, Math.min(VD_DAY_MINUTES, Math.round(minutes)));
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/** Resource id if known, otherwise null (unassigned). */
+export function vdScheduleEventResource(
+  event: VdScheduleEvent,
+  knownIds: ReadonlySet<string>,
+): string | null {
+  return event.resourceId && knownIds.has(event.resourceId) ? event.resourceId : null;
+}
+
+/** Day-view resource columns in order, appending an unassigned column only when needed. */
+export function vdScheduleResourceColumns(
+  resources: readonly VdScheduleResource[],
+  items: readonly VdScheduleItem[],
+  unassignedTitle: string,
+): VdScheduleResourceColumn[] {
+  if (!resources.length) return [];
+  const known = new Set(resources.map((r) => r.id));
+  const columns: VdScheduleResourceColumn[] = resources.map((r) => ({
+    id: r.id,
+    title: r.title,
+  }));
+  if (items.some((item) => vdScheduleEventResource(item.event, known) === null)) {
+    columns.push({ id: null, title: unassignedTitle });
+  }
+  return columns;
+}
+
+/** Items belonging to one resource column (or null for unassigned). */
+export function vdScheduleForResource<E extends VdScheduleEvent>(
+  items: readonly VdScheduleItem<E>[],
+  resourceId: string | null,
+  knownIds: ReadonlySet<string>,
+): VdScheduleItem<E>[] {
+  return items.filter((item) => vdScheduleEventResource(item.event, knownIds) === resourceId);
 }
 
 /** Normalized events sorted by start, all-day first, then longer first. */
@@ -312,13 +417,126 @@ export function vdScheduleResize(
   };
 }
 
+export const VD_SCHEDULE_TOUCH_TARGET = 44;
+
+/** Finds the target cell or column under a viewport point and its minute in time grids. */
+export function vdScheduleHitTest(
+  x: number,
+  y: number,
+  targets: readonly VdScheduleHitTarget[],
+  fromMinute: number,
+  toMinute: number,
+  checkY: boolean,
+): VdScheduleHit | null {
+  for (const target of targets) {
+    const r = target.rect;
+    if (x < r.left || x > r.right) continue;
+    if (checkY && (y < r.top || y > r.bottom)) continue;
+    const ratio =
+      !checkY && r.bottom > r.top ? Math.max(0, Math.min(1, (y - r.top) / (r.bottom - r.top))) : 0;
+    const minute = checkY ? 0 : fromMinute + ratio * (toMinute - fromMinute);
+    return target.resourceId !== undefined
+      ? { date: target.date, resourceId: target.resourceId, minute }
+      : { date: target.date, minute };
+  }
+  return null;
+}
+
+/** Snapped vertical range selection within visible hours, at least one slot, supporting upward drag. */
+export function vdScheduleSelectRange(
+  anchorMinute: number,
+  currentMinute: number,
+  fromMinute: number,
+  toMinute: number,
+  slot: number,
+): VdScheduleSelectionRange {
+  const step = Math.max(5, Math.min(120, slot));
+  const from = Math.max(0, Math.min(VD_DAY_MINUTES - step, fromMinute));
+  const to = Math.max(from + step, Math.min(VD_DAY_MINUTES, toMinute));
+  const clampedAnchor = Math.max(from, Math.min(to, anchorMinute));
+  const clampedCurrent = Math.max(from, Math.min(to, currentMinute));
+  const a = Math.max(from, Math.min(to - step, Math.floor(clampedAnchor / step) * step));
+  const b = Math.max(from, Math.min(to, vdScheduleSnap(clampedCurrent, step)));
+  let startMin = Math.min(a, b);
+  let endMin = Math.max(a, b);
+  if (endMin - startMin < step) {
+    if (clampedCurrent < a && startMin > from) {
+      startMin = Math.max(from, endMin - step);
+      if (endMin - startMin < step) endMin = Math.min(to, startMin + step);
+    } else {
+      endMin = Math.min(to, startMin + step);
+      if (endMin - startMin < step) startMin = Math.max(from, endMin - step);
+    }
+  }
+  return {
+    startMin,
+    endMin,
+    start: vdScheduleClock(startMin),
+    end: vdScheduleClock(endMin),
+  };
+}
+
+/** Touch move vs resize on a timed block: blocks under 44px can only be moved. */
+export function vdScheduleTouchBlockKind(
+  blockTop: number,
+  blockHeight: number,
+  clientY: number,
+  clippedEnd: boolean,
+): 'move' | 'resize' {
+  if (clippedEnd || blockHeight < VD_SCHEDULE_TOUCH_TARGET) return 'move';
+  const zone =
+    blockHeight >= VD_SCHEDULE_TOUCH_TARGET * 2
+      ? VD_SCHEDULE_TOUCH_TARGET
+      : Math.floor((blockHeight - 1) / 2);
+  return blockTop + blockHeight - clientY <= zone ? 'resize' : 'move';
+}
+
+/** Auto-scroll direction (-1, 0, 1) when the pointer rests near the edges of a scroll region. */
+export function vdScheduleEdgeScroll(
+  x: number,
+  y: number,
+  bounds: VdScheduleRect,
+  options: {
+    edge: number;
+    horizontal: boolean;
+    vertical: boolean;
+    insetTop?: number;
+    insetStart?: number;
+    rtl?: boolean;
+  },
+): { dx: -1 | 0 | 1; dy: -1 | 0 | 1 } {
+  const { edge, horizontal, vertical, insetTop = 0, insetStart = 0, rtl = false } = options;
+  const leftEdge = bounds.left + (rtl ? 0 : insetStart);
+  const rightEdge = bounds.right - (rtl ? insetStart : 0);
+  const topEdge = bounds.top + insetTop;
+  let dx: -1 | 0 | 1 = 0;
+  if (horizontal) dx = x < leftEdge + edge ? -1 : x > rightEdge - edge ? 1 : 0;
+  let dy: -1 | 0 | 1 = 0;
+  if (vertical) dy = y < topEdge + edge ? -1 : y > bounds.bottom - edge ? 1 : 0;
+  return { dx, dy };
+}
+
 /** Applies a change immutably; returns the same array when the event is not found. */
 export function vdScheduleApplyChange<E extends VdScheduleEvent>(
   events: readonly E[],
   change: VdScheduleEventChange,
 ): readonly E[] {
   if (!events.some((e) => e.id === change.id)) return events;
-  return events.map((e) =>
-    e.id === change.id ? { ...e, start: change.start, end: change.end, allDay: change.allDay } : e,
-  );
+  return events.map((e) => {
+    if (e.id !== change.id) return e;
+    if (change.resourceId === null) {
+      const rest = { ...e, start: change.start, end: change.end, allDay: change.allDay };
+      delete (rest as { resourceId?: string }).resourceId;
+      return rest;
+    }
+    return change.resourceId !== undefined
+      ? {
+          ...e,
+          start: change.start,
+          end: change.end,
+          allDay: change.allDay,
+          resourceId: change.resourceId,
+        }
+      : { ...e, start: change.start, end: change.end, allDay: change.allDay };
+  });
 }

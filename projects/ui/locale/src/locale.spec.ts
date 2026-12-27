@@ -61,4 +61,30 @@ describe('vdTexts', () => {
     expect(texts().selectAllText).toBe('Select all');
     expect(texts().selectionLabel(2)).toBe('Обрано: 2');
   });
+
+  it('falls back to English for optional chart entries missing from a custom pack', () => {
+    const { tableLabel, categoryLabel, rangeLabel, trendSummary, totalLabel, otherLabel } =
+      vdLocaleUk.chart;
+    const pack = {
+      ...vdLocaleUk,
+      chart: { tableLabel, categoryLabel, rangeLabel, trendSummary, totalLabel, otherLabel },
+    };
+    TestBed.configureTestingModule({ providers: [provideVdLocale(pack)] });
+    const texts = TestBed.runInInjectionContext(() =>
+      vdTexts('chart', {
+        rowLabel: signal(undefined),
+        seriesLabel: signal(undefined),
+        pointLabel: signal(undefined),
+        xLabel: signal(undefined),
+        yLabel: signal(undefined),
+      }),
+    );
+    expect(texts()).toEqual({
+      rowLabel: 'Row',
+      seriesLabel: 'Series',
+      pointLabel: 'Point',
+      xLabel: 'X',
+      yLabel: 'Y',
+    });
+  });
 });

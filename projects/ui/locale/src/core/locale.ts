@@ -54,6 +54,16 @@ export interface VdLocale {
     totalLabel: string;
     /** The donut slice that merges the smallest parts. */
     otherLabel: string;
+    /** Table header for rows in a heatmap (optional, falls back to English). */
+    rowLabel?: string;
+    /** Table header for series names in a scatter chart (optional, falls back to English). */
+    seriesLabel?: string;
+    /** Table header for point labels in a scatter chart (optional, falls back to English). */
+    pointLabel?: string;
+    /** Default X coordinate label in a scatter chart (optional, falls back to English). */
+    xLabel?: string;
+    /** Default Y coordinate label in a scatter chart (optional, falls back to English). */
+    yLabel?: string;
   };
   datePicker: { openLabel: string; dialogLabel: string; previousLabel: string; nextLabel: string };
   colorPicker: {
@@ -121,6 +131,13 @@ export interface VdLocale {
   formErrorSummary: { title: string; description: string };
   itemList: { unreadLabel: string };
   kanban: {
+    columnMoveLabel?: (title: string) => string;
+    earlierText?: string;
+    laterText?: string;
+    columnMovedText?: (title: string, action: string, position: number, total: number) => string;
+    limitedCountText?: (count: number, limit: number) => string;
+    fullText?: string;
+    lockedText?: string;
     label: string;
     instructions: string;
     emptyText: string;
@@ -198,6 +215,8 @@ export interface VdLocale {
     eventsText: (count: number) => string;
     changedText: (title: string, when: string) => string;
     canceledText: (title: string) => string;
+    /** Column header and label for events without a known resource (optional, falls back to English). */
+    unassignedText?: string;
   };
   searchInput: { clearLabel: string; loadingLabel: string };
   select: { emptyText: string; loadingText: string };
@@ -228,6 +247,7 @@ export interface VdLocale {
   toast: { label: string; closeLabel: string };
   toolbar: { label: string };
   tree: { label: string };
+  treeSelect?: { countText: (count: number) => string; clearLabel: string };
   uploadList: {
     label: string;
     labels: {
@@ -316,6 +336,11 @@ export const vdLocaleEn: VdLocale = {
     trendSummary: (first, last, min, max) => `from ${first} to ${last}, low ${min}, high ${max}`,
     totalLabel: 'Total',
     otherLabel: 'Other',
+    rowLabel: 'Row',
+    seriesLabel: 'Series',
+    pointLabel: 'Point',
+    xLabel: 'X',
+    yLabel: 'Y',
   },
   datePicker: {
     openLabel: 'Choose date',
@@ -402,6 +427,15 @@ export const vdLocaleEn: VdLocale = {
   },
   itemList: { unreadLabel: 'Unread' },
   kanban: {
+    columnMoveLabel: (title) => `Move column ${title}`,
+    earlierText: 'Move earlier',
+    laterText: 'Move later',
+    columnMovedText: (title, action, position, total) =>
+      `${title}: ${action}. Position ${position} of ${total}.`,
+    limitedCountText: (count, limit) =>
+      `${vdPlural('en', count, { one: '# card', other: '# cards' })} out of ${limit}`,
+    fullText: 'Limit reached',
+    lockedText: 'Locked',
     label: 'Board',
     instructions:
       'Each card has a Move menu to change its position or column. With a mouse, drag a card; Escape cancels dragging.',
@@ -487,6 +521,7 @@ export const vdLocaleEn: VdLocale = {
     eventsText: (count) => vdPlural('en', count, { one: '# event', other: '# events' }),
     changedText: (title, when) => `${title} moved to ${when}.`,
     canceledText: (title) => `Change canceled: ${title}.`,
+    unassignedText: 'Unassigned',
   },
   searchInput: { clearLabel: 'Clear search', loadingLabel: 'Searching' },
   select: { emptyText: 'No options', loadingText: 'Loading…' },
@@ -532,6 +567,11 @@ export const vdLocaleEn: VdLocale = {
   toast: { label: 'Notifications', closeLabel: 'Close' },
   toolbar: { label: 'Toolbar' },
   tree: { label: 'Tree' },
+  treeSelect: {
+    countText: (count) =>
+      vdPlural('en', count, { one: '# item selected', other: '# items selected' }),
+    clearLabel: 'Clear selection',
+  },
   uploadList: {
     label: 'Uploads',
     labels: {
@@ -617,6 +657,11 @@ export const vdLocaleUk: VdLocale = {
       `від ${first} до ${last}, мінімум ${min}, максимум ${max}`,
     totalLabel: 'Разом',
     otherLabel: 'Інше',
+    rowLabel: 'Рядок',
+    seriesLabel: 'Ряд',
+    pointLabel: 'Точка',
+    xLabel: 'X',
+    yLabel: 'Y',
   },
   datePicker: {
     openLabel: 'Обрати дату',
@@ -703,6 +748,15 @@ export const vdLocaleUk: VdLocale = {
   },
   itemList: { unreadLabel: 'Не прочитано' },
   kanban: {
+    columnMoveLabel: (title) => `Перемістити колонку «${title}»`,
+    earlierText: 'Ближче до початку',
+    laterText: 'Ближче до кінця',
+    columnMovedText: (title, action, position, total) =>
+      `«${title}»: ${action}. Позиція ${position} з ${total}.`,
+    limitedCountText: (count, limit) =>
+      `${vdPlural('uk', count, { one: '# картка', few: '# картки', many: '# карток', other: '# картки' })} з ${limit}`,
+    fullText: 'Ліміт вичерпано',
+    lockedText: 'Заблоковано',
     label: 'Дошка',
     instructions:
       'Кожна картка має меню «Перемістити» для зміни позиції або колонки. Мишею перетягніть картку; Escape скасовує перетягування.',
@@ -808,6 +862,7 @@ export const vdLocaleUk: VdLocale = {
       vdPlural('uk', count, { one: '# подія', few: '# події', many: '# подій', other: '# події' }),
     changedText: (title, when) => `${title}: перенесено на ${when}.`,
     canceledText: (title) => `Зміну скасовано: ${title}.`,
+    unassignedText: 'Без призначення',
   },
   searchInput: { clearLabel: 'Очистити пошук', loadingLabel: 'Пошук' },
   select: { emptyText: 'Немає варіантів', loadingText: 'Завантаження…' },
@@ -854,6 +909,16 @@ export const vdLocaleUk: VdLocale = {
   toast: { label: 'Сповіщення', closeLabel: 'Закрити' },
   toolbar: { label: 'Панель інструментів' },
   tree: { label: 'Дерево' },
+  treeSelect: {
+    countText: (count) =>
+      vdPlural('uk', count, {
+        one: 'Вибрано # елемент',
+        few: 'Вибрано # елементи',
+        many: 'Вибрано # елементів',
+        other: 'Вибрано # елемента',
+      }),
+    clearLabel: 'Очистити вибір',
+  },
   uploadList: {
     label: 'Завантаження',
     labels: {

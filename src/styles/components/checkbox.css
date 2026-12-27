@@ -44,7 +44,7 @@
       scale var(--vd-duration-fast) var(--vd-ease-out);
   }
 
-  .vd-checkbox:is(:checked, :indeterminate) {
+  .vd-checkbox:is(:checked, :indeterminate, [data-check='true'], [data-check='mixed']) {
     --vd-checkbox-bg: var(--vd-checkbox-bg-checked);
     --vd-checkbox-border: var(--vd-checkbox-bg-checked);
     --vd-checkbox-border-hover: var(--vd-checkbox-bg-checked-hover);
@@ -52,13 +52,13 @@
     box-shadow: var(--vd-highlight-top);
   }
 
-  .vd-checkbox:is(:checked, :indeterminate)::before {
+  .vd-checkbox:is(:checked, :indeterminate, [data-check='true'], [data-check='mixed'])::before {
     opacity: 1;
     scale: 1;
     transition-duration: var(--vd-duration-fast), var(--vd-duration-base);
   }
 
-  .vd-checkbox:indeterminate::before {
+  .vd-checkbox:is(:indeterminate, [data-check='mixed'])::before {
     mask-image: var(--vd-checkbox-icon-mixed);
   }
 
@@ -68,8 +68,13 @@
       border-color: var(--vd-checkbox-border-hover);
     }
 
-    .vd-checkbox:is(:checked, :indeterminate):not(:disabled):hover,
-    .vd-choice:hover > .vd-checkbox:is(:checked, :indeterminate):not(:disabled) {
+    .vd-checkbox:is(:checked, :indeterminate, [data-check='true'], [data-check='mixed']):not(
+        :disabled
+      ):hover,
+    .vd-choice:hover
+      > .vd-checkbox:is(:checked, :indeterminate, [data-check='true'], [data-check='mixed']):not(
+        :disabled
+      ) {
       background-color: var(--vd-checkbox-bg-checked-hover);
     }
   }
@@ -100,7 +105,7 @@
       background-color: Canvas;
     }
 
-    .vd-checkbox:is(:checked, :indeterminate) {
+    .vd-checkbox:is(:checked, :indeterminate, [data-check='true'], [data-check='mixed']) {
       border-color: Highlight;
       background-color: Highlight;
     }
