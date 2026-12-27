@@ -28,7 +28,11 @@ import {
   VdKanbanColumn,
   VdKanbanMove,
   vdKanbanColumnAt,
-  vdKanbanFind,
+  VdKanbanColumnMove,
+  vdKanbanBlocked,
+  vdKanbanCanReorder,
+  vdKanbanLimit,
+  vdKanbanLimitState,
   vdKanbanInsertIndex,
   vdKanbanMoveRequest,
   vdKanbanValid,
@@ -60,7 +64,8 @@ interface Drag {
   pointer: number;
   element: HTMLElement;
   columns: readonly VdKanbanColumn[];
-  cardId: string;
+  id: string;
+  column: boolean;
   label: string;
   touch: boolean;
   x: number;
@@ -124,22 +129,80 @@ const EDGE_STEP = 14;
       <div
         class="vd-kanban__columns"
         role="group"
+        (pointermove)="pointerMove($event)"
+        (pointerup)="end($event)"
+        (pointercancel)="pointerCancel($event)"
+        (lostpointercapture)="pointerCancel($event)"
         [attr.aria-label]="t().label"
         [attr.aria-describedby]="instructionsId"
       >
         @for (column of columns(); track column.id; let c = $index) {
+          @let limit = limitOf(column);
+          @let movable = reorderColumns() && !column.locked && !disabled();
           <section
+            [attr.data-limit]="limitState(column)"
+            [attr.tabindex]="movable ? -1 : null"
+            [attr.data-dragging]="dragging()?.column && dragging()?.id === column.id ? '' : null"
+            [attr.data-drop]="
+              dragging()?.column && drop()?.columnId === column.id ? drop()?.edge : null
+            "
             class="vd-kanban__column"
             [attr.aria-labelledby]="baseId + '-title-' + c"
             [attr.data-column-id]="column.id"
-            [attr.data-drop-target]="drop()?.columnId === column.id ? '' : null"
+            [attr.data-drop-target]="
+              !dragging()?.column && drop()?.columnId === column.id ? '' : null
+            "
           >
-            <header class="vd-kanban__header">
+            <header
+              class="vd-kanban__header"
+              [attr.data-movable]="movable ? '' : null"
+              (pointerdown)="start($event, column)"
+            >
               <p class="vd-kanban__title" [id]="baseId + '-title-' + c">
                 <bdi>{{ column.title }}</bdi>
-                <span class="vd-kanban__count" aria-hidden="true">{{ column.cards.length }}</span>
-                <span class="vd-visually-hidden">, {{ t().countText(column.cards.length) }}</span>
+                <span class="vd-kanban__count" aria-hidden="true">{{
+                  limit === null ? column.cards.length : column.cards.length + ' / ' + limit
+                }}</span>
+                <span class="vd-visually-hidden"
+                  >,
+                  {{
+                    limit === null
+                      ? t().countText(column.cards.length)
+                      : t().limitedCountText(column.cards.length, limit)
+                  }}{{ column.locked ? ', ' + t().lockedText : '' }}</span
+                >
               </p>
+              @if (reorderColumns()) {
+                <button
+                  vdButton
+                  class="vd-kanban__column-move"
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  type="button"
+                  [disabled]="!movable"
+                  [attr.aria-label]="t().columnMoveLabel(column.title)"
+                  [vdMenuTrigger]="orderMenu"
+                >
+                  <vd-icon [name]="column.locked ? 'lock' : 'more-horizontal'" />
+                </button>
+                <div vdMenu #orderMenu="vdMenu">
+                  <button
+                    vdMenuItem
+                    [disabled]="!canReorder(columns(), c, c - 1)"
+                    (click)="moveColumn(c, c - 1, 'menu')"
+                  >
+                    {{ t().earlierText }}
+                  </button>
+                  <button
+                    vdMenuItem
+                    [disabled]="!canReorder(columns(), c, c + 1)"
+                    (click)="moveColumn(c, c + 1, 'menu')"
+                  >
+                    {{ t().laterText }}
+                  </button>
+                </div>
+              }
               @if (columnHeader(); as header) {
                 <div class="vd-kanban__header-extra">
                   <ng-container
@@ -159,13 +222,12 @@ const EDGE_STEP = 14;
                   class="vd-kanban__card"
                   tabindex="-1"
                   [attr.data-card-id]="card.id"
-                  [attr.data-dragging]="draggingId() === card.id ? '' : null"
+                  [attr.data-locked]="column.locked || card.locked ? '' : null"
+                  [attr.data-dragging]="
+                    !dragging()?.column && dragging()?.id === card.id ? '' : null
+                  "
                   [attr.data-drop]="drop()?.cardId === card.id ? drop()?.edge : null"
-                  (pointerdown)="start($event, card)"
-                  (pointermove)="pointerMove($event)"
-                  (pointerup)="end($event)"
-                  (pointercancel)="pointerCancel($event)"
-                  (lostpointercapture)="pointerCancel($event)"
+                  (pointerdown)="start($event, column, card)"
                 >
                   <div class="vd-kanban__content">
                     @if (cardTemplate(); as tpl) {
@@ -177,49 +239,62 @@ const EDGE_STEP = 14;
                       <bdi>{{ card.label }}</bdi>
                     }
                   </div>
-                  <button
-                    vdButton
-                    class="vd-kanban__move"
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    type="button"
-                    [disabled]="disabled()"
-                    [attr.aria-label]="t().moveLabel(card.label)"
-                    [vdMenuTrigger]="menu"
-                  >
-                    <vd-icon name="more-horizontal" />
-                  </button>
-                  <div vdMenu #menu="vdMenu">
+                  @if (column.locked || card.locked) {
+                    <vd-icon name="lock" [label]="t().lockedText" />
+                  } @else {
                     <button
-                      vdMenuItem
-                      [disabled]="i === 0"
-                      (click)="moveTo(card.id, column.id, i - 1)"
+                      vdButton
+                      class="vd-kanban__move"
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      type="button"
+                      [disabled]="disabled()"
+                      [attr.aria-label]="t().moveLabel(card.label)"
+                      [vdMenuTrigger]="menu"
                     >
-                      <vd-icon name="arrow-up" />{{ t().upText }}
+                      <vd-icon name="more-horizontal" />
                     </button>
-                    <button
-                      vdMenuItem
-                      [disabled]="last"
-                      (click)="moveTo(card.id, column.id, i + 1)"
-                    >
-                      <vd-icon name="arrow-down" />{{ t().downText }}
-                    </button>
-                    @if (columns().length > 1) {
-                      <div vdMenuSeparator></div>
-                      <p vdMenuLabel>{{ t().moveToText }}</p>
-                      @for (target of columns(); track target.id) {
-                        @if (target.id !== column.id) {
-                          <button
-                            vdMenuItem
-                            (click)="moveTo(card.id, target.id, target.cards.length)"
-                          >
-                            <bdi>{{ target.title }}</bdi>
-                          </button>
+                    <div vdMenu #menu="vdMenu">
+                      <button
+                        vdMenuItem
+                        [disabled]="i === 0"
+                        (click)="moveTo(card.id, column.id, i - 1)"
+                      >
+                        <vd-icon name="arrow-up" />{{ t().upText }}
+                      </button>
+                      <button
+                        vdMenuItem
+                        [disabled]="last"
+                        (click)="moveTo(card.id, column.id, i + 1)"
+                      >
+                        <vd-icon name="arrow-down" />{{ t().downText }}
+                      </button>
+                      @if (columns().length > 1) {
+                        <div vdMenuSeparator></div>
+                        <p vdMenuLabel>{{ t().moveToText }}</p>
+                        @for (target of columns(); track target.id) {
+                          @if (target.id !== column.id) {
+                            @let reason = blocked(target, enforceLimits());
+                            <button
+                              vdMenuItem
+                              [disabled]="!!reason"
+                              [attr.aria-label]="
+                                reason
+                                  ? target.title +
+                                    ', ' +
+                                    (reason === 'locked' ? t().lockedText : t().fullText)
+                                  : null
+                              "
+                              (click)="moveTo(card.id, target.id, target.cards.length)"
+                            >
+                              <bdi>{{ target.title }}</bdi>
+                            </button>
+                          }
                         }
                       }
-                    }
-                  </div>
+                    </div>
+                  }
                 </li>
               } @empty {
                 <li class="vd-kanban__empty">{{ t().emptyText }}</li>
@@ -238,7 +313,7 @@ const EDGE_STEP = 14;
   host: {
     class: 'vd-kanban',
     '[attr.data-state]':
-      '!valid() ? "invalid" : disabled() ? "disabled" : draggingId() ? "dragging" : "idle"',
+      '!valid() ? "invalid" : disabled() ? "disabled" : dragging() ? "dragging" : "idle"',
     '(keydown)': 'key($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -248,6 +323,12 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
   readonly columns = input<readonly VdKanbanColumn<T>[]>([]);
   /** Disables every move (menus and dragging). Card content stays interactive. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Experimental column ordering. */
+  readonly reorderColumns = input(false, { transform: booleanAttribute });
+  /** Experimental. Refuse incoming cards in full columns. */
+  readonly enforceLimits = input(false, { transform: booleanAttribute });
+  /** Experimental. Apply the request with vdKanbanApplyColumnMove. */
+  readonly columnMove = output<VdKanbanColumnMove>();
   readonly label = input<string>();
   readonly instructions = input<string>();
   readonly emptyText = input<string>();
@@ -263,7 +344,19 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
   /** A move request. Apply it to `columns` to make it happen; ignore it to reject it. */
   readonly cardMove = output<VdKanbanMove>();
 
+  protected readonly limitOf = vdKanbanLimit;
+  protected readonly limitState = vdKanbanLimitState;
+  protected readonly blocked = vdKanbanBlocked;
+  protected readonly canReorder = vdKanbanCanReorder;
+  private readonly localeOnly = signal(undefined);
   protected readonly t = vdTexts('kanban', {
+    columnMoveLabel: this.localeOnly,
+    earlierText: this.localeOnly,
+    laterText: this.localeOnly,
+    columnMovedText: this.localeOnly,
+    limitedCountText: this.localeOnly,
+    lockedText: this.localeOnly,
+    fullText: this.localeOnly,
     label: this.label,
     instructions: this.instructions,
     emptyText: this.emptyText,
@@ -281,33 +374,45 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
   protected readonly valid = computed(() => vdKanbanValid(this.columns()));
   protected readonly baseId = vdUniqueId('vd-kanban');
   protected readonly instructionsId = this.baseId + '-instructions';
-  protected readonly draggingId = signal<string | null>(null);
+  protected readonly dragging = signal<Drag | null>(null);
   protected readonly drop = signal<Drop | null>(null);
   protected readonly messages = signal<readonly { serial: number; text: string }[]>([]);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private drag: Drag | null = null;
-  /** Card whose Move button should get focus once the moved card renders in its new place. */
-  private pendingFocus: string | null = null;
+  /** Restore focus when the application renders the requested move. */
+  private pendingFocus: VdKanbanColumnMove | string | null = null;
   /** The click that follows a finished drag must not follow a link or activate content. */
   private suppressClick = false;
   private serial = 0;
-  /** Card places taken before the columns change; null when there is nothing to animate. */
-  private places: Map<string, Place> | null = null;
-  /** Where the floating copy was let go: the dropped card starts there instead of its slot. */
-  private released: { cardId: string; x: number; y: number } | null = null;
+  /** Places taken before the columns change; null when there is nothing to animate. */
+  private places: { columns: boolean; positions: Map<string, Place> } | null = null;
+  /** Where the floating copy was let go: the dropped item starts there instead of its slot. */
+  private released: { id: string; x: number; y: number } | null = null;
   private readonly settling = new Map<string, Animation>();
 
   constructor() {
     effect(() => {
       const columns = this.columns(),
-        disabled = this.disabled();
-      if (this.drag && (disabled || columns !== this.drag.columns)) this.finish(true);
+        disabled = this.disabled(),
+        reorder = this.reorderColumns();
+      if (
+        this.drag &&
+        (disabled || columns !== this.drag.columns || (this.drag.column && !reorder))
+      )
+        this.finish(true);
     });
     // Component effects run before the template updates, so this still sees the old places
     // when the application mutates `columns` outside `request()`.
     effect(() => {
       this.columns();
-      if (!this.places) this.places = this.takePlaces();
+      if (!this.places) {
+        const reordered =
+          this.reorderColumns() &&
+          this.sections().some(
+            (section, i) => section.dataset['columnId'] !== this.columns()[i]?.id,
+          );
+        this.places = this.takePlaces(reordered);
+      }
     });
     // Cards settle into their new places. Measured before the focus effect below can scroll the
     // board, started after it.
@@ -315,7 +420,7 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
       earlyRead: () => {
         this.columns();
         // Read so that a drop the application ignored also clears `released`.
-        this.draggingId();
+        this.dragging();
         const shifts = this.takeShifts();
         this.places = null;
         this.released = null;
@@ -327,14 +432,22 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
       this.columns();
       const id = this.pendingFocus;
       if (!id) return;
-      const card = this.cardElement(id);
-      if (!card) return;
+      const column = typeof id !== 'string';
+      const item = column ? this.sections()[id.toIndex] : this.cardElement(id);
+      if (column && this.columns()[id.toIndex]?.id !== id.columnId) {
+        this.pendingFocus = null;
+        return;
+      }
+      if (!item) return;
       this.pendingFocus = null;
       const active = this.host.ownerDocument.activeElement;
       const lost = !active || active === this.host.ownerDocument.body || !active.isConnected;
       if (!lost && !this.host.contains(active)) return;
-      if (card.contains(active)) return;
-      const target = card.querySelector<HTMLElement>('.vd-kanban__move:not(:disabled)') ?? card;
+      if (!column && item.contains(active)) return;
+      const target =
+        item.querySelector<HTMLElement>(
+          column ? '.vd-kanban__column-move:not(:disabled)' : '.vd-kanban__move:not(:disabled)',
+        ) ?? item;
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     });
@@ -368,7 +481,15 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
 
   protected moveTo(cardId: string, columnId: string, index: number): void {
     if (this.disabled() || !this.valid() || this.drag) return;
-    this.request(vdKanbanMoveRequest(this.columns(), cardId, { columnId, index }, 'menu'));
+    this.request(
+      vdKanbanMoveRequest(
+        this.columns(),
+        cardId,
+        { columnId, index },
+        'menu',
+        this.enforceLimits(),
+      ),
+    );
   }
 
   private request(move: VdKanbanMove | null): void {
@@ -385,24 +506,48 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     this.cardMove.emit(move);
   }
 
-  protected start(event: PointerEvent, card: T): void {
+  protected moveColumn(fromIndex: number, toIndex: number, method: VdKanbanMove['method']): void {
+    const columns = this.columns();
+    if (
+      this.disabled() ||
+      !this.reorderColumns() ||
+      this.drag ||
+      !this.valid() ||
+      !vdKanbanCanReorder(columns, fromIndex, toIndex)
+    )
+      return;
+    const column = columns[fromIndex];
+    const move = { columnId: column.id, fromIndex, toIndex, method };
+    this.places = this.takePlaces(true);
+    this.pendingFocus = move;
+    const action = toIndex < fromIndex ? this.t().earlierText : this.t().laterText;
+    this.announce(this.t().columnMovedText(column.title, action, toIndex + 1, columns.length));
+    this.columnMove.emit(move);
+  }
+
+  protected start(event: PointerEvent, column: VdKanbanColumn<T>, card?: T): void {
     this.suppressClick = false;
+    if (column.locked || card?.locked || (!card && !this.reorderColumns())) return;
     if (!event.isPrimary || event.button !== 0 || this.disabled() || !this.valid() || this.drag)
       return;
-    const element = event.currentTarget as HTMLElement;
+    const handle = event.currentTarget as HTMLElement;
+    const element = card ? handle : handle.parentElement!;
     // Links, buttons and fields inside the card keep their own behavior (the card itself
     // matches [tabindex], so it is excluded).
     const touch = event.pointerType === 'touch';
     // On touch a long press may start on a link too: a short tap still follows it.
-    const hit = (event.target as Element | null)?.closest(touch ? INTERACTIVE_TOUCH : INTERACTIVE);
+    const hit = (event.target as Element | null)?.closest(
+      card && touch ? INTERACTIVE_TOUCH : INTERACTIVE,
+    );
     if (hit && hit !== element && element.contains(hit)) return;
     if (typeof element.setPointerCapture !== 'function') return;
     this.drag = {
       pointer: event.pointerId,
       element,
       columns: this.columns(),
-      cardId: card.id,
-      label: card.label,
+      id: card ? card.id : column.id,
+      column: !card,
+      label: card ? card.label : column.title,
       touch,
       x: event.clientX,
       y: event.clientY,
@@ -469,7 +614,7 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     const drop = drag.active ? this.target(event.clientX, event.clientY) : null;
     if (drop) {
       this.released = {
-        cardId: drag.cardId,
+        id: drag.id,
         x: drag.lastX - drag.offsetX,
         y: drag.lastY - drag.offsetY,
       };
@@ -477,11 +622,22 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     this.suppressClick = drag.active;
     this.finish(drag.active && !drop);
     if (drop) {
-      this.request(vdKanbanMoveRequest(this.columns(), drag.cardId, drop, 'pointer'));
+      if (drag.column)
+        this.moveColumn(
+          drag.columns.findIndex((c) => c.id === drag.id),
+          drop.index,
+          'pointer',
+        );
+      else
+        this.request(
+          vdKanbanMoveRequest(this.columns(), drag.id, drop, 'pointer', this.enforceLimits()),
+        );
     }
   }
 
   protected pointerCancel(event: PointerEvent): void {
+    // Touch capture may transfer from a child to the lifted item.
+    if (event.type === 'lostpointercapture' && event.target !== this.drag?.element) return;
     if (event.pointerId === this.drag?.pointer) this.finish(!!this.drag?.active);
   }
 
@@ -496,22 +652,32 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     }
   }
 
-  /** Lifts the card: a floating copy follows the pointer, the card itself becomes a slot. */
+  /** A floating copy follows the pointer while the original holds its place. */
   private activate(drag: Drag): void {
     drag.active = true;
     const { element } = drag;
     // Focus lets Escape/Tab reach the board (pointerdown was prevented for mouse).
-    if (!element.contains(this.host.ownerDocument.activeElement))
+    if (drag.column || !element.contains(this.host.ownerDocument.activeElement))
       element.focus({ preventScroll: true });
     const rect = element.getBoundingClientRect();
     drag.offsetX = drag.x - rect.left;
     drag.offsetY = drag.y - rect.top;
     const ghost = element.cloneNode(true) as HTMLElement;
     ghost.querySelectorAll('[popover]').forEach((node) => node.remove());
+    ghost
+      .querySelectorAll('[data-card-id]')
+      .forEach((node) => node.removeAttribute('data-card-id'));
     ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
-    for (const name of ['data-card-id', 'data-dragging', 'data-drop', 'tabindex'])
+    for (const name of [
+      'data-card-id',
+      'data-column-id',
+      'aria-labelledby',
+      'data-dragging',
+      'data-drop',
+      'tabindex',
+    ])
       ghost.removeAttribute(name);
-    ghost.className = 'vd-kanban__card vd-kanban__ghost';
+    ghost.classList.add('vd-kanban__ghost');
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
     ghost.style.setProperty('inline-size', `${rect.width}px`);
@@ -519,7 +685,7 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     this.host.append(ghost);
     ghost.showPopover?.();
     drag.ghost = ghost;
-    this.draggingId.set(drag.cardId);
+    this.dragging.set(drag);
     this.track(drag);
   }
 
@@ -562,9 +728,7 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
   private target(x: number, y: number): Drop | null {
     const drag = this.drag;
     if (!drag) return null;
-    const sections = Array.from(
-      this.host.querySelectorAll<HTMLElement>('.vd-kanban__column[data-column-id]'),
-    );
+    const sections = this.sections();
     const index = vdKanbanColumnAt(
       x,
       sections.map((s) => s.getBoundingClientRect()),
@@ -573,16 +737,29 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     const section = sections[index];
     const rect = section.getBoundingClientRect();
     if (y < rect.top || y > rect.bottom) return null;
+    const columnId = drag.columns[index].id;
+    if (drag.column) {
+      const from = drag.columns.findIndex((c) => c.id === drag.id);
+      if (!vdKanbanCanReorder(drag.columns, from, index)) return null;
+      return { columnId, index, cardId: null, edge: index < from ? 'before' : 'after' };
+    }
     const others = Array.from(
       section.querySelectorAll<HTMLElement>('.vd-kanban__card[data-card-id]'),
-    ).filter((el) => el.dataset['cardId'] !== drag.cardId);
+    ).filter((el) => el.dataset['cardId'] !== drag.id);
     const at = vdKanbanInsertIndex(
       y,
       others.map((el) => el.getBoundingClientRect()),
     );
-    const columnId = section.dataset['columnId']!;
-    const from = vdKanbanFind(this.columns(), drag.cardId);
-    if (from && from.columnId === columnId && from.index === at) return null;
+    if (
+      !vdKanbanMoveRequest(
+        drag.columns,
+        drag.id,
+        { columnId, index: at },
+        'pointer',
+        this.enforceLimits(),
+      )
+    )
+      return null;
     const marker = others[at] ?? others[others.length - 1] ?? null;
     return {
       columnId,
@@ -595,7 +772,7 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
   private finish(announce: boolean): void {
     const drag = this.drag;
     this.drag = null;
-    this.draggingId.set(null);
+    this.dragging.set(null);
     this.drop.set(null);
     if (!drag) return;
     if (drag.timer !== null) clearTimeout(drag.timer);
@@ -606,6 +783,12 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     if (announce && drag.active) this.announce(this.t().canceledText(drag.label));
   }
 
+  private sections(): HTMLElement[] {
+    return Array.from(
+      this.host.querySelectorAll<HTMLElement>('.vd-kanban__column[data-column-id]'),
+    );
+  }
+
   private cardElements(): HTMLElement[] {
     return Array.from(this.host.querySelectorAll<HTMLElement>('.vd-kanban__card[data-card-id]'));
   }
@@ -614,17 +797,17 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     return card.closest<HTMLElement>('.vd-kanban__column')?.dataset['columnId'] ?? '';
   }
 
-  private takePlaces(): Map<string, Place> | null {
-    const cards = this.cardElements();
+  private takePlaces(columns = false) {
+    const cards = columns ? this.sections() : this.cardElements();
     if (!cards.length || !this.settleTiming()) return null;
     const places = new Map<string, Place>();
     for (const card of cards) {
-      const id = card.dataset['cardId']!;
+      const id = card.dataset[columns ? 'columnId' : 'cardId']!;
       const { left, top } = card.getBoundingClientRect();
-      const from = this.released?.cardId === id ? this.released : { x: left, y: top };
+      const from = this.released?.id === id ? this.released : { x: left, y: top };
       places.set(id, { x: from.x, y: from.y, column: this.columnOf(card) });
     }
-    return places;
+    return { columns, positions: places };
   }
 
   private takeShifts(): Shift[] {
@@ -634,9 +817,10 @@ export class VdKanban<T extends VdKanbanCardData = VdKanbanCardData> {
     this.settling.forEach((animation) => animation.cancel());
     this.settling.clear();
     const shifts: Shift[] = [];
-    for (const card of this.cardElements()) {
-      const id = card.dataset['cardId']!;
-      const from = places.get(id);
+    const { columns, positions } = places;
+    for (const card of columns ? this.sections() : this.cardElements()) {
+      const id = card.dataset[columns ? 'columnId' : 'cardId']!;
+      const from = positions.get(id);
       if (!from) continue;
       const { left, top } = card.getBoundingClientRect();
       const x = from.x - left;

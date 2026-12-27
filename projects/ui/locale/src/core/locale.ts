@@ -121,6 +121,13 @@ export interface VdLocale {
   formErrorSummary: { title: string; description: string };
   itemList: { unreadLabel: string };
   kanban: {
+    columnMoveLabel?: (title: string) => string;
+    earlierText?: string;
+    laterText?: string;
+    columnMovedText?: (title: string, action: string, position: number, total: number) => string;
+    limitedCountText?: (count: number, limit: number) => string;
+    fullText?: string;
+    lockedText?: string;
     label: string;
     instructions: string;
     emptyText: string;
@@ -403,6 +410,15 @@ export const vdLocaleEn: VdLocale = {
   },
   itemList: { unreadLabel: 'Unread' },
   kanban: {
+    columnMoveLabel: (title) => `Move column ${title}`,
+    earlierText: 'Move earlier',
+    laterText: 'Move later',
+    columnMovedText: (title, action, position, total) =>
+      `${title}: ${action}. Position ${position} of ${total}.`,
+    limitedCountText: (count, limit) =>
+      `${vdPlural('en', count, { one: '# card', other: '# cards' })} out of ${limit}`,
+    fullText: 'Limit reached',
+    lockedText: 'Locked',
     label: 'Board',
     instructions:
       'Each card has a Move menu to change its position or column. With a mouse, drag a card; Escape cancels dragging.',
@@ -709,6 +725,15 @@ export const vdLocaleUk: VdLocale = {
   },
   itemList: { unreadLabel: 'Не прочитано' },
   kanban: {
+    columnMoveLabel: (title) => `Перемістити колонку «${title}»`,
+    earlierText: 'Ближче до початку',
+    laterText: 'Ближче до кінця',
+    columnMovedText: (title, action, position, total) =>
+      `«${title}»: ${action}. Позиція ${position} з ${total}.`,
+    limitedCountText: (count, limit) =>
+      `${vdPlural('uk', count, { one: '# картка', few: '# картки', many: '# карток', other: '# картки' })} з ${limit}`,
+    fullText: 'Ліміт вичерпано',
+    lockedText: 'Заблоковано',
     label: 'Дошка',
     instructions:
       'Кожна картка має меню «Перемістити» для зміни позиції або колонки. Мишею перетягніть картку; Escape скасовує перетягування.',

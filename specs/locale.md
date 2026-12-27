@@ -36,6 +36,12 @@ An explicit `labels` object replaces that entire group without affecting `upload
 `amountInput.rangeLabel(min: string | null, max: string | null): string` receives formatted
 bounds, with `null` for an absent bound.
 
+Experimental Kanban entries are optional and fall back individually to English.
+`kanban.columnMoveLabel(title)` names the header button. `earlierText` and `laterText`
+also supply the action in `columnMovedText(title, action, position, total)`.
+`limitedCountText(count, limit)` speaks capacity using plural rules. `lockedText`
+and `fullText` explain unavailable destinations and the former also labels locks.
+
 ## Adding a language
 
 Create a full `VdLocale` object; the type lists every required key, so a missing string is a

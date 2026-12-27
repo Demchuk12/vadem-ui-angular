@@ -27,7 +27,7 @@ the default card content (the label). `ng-template[vdKanbanColumnHeader]` (conte
 column) adds content under the title, such as a total. Interactive content inside a card (links,
 buttons, fields) keeps its own pointer behavior and never starts a drag.
 
-Out of scope: column reordering, WIP limits, per-card locks, swimlanes, virtualization,
+Out of scope: swimlanes, virtualization,
 vertical page auto-scroll while dragging, cross-board dragging. Hundreds of cards per board are fine; every
 card renders a small menu.
 
@@ -98,4 +98,48 @@ Highlight for the drop marker and dragged card.
 
 Pure core (`core/kanban.ts`): ID validation, move requests with clamping, immutable apply, insert
 index and column hit testing. Angular binds pointer capture on the card, signals and OnPush, menus
-from `@vadem/ui/menu`; no document listeners, timers, CDK or runtime dependencies.
+from `@vadem/ui/menu`; no document listeners, CDK or runtime dependencies.
+
+## Column order, limits and locks
+
+Status: experimental. The existing card API remains stable.
+
+### Column order
+
+`reorderColumns` (boolean, default false) adds a menu button named for each column to its header.
+Move earlier and Move later follow array order, so earlier is toward the right in RTL.
+Unavailable directions have `aria-disabled`. The keyboard contract matches the card menu.
+The board emits `columnMove` with `{ columnId, fromIndex, toIndex, method: 'menu' | 'pointer' }`
+using zero-based indices in the original and resulting order respectively. The existing status
+region announces the title, the same action label and the new one-based position and total.
+Focus returns to the moved header's button after the application renders that order.
+
+Drag the header with the card lift threshold, touch hold, capture, ghost, cancellation,
+edge scrolling and click suppression. Interactive header content including links is excluded
+even on touch. The column under the pointer gives the final index. The source section has
+`data-dragging` and the destination shows a logical `data-drop="before"` or `"after"` line.
+Columns settle with the card motion tokens and respect reduced motion.
+
+The application can apply the request with `vdKanbanApplyColumnMove(columns, move)`.
+This preserves all column objects and returns the original array for invalid indices, a stale
+source ID or index, a no-op or an attempt to displace a locked column.
+
+### Capacity
+
+A column's optional `limit` accepts non-negative integers including zero. Ignore all other values.
+Display count / limit with a localized plural-aware spoken equivalent. At capacity the section
+has `data-limit="reached"` and a bold count. Above capacity use `data-limit="exceeded"` and
+the danger text color. The numbers themselves ("5 / 4") carry the state without color.
+
+`enforceLimits` (boolean, default false) prevents incoming moves to either state.
+The Move to item has `aria-disabled` and a reason in its accessible name. No drop marker
+or request is produced for that destination. Reordering within the column remains available.
+The application owns validation when applying deferred moves.
+
+### Locks
+
+A card with `locked: true` keeps its interactive content and replaces its Move button with
+a labelled lock icon. It cannot be lifted or moved, but other cards can move around it.
+A column with `locked: true` includes the lock in its accessible name, locks all its cards
+and refuses incoming moves. Its header menu button, if present, is disabled. Its index is fixed
+so other columns cannot move across it. Lock rules apply independently of capacity.

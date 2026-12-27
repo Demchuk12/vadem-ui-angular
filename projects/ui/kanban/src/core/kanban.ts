@@ -4,12 +4,69 @@ export interface VdKanbanCardData {
   readonly id: string;
   /** Plain text used in announcements and the move menu's accessible name. */
   readonly label: string;
+  readonly locked?: boolean;
 }
 
 export interface VdKanbanColumn<T extends VdKanbanCardData = VdKanbanCardData> {
   readonly id: string;
   readonly title: string;
   readonly cards: readonly T[];
+  readonly limit?: number;
+  readonly locked?: boolean;
+}
+
+export interface VdKanbanColumnMove {
+  readonly columnId: string;
+  readonly fromIndex: number;
+  readonly toIndex: number;
+  readonly method: 'menu' | 'pointer';
+}
+
+export function vdKanbanLimit({ limit }: VdKanbanColumn) {
+  return limit !== undefined && Number.isInteger(limit) && limit >= 0 ? limit : null;
+}
+
+export function vdKanbanLimitState(column: VdKanbanColumn) {
+  const limit = vdKanbanLimit(column);
+  if (limit === null || column.cards.length < limit) return null;
+  return column.cards.length === limit ? 'reached' : 'exceeded';
+}
+
+export function vdKanbanBlocked(target: VdKanbanColumn, enforce: boolean) {
+  if (target.locked) return 'locked';
+  return enforce && vdKanbanLimitState(target) ? 'full' : null;
+}
+
+/** A locked column stays at its index, so neighbours cannot shift it either. */
+export function vdKanbanCanReorder(
+  columns: readonly VdKanbanColumn[],
+  from: number,
+  to: number,
+): boolean {
+  if (
+    !Number.isInteger(from) ||
+    !Number.isInteger(to) ||
+    !columns[from] ||
+    !columns[to] ||
+    from === to
+  )
+    return false;
+  for (let i = Math.min(from, to); i <= Math.max(from, to); i++) {
+    if (columns[i].locked) return false;
+  }
+  return true;
+}
+
+export function vdKanbanApplyColumnMove<C extends VdKanbanColumn>(
+  columns: readonly C[],
+  { columnId, fromIndex, toIndex }: VdKanbanColumnMove,
+): readonly C[] {
+  if (columns[fromIndex]?.id !== columnId || !vdKanbanCanReorder(columns, fromIndex, toIndex))
+    return columns;
+  const next = [...columns];
+  next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, columns[fromIndex]);
+  return next;
 }
 
 /** A requested move. `toIndex` is the card's index in the target column after the move. */
@@ -62,10 +119,18 @@ export function vdKanbanMoveRequest(
   cardId: string,
   to: VdKanbanPosition,
   method: VdKanbanMove['method'],
+  enforceLimits = false,
 ): VdKanbanMove | null {
   const from = vdKanbanFind(columns, cardId);
   const target = columns.find((column) => column.id === to.columnId);
   if (!from || !target || !Number.isInteger(to.index)) return null;
+  const source = columns.find((column) => column.id === from.columnId)!;
+  if (
+    source.locked ||
+    source.cards[from.index].locked ||
+    (source !== target && vdKanbanBlocked(target, enforceLimits))
+  )
+    return null;
   const size = target.cards.length - (target.id === from.columnId ? 1 : 0);
   const index = Math.max(0, Math.min(to.index, size));
   if (target.id === from.columnId && index === from.index) return null;
@@ -88,8 +153,11 @@ export function vdKanbanApplyMove<T extends VdKanbanCardData, C extends VdKanban
   move: Pick<VdKanbanMove, 'cardId' | 'toColumnId' | 'toIndex'>,
 ): readonly C[] {
   const from = vdKanbanFind(columns, move.cardId);
-  if (!from || !columns.some((column) => column.id === move.toColumnId)) return columns;
-  const card = columns.find((column) => column.id === from.columnId)!.cards[from.index];
+  if (!from) return columns;
+  const source = columns.find((column) => column.id === from.columnId)!;
+  const target = columns.find((column) => column.id === move.toColumnId);
+  const card = source.cards[from.index];
+  if (!target || source.locked || target.locked || card.locked) return columns;
   return columns.map((column) => {
     if (column.id !== from.columnId && column.id !== move.toColumnId) return column;
     const cards = column.cards.filter((c) => c.id !== move.cardId);

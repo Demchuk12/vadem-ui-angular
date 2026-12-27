@@ -3,7 +3,13 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { VdAvatar } from '@vadem/ui/avatar';
 import { VdBadge } from '@vadem/ui/badge';
 import { VdChoice } from '@vadem/ui/field';
-import { VD_KANBAN, VdKanbanColumn, VdKanbanMove, vdKanbanApplyMove } from '@vadem/ui/kanban';
+import {
+  VD_KANBAN,
+  VdKanbanColumn,
+  VdKanbanMove,
+  vdKanbanApplyColumnMove,
+  vdKanbanApplyMove,
+} from '@vadem/ui/kanban';
 import { VdSwitch } from '@vadem/ui/switch';
 import { DemoUkrainian } from '../shell/ukrainian';
 
@@ -180,6 +186,43 @@ const RTL: VdKanbanColumn[] = [
         <vd-kanban label="لوحة" [columns]="rtl()" (cardMove)="rtl.set(apply(rtl(), $event))" />
       </div>
     </section>
+
+    <section lang="uk" class="demo-section" aria-labelledby="editorial">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">Експериментальні можливості</p>
+        <h2 id="editorial">Редакційний план</h2>
+        <p>
+          Змініть порядок колонок через меню або перетягніть заголовок. Замок позначає фіксовані
+          завдання й колонки.
+        </p>
+      </div>
+      <label vdChoice class="demo-kanban-toggle">
+        <input type="checkbox" vdSwitch [checked]="enforce()" (change)="enforce.set(!enforce())" />
+        Не додавати картки понад ліміт
+      </label>
+      <vd-kanban
+        lang="uk"
+        label="Редакційний план"
+        reorderColumns
+        [enforceLimits]="enforce()"
+        [columns]="editorial()"
+        (columnMove)="editorial.set(applyColumn(editorial(), $event))"
+        (cardMove)="editorial.set(apply(editorial(), $event))"
+      >
+        <ng-template vdKanbanColumnHeader let-column>
+          @if (column.id === 'draft') {
+            <a href="kanban#editorial">До початку плану</a>
+          }
+        </ng-template>
+        <ng-template vdKanbanCard let-card>
+          @if (card.id === 'guide') {
+            <a href="kanban#editorial">{{ card.label }}</a>
+          } @else {
+            {{ card.label }}
+          }
+        </ng-template>
+      </vd-kanban>
+    </section>
   `,
   styles: `
     .demo-kanban-toggle {
@@ -215,6 +258,35 @@ const RTL: VdKanbanColumn[] = [
   `,
 })
 export default class KanbanPage {
+  protected readonly enforce = signal(true);
+  protected readonly applyColumn = vdKanbanApplyColumnMove;
+  protected readonly editorial = signal<readonly VdKanbanColumn[]>([
+    {
+      id: 'draft',
+      title: 'Чернетки',
+      limit: 4,
+      cards: [
+        { id: 'guide', label: 'Стиль редакції', locked: true },
+        { id: 'news', label: 'Новини міста' },
+      ],
+    },
+    {
+      id: 'review',
+      title: 'На перевірці',
+      limit: 2,
+      cards: [
+        { id: 'report', label: 'Репортаж' },
+        { id: 'reviewer', label: 'Огляд тижня' },
+      ],
+    },
+    { id: 'ready', title: 'До друку', limit: 0, cards: [{ id: 'issue', label: 'Зимовий випуск' }] },
+    {
+      id: 'archive',
+      title: 'Архів',
+      locked: true,
+      cards: [{ id: 'summer', label: 'Літній випуск' }],
+    },
+  ]);
   protected readonly deals = signal<readonly VdKanbanColumn<Deal>[]>(DEALS);
   protected readonly simple = signal<readonly VdKanbanColumn[]>(SIMPLE);
   protected readonly rtl = signal<readonly VdKanbanColumn[]>(RTL);
