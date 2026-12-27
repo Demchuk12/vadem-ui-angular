@@ -436,6 +436,7 @@ export const CATALOG: Record<
   forms: [
     { name: 'Button', route: 'button' },
     { name: 'Input', route: 'input' },
+    { name: 'Input mask', route: 'input-mask', experimental: true },
     { name: 'Search input', route: 'search-input' },
     { name: 'Password input', route: 'password-input' },
     { name: 'Number input', route: 'number-input' },
@@ -468,6 +469,7 @@ export const CATALOG: Record<
   overlays: [
     { name: 'Dialog', route: 'dialog' },
     { name: 'Alert dialog', route: 'alert-dialog' },
+    { name: 'Hover card', route: 'hover-card', experimental: true },
     { name: 'Popover', route: 'popover' },
     { name: 'Tooltip', route: 'tooltip', experimental: true },
     { name: 'Menu', route: 'menu' },
@@ -480,6 +482,7 @@ export const CATALOG: Record<
     { name: 'Page header', route: 'page-header', experimental: true },
     { name: 'Tab bar', route: 'tab-bar', experimental: true },
     { name: 'Sidebar', route: 'sidebar' },
+    { name: 'Table of contents', route: 'table-of-contents', experimental: true },
     { name: 'Navigation list', route: 'navigation-list' },
     { name: 'Tabs', route: 'tabs' },
     { name: 'Breadcrumbs', route: 'breadcrumbs' },
@@ -493,6 +496,7 @@ export const CATALOG: Record<
   ],
   data: [
     { name: 'Item list', route: 'item-list', experimental: true },
+    { name: 'Notification list', route: 'notification-list', experimental: true },
     { name: 'Table & Bulk bar', route: 'table' },
     { name: 'Schedule', route: 'schedule' },
     { name: 'Kanban', route: 'kanban' },
@@ -507,6 +511,7 @@ export const CATALOG: Record<
     { name: 'Skeleton', route: 'skeleton' },
     { name: 'Empty state', route: 'empty-state' },
     { name: 'Upload list', route: 'upload-list', experimental: true },
+    { name: 'Gallery', route: 'gallery', experimental: true },
     { name: 'File preview', route: 'file-preview', experimental: true },
     { name: 'File size', route: 'file-size' },
     { name: 'Relative time', route: 'relative-time' },

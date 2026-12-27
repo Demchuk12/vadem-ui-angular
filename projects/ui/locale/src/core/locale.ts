@@ -134,6 +134,25 @@ export interface VdLocale {
     canceledText: (card: string) => string;
   };
   kbd: { thenLabel: string };
+  tableOfContents?: { label: string };
+  gallery?: {
+    title: string;
+    closeLabel: string;
+    previousLabel: string;
+    nextLabel: string;
+    loadingText: string;
+    errorText: string;
+    positionText: (position: number, total: number) => string;
+  };
+  notificationList?: {
+    title: string;
+    unreadText: (count: number) => string;
+    markAllReadLabel: string;
+    markReadLabel: (title: string) => string;
+    markUnreadLabel: (title: string) => string;
+    emptyText: string;
+    loadingText: string;
+  };
   navigationList: { label: string };
   numberInput: { decreaseLabel: string; increaseLabel: string };
   pagination: {
@@ -393,6 +412,26 @@ export const vdLocaleEn: VdLocale = {
     canceledText: (card) => `Move canceled: ${card}.`,
   },
   kbd: { thenLabel: 'then' },
+  tableOfContents: { label: 'On this page' },
+  gallery: {
+    title: 'Image gallery',
+    closeLabel: 'Close',
+    previousLabel: 'Previous image',
+    nextLabel: 'Next image',
+    loadingText: 'Loading image…',
+    errorText: 'Could not load the image.',
+    positionText: (position, total) => `${position} of ${total}`,
+  },
+  notificationList: {
+    title: 'Notifications',
+    unreadText: (count) =>
+      count === 0 ? 'No unread' : vdPlural('en', count, { one: '# unread', other: '# unread' }),
+    markAllReadLabel: 'Mark all as read',
+    markReadLabel: (title) => `Mark ${title} as read`,
+    markUnreadLabel: (title) => `Mark ${title} as unread`,
+    emptyText: 'No notifications.',
+    loadingText: 'Loading notifications…',
+  },
   navigationList: { label: 'Navigation' },
   numberInput: { decreaseLabel: 'Decrease value', increaseLabel: 'Increase value' },
   pagination: {
@@ -674,6 +713,33 @@ export const vdLocaleUk: VdLocale = {
     canceledText: (card) => `Переміщення скасовано: ${card}.`,
   },
   kbd: { thenLabel: 'потім' },
+  tableOfContents: { label: 'На цій сторінці' },
+  gallery: {
+    title: 'Галерея зображень',
+    closeLabel: 'Закрити',
+    previousLabel: 'Попереднє зображення',
+    nextLabel: 'Наступне зображення',
+    loadingText: 'Завантаження зображення…',
+    errorText: 'Не вдалося завантажити зображення.',
+    positionText: (position, total) => vdPlural('uk', total, { other: `${position} із #` }),
+  },
+  notificationList: {
+    title: 'Сповіщення',
+    unreadText: (count) =>
+      count === 0
+        ? 'Немає непрочитаних'
+        : vdPlural('uk', count, {
+            one: '# непрочитане',
+            few: '# непрочитані',
+            many: '# непрочитаних',
+            other: '# непрочитаних',
+          }),
+    markAllReadLabel: 'Позначити всі як прочитані',
+    markReadLabel: (title) => `Позначити «${title}» як прочитане`,
+    markUnreadLabel: (title) => `Позначити «${title}» як непрочитане`,
+    emptyText: 'Сповіщень немає.',
+    loadingText: 'Завантаження сповіщень…',
+  },
   navigationList: { label: 'Навігація' },
   numberInput: { decreaseLabel: 'Зменшити значення', increaseLabel: 'Збільшити значення' },
   pagination: {

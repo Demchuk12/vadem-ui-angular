@@ -44,9 +44,9 @@ test('desktop sidebar reveals the active route without moving the page', async (
 
   await active.focus();
   await page.keyboard.press('Shift+Tab');
-  await expect(nav.getByRole('link', { name: 'Alert dialog', exact: true })).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'Hover card', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/alert-dialog$/);
+  await expect(page).toHaveURL(/\/hover-card$/);
 });
 
 for (const dir of ['ltr', 'rtl']) {

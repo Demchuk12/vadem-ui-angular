@@ -1,0 +1,1 @@
+export { VdGallery } from './gallery';

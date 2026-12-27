@@ -2351,3 +2351,6 @@ its own pace.
 - A new component needs a common use case, not an application that is blocked without it. The
   definition of done does not change, and new components ship as `experimental`.
 - Upgrading the applications is separate work, started only when the owner asks for it.
+- The budget for all modules together rises from 170,000 to 190,000 bytes: 1.2 adds five entry points.
+  An application loads only the entry points it imports, so the budgets for one module and for the
+  styles, which every application pays for, stay as they were.

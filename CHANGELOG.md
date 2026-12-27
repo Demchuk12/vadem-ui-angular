@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 - 2026-12-27
+
+New components for common screens. All of them are experimental.
+
+### Added
+
+- Hover card (`@vadem/ui/hover-card`): a preview of what a link leads to, on hover or keyboard focus.
+- Table of contents (`@vadem/ui/table-of-contents`): links to the headings of a page, with the
+  section being read marked.
+- Gallery (`@vadem/ui/gallery`): image thumbnails and a full-screen viewer with keyboard and swipe.
+- Input mask (`@vadem/ui/input-mask`): `vdMask` formats a native text field, such as a phone number,
+  and `vdUnmask()` returns only the characters the user entered.
+- Notification list (`@vadem/ui/notification-list`): the content of a notification center, with
+  unread markers and "Mark all as read".
+
 ## 1.1.0 - 2026-12-26
 
 Everything below is additive and experimental: see `docs/COMPATIBILITY.md` for what that status means.

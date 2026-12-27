@@ -5,6 +5,31 @@ const OPTIONS = '<vd-option value="a">One</vd-option><vd-option value="b">Two</v
 // [entry points, template, text or markup the server HTML must contain]
 export const EXAMPLES = [
   [
+    ['hover-card'],
+    '<a href="/profile" [vdHoverCardTrigger]="p">Profile</a><div vdHoverCard #p="vdHoverCard">Preview</div>',
+    /popover="manual".*Preview/,
+  ],
+  [
+    ['table-of-contents'],
+    `<vd-table-of-contents [items]="[{id:'start',label:'Start'}]" />`,
+    /^(?![\s\S]*aria-current)[\s\S]*#start"/,
+  ],
+  [
+    ['gallery'],
+    `<vd-gallery [items]="[{src:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',alt:'Mountain'}]" />`,
+    /data:image\/gif.*Mountain/,
+  ],
+  [
+    ['input', 'input-mask'],
+    '<input vdInput vdMask="+38 (000) 000-00-00" type="tel" />',
+    /type="tel".*class="vd-input"/,
+  ],
+  [
+    ['notification-list'],
+    `<vd-notification-list [items]="[{id:'1',title:'New message',date:'2026-01-10T09:00:00Z'}]" />`,
+    /Notifications.*New message/,
+  ],
+  [
     ['item-list'],
     '<ul vdItemList><li vdItem unread><a vdItemTitle vdItemLink href="/">Inbox</a></li></ul>',
     /Inbox.*aria-label="Unread"/,

@@ -1,0 +1,21 @@
+@layer vd.components {
+  .vd-hover-card:popover-open {
+    display: grid;
+    gap: var(--vd-space-2);
+  }
+
+  @media (width < 24rem) {
+    .vd-hover-card.vd-popover[data-placement] {
+      position-area: block-end span-all;
+      position-try-fallbacks: flip-block;
+      justify-self: center;
+      margin: 0;
+      margin-block-start: var(--vd-popover-offset);
+    }
+
+    .vd-hover-card.vd-popover[data-placement='top'] {
+      position-area: block-start span-all;
+      margin-block: 0 var(--vd-popover-offset);
+    }
+  }
+}
