@@ -151,8 +151,8 @@ export const EXAMPLES = [
   ],
   [
     ['kanban', 'schedule', 'reorder-list'],
-    '<vd-kanban [columns]="[]" /><vd-schedule [events]="[]" date="2026-10-20" /><vd-reorder-list [items]="[]" />',
-    'vd-schedule',
+    `<vd-kanban [columns]="[]" /><vd-schedule [events]="[]" date="2026-10-20" /><vd-schedule view="day" date="2026-10-20" selectable [resources]="[{id:'a',title:'Olena'}]" [events]="[{id:'1',title:'Call',start:'2026-10-20T09:00',end:'2026-10-20T10:00'}]" /><vd-reorder-list [items]="[]" />`,
+    /vd-schedule[\s\S]*Olena[\s\S]*Unassigned/,
   ],
   [
     ['menu'],

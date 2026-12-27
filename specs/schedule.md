@@ -52,6 +52,8 @@ end, allDay, kind: 'move' | 'resize' })` after a drag. The schedule never edits 
   (`role=region`, focusable) with hour lines. Overlapping events share the column width (each
   cluster gets the fewest columns). Events beyond the visible hours are clipped with square
   corners. The now line marks `now` on its day.
+- The month table, the agenda and the time grid region are named "label, period", so several
+  schedules on one page stay distinguishable: give each its own `label`.
 - In a narrow week view, the time grid scrolls in both directions with the dates pinned
   above the events and the hour labels pinned at the inline start. The selected day starts in view.
 - Agenda: days with events are grouped under a date and a today cue. Each button shows the
@@ -87,14 +89,68 @@ replacing `events` cancel. The click after a drag or a canceled drag is suppress
 
 `--vd-schedule-gap`, `-border`, `-bg`, `-muted`, `-radius` (radius-surface), `-cell-height`
 (7rem), `-hour-height` (3rem), `-gutter` (3.5rem), `-max-height` (36rem), `-agenda-time` (9rem),
-`-event-radius`, `-today-bg`/`-today-fg` (action), `-now` (danger), `-now-size`, `-marker`
-(focus). Event colours map to the semantic subtle/solid pairs like Badge. Forced colors: system
-borders for events, Highlight for today and the now line.
+`-resource-width` (11rem; 10rem under 36rem), `-event-radius`, `-today-bg`/`-today-fg` (action),
+`-now` (danger), `-now-size`, `-marker` (focus). Event colours map to the semantic subtle/solid
+pairs like Badge. Forced colors: system borders for events, Highlight for today, previews,
+dragged items and the now line.
 
 ## Adapter notes
 
 Pure core (`core/schedule.ts`, no Angular, no other entry points): parsing, validation, view
-ranges, period steps, overlap layout, move/resize/apply. Angular renders views with signals and
-OnPush, binds pointer capture on events and reads date helpers from `@vadem/ui/calendar`. No
-timers, document listeners, CDK or runtime dependencies. Recurrence, time zones, resource
-columns, touch dragging and drag-to-create are out of scope.
+ranges, period steps, resource columns, overlap layout, hit testing, range selection, touch
+move/resize thresholds, edge auto-scroll, move/resize/apply. Angular renders views with signals
+and OnPush, handles pointer interactions in a dedicated helper (`schedule-pointer.ts`) and reads
+date helpers from `@vadem/ui/calendar`. No document listeners, CDK or runtime dependencies.
+Recurrence and time zones are out of scope.
+
+## Resources, touch dragging and drag-to-create
+
+Status: experimental. The existing schedule API remains stable; without the new inputs behavior,
+markup and emitted payloads stay unchanged.
+
+### Resources
+
+- `resources`: `readonly { id: string; title: string }[]` (default `[]`). Events accept an
+  optional `resourceId?: string`. `unassignedText` (string, default `locale: schedule.unassignedText`,
+  falling back to English "Unassigned") labels the unassigned column and events.
+- Duplicate or empty resource IDs put the schedule into the invalid state, like event IDs.
+- Resources change the **day** view only: one column per resource in the given order instead of the
+  single day column, plus a final unassigned column shown only when the shown day has events without
+  a known resource. Month, week and agenda keep their layouts, and every event's accessible name
+  includes its resource title (or `unassignedText`) whenever `resources` is non-empty.
+- Each resource column has a non-interactive header with the resource title, its own all-day cell,
+  independent overlap layout, and a shared now line across all columns. Columns keep a minimum width
+  (`--vd-schedule-resource-width`) and the grid scrolls horizontally with the hour labels and
+  headers pinned, like the narrow week view.
+- Dragging sideways moves an event between resources (timed blocks and all-day chips).
+  `VdScheduleEventChange` and `VdScheduleSlot` include an optional `resourceId` (`string` or `null`
+  for unassigned) only when resources are in use in the day view. `vdScheduleApplyChange` applies
+  it (clearing `resourceId` for `null`) and leaves `resourceId` untouched when omitted.
+
+### Touch dragging
+
+- Holding still on an event for 400 ms lifts it (move, or resize from the bottom edge), using the
+  same threshold and slop as Kanban; moving earlier scrolls normally.
+- While lifted, page and grid scrolling under the finger are prevented; resting near the edges of
+  the scroll region auto-scrolls in the scrollable axes (respecting RTL and pinned gutters).
+- Native long-press context menus and text selection are suppressed on events. A short tap still
+  activates (`eventActivate`). Escape, `pointercancel`, `lostpointercapture`, a second finger or
+  replacing `events` cancel.
+- The touch resize edge offers up to a 44px hit target without visually enlarging the handle or
+  covering short events: blocks under 44px high can only be moved.
+- Applies everywhere mouse dragging works: week and day timed blocks, all-day chips and month chips.
+
+### Create by dragging
+
+- `selectable` (boolean, default `false`) enables dragging vertically on empty time in week and day
+  views to emit `slotSelect({ date, start, end, resourceId? })` with `"HH:mm"` snapped to
+  `slotMinutes` (`"24:00"` is the end of the day; `resourceId` is present only when resources are
+  in use in day view).
+- Dragging draws a dashed preview showing the snapped time range (`data-state="selecting"` on the
+  host) and emits on release. A press without movement stays `slotActivate`. Dragging upwards works,
+  minimum duration is one slot, and the range stays within the starting day, resource and visible
+  hours.
+- Mouse/pen starts after 4px; touch starts after the 400 ms hold. Escape, `pointercancel`,
+  `lostpointercapture` and a second finger cancel without emitting.
+- Keyboard alternative: the application's own event-creation form opened from a toolbar action or
+  the day button.

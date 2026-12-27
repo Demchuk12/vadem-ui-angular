@@ -215,6 +215,8 @@ export interface VdLocale {
     eventsText: (count: number) => string;
     changedText: (title: string, when: string) => string;
     canceledText: (title: string) => string;
+    /** Column header and label for events without a known resource (optional, falls back to English). */
+    unassignedText?: string;
   };
   searchInput: { clearLabel: string; loadingLabel: string };
   select: { emptyText: string; loadingText: string };
@@ -519,6 +521,7 @@ export const vdLocaleEn: VdLocale = {
     eventsText: (count) => vdPlural('en', count, { one: '# event', other: '# events' }),
     changedText: (title, when) => `${title} moved to ${when}.`,
     canceledText: (title) => `Change canceled: ${title}.`,
+    unassignedText: 'Unassigned',
   },
   searchInput: { clearLabel: 'Clear search', loadingLabel: 'Searching' },
   select: { emptyText: 'No options', loadingText: 'Loading…' },
@@ -859,6 +862,7 @@ export const vdLocaleUk: VdLocale = {
       vdPlural('uk', count, { one: '# подія', few: '# події', many: '# подій', other: '# події' }),
     changedText: (title, when) => `${title}: перенесено на ${when}.`,
     canceledText: (title) => `Зміну скасовано: ${title}.`,
+    unassignedText: 'Без призначення',
   },
   searchInput: { clearLabel: 'Очистити пошук', loadingLabel: 'Пошук' },
   select: { emptyText: 'Немає варіантів', loadingText: 'Завантаження…' },

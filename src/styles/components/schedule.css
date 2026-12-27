@@ -11,6 +11,7 @@
     --vd-schedule-gutter: 3.5rem;
     --vd-schedule-max-height: 36rem;
     --vd-schedule-agenda-time: 9rem;
+    --vd-schedule-resource-width: 11rem;
     --vd-schedule-now-size: var(--vd-space-0-5);
     --vd-schedule-event-radius: var(--vd-radius-sm);
     --vd-schedule-today-bg: var(--vd-color-action);
@@ -22,7 +23,7 @@
     gap: var(--vd-schedule-gap);
     min-inline-size: 0;
     color: var(--vd-color-text);
-    container-type: inline-size;
+    container: vd-schedule / inline-size;
   }
 
   /* ------------------------------------------------------------- toolbar */
@@ -107,6 +108,9 @@
     line-height: var(--vd-leading-snug);
     text-align: start;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .vd-schedule__event {
@@ -150,10 +154,26 @@
   [data-dragging].vd-schedule__event,
   [data-dragging].vd-schedule__block {
     opacity: var(--vd-opacity-disabled);
+    outline: var(--vd-focus-ring-width) dashed var(--vd-schedule-marker);
+    outline-offset: calc(-1 * var(--vd-focus-ring-width));
   }
 
   .vd-schedule[data-state='dragging'] {
     cursor: grabbing;
+    touch-action: none;
+  }
+
+  .vd-schedule[data-state='selecting'] {
+    cursor: ns-resize;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .vd-schedule[data-selectable] .vd-schedule__column {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* ---------------------------------------------------------------- month */
@@ -392,9 +412,30 @@
   }
 
   @media (hover: hover) {
-    .vd-schedule__colhead:hover {
+    button.vd-schedule__colhead:hover {
       background: var(--vd-color-action-subtle);
     }
+  }
+
+  .vd-schedule__resource {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: var(--vd-space-2);
+    font-size: var(--vd-text-sm);
+    font-weight: var(--vd-weight-semibold);
+    text-align: center;
+    cursor: default;
+  }
+
+  .vd-schedule__resource[data-unassigned] {
+    color: var(--vd-schedule-muted);
+  }
+
+  .vd-schedule__resource-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .vd-schedule__weekday {
@@ -603,6 +644,36 @@
     cursor: ns-resize;
   }
 
+  @media (pointer: coarse) {
+    .vd-schedule__resize {
+      block-size: calc(50% - var(--vd-space-0-5));
+    }
+
+    @container schedule-block (height < 2.75rem) {
+      .vd-schedule__resize {
+        display: none;
+      }
+    }
+
+    @container schedule-block (height >= 5.5rem) {
+      .vd-schedule__resize {
+        block-size: calc(var(--vd-space-10) + var(--vd-space-1));
+      }
+    }
+
+    @container schedule-day-event (height < 2.75rem) {
+      .vd-schedule__resize {
+        display: none;
+      }
+    }
+
+    @container schedule-day-event (height >= 5.5rem) {
+      .vd-schedule__resize {
+        block-size: calc(var(--vd-space-10) + var(--vd-space-1));
+      }
+    }
+  }
+
   .vd-schedule__preview {
     position: absolute;
     inset-inline: 0;
@@ -611,6 +682,7 @@
     padding: var(--vd-space-1) var(--vd-space-2);
     border: var(--vd-focus-ring-width) dashed var(--vd-schedule-marker);
     border-radius: var(--vd-schedule-event-radius);
+    background: color-mix(in oklch, var(--vd-schedule-marker) 12%, transparent);
     color: var(--vd-schedule-marker);
     font-size: var(--vd-text-xs);
     font-variant-numeric: tabular-nums;
@@ -639,12 +711,65 @@
     translate: 0 -50%;
   }
 
+  .vd-schedule__now[data-continuation]::before {
+    display: none;
+  }
+
+  .vd-schedule__timegrid[data-resources] {
+    --vd-schedule-columns: var(--vd-schedule-gutter)
+      repeat(var(--vd-schedule-days), minmax(var(--vd-schedule-resource-width), 1fr));
+    --vd-schedule-track-width: calc(
+      var(--vd-schedule-gutter) + var(--vd-schedule-days) * var(--vd-schedule-resource-width)
+    );
+    max-block-size: var(--vd-schedule-max-height);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .vd-schedule__timegrid[data-resources] .vd-schedule__days-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    min-inline-size: var(--vd-schedule-track-width);
+    background: var(--vd-schedule-bg);
+  }
+
+  .vd-schedule__timegrid[data-resources] .vd-schedule__scroll {
+    min-inline-size: var(--vd-schedule-track-width);
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .vd-schedule__timegrid[data-resources] :is(.vd-schedule__gutter, .vd-schedule__hours) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 4;
+    background: var(--vd-schedule-bg);
+    border-inline-end: var(--vd-border-width) solid var(--vd-schedule-border);
+  }
+
+  .vd-schedule__timegrid[data-resources]
+    :is(.vd-schedule__colhead, .vd-schedule__allday-cell, .vd-schedule__column):nth-child(2) {
+    border-inline-start: 0;
+  }
+
+  .vd-schedule__timegrid[data-resources] .vd-schedule__allday-label {
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+  }
+
+  .vd-schedule__timegrid[data-resources]:focus-visible {
+    outline: var(--vd-focus-ring-width) solid var(--vd-color-focus);
+    outline-offset: calc(-1 * var(--vd-focus-ring-width));
+  }
+
   .vd-schedule__day-count {
     display: none;
   }
 
   /* Narrow month: keep the date and event count in one touch target. */
-  @container (width < 36rem) {
+  @container vd-schedule (width < 36rem) {
     .vd-schedule__chips {
       display: none;
     }
@@ -705,7 +830,7 @@
     }
   }
 
-  @container (width < 36rem) {
+  @container vd-schedule (width < 36rem) {
     .vd-schedule__title {
       flex-basis: 100%;
       margin-inline-start: 0;
@@ -723,6 +848,10 @@
     /* Give short events a usable target without stretching them across neighboring slots. */
     .vd-schedule__timegrid[data-view='day'] {
       --vd-schedule-hour-height: var(--vd-space-24);
+    }
+
+    .vd-schedule__timegrid[data-resources] {
+      --vd-schedule-resource-width: calc(var(--vd-space-24) + var(--vd-space-16));
     }
 
     .vd-schedule__timegrid[data-view='day'] .vd-schedule__block {
@@ -745,7 +874,7 @@
     }
   }
 
-  @container (width < 36rem) {
+  @container vd-schedule (width < 36rem) {
     .vd-schedule__timegrid[data-view='week'] {
       --vd-schedule-week-day: calc(var(--vd-space-24) + var(--vd-space-8));
       --vd-schedule-columns: var(--vd-schedule-gutter)
@@ -804,7 +933,7 @@
   }
 
   /* Keep the whole title readable in narrow containers. */
-  @container (width < 40rem) {
+  @container vd-schedule (width < 40rem) {
     .vd-schedule__agenda-event {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--vd-space-1);
@@ -836,7 +965,7 @@
       border: var(--vd-border-width) solid CanvasText;
       border-inline-start-width: var(--vd-space-1);
     }
-    @container (width >= 36rem) {
+    @container vd-schedule (width >= 36rem) {
       .vd-schedule__day[aria-current='date'] {
         outline: var(--vd-border-width) solid Highlight;
       }
@@ -844,6 +973,15 @@
     .vd-schedule__now,
     .vd-schedule__now::before {
       background: Highlight;
+    }
+    .vd-schedule__preview {
+      border-color: Highlight;
+      background: Canvas;
+      color: CanvasText;
+    }
+    [data-dragging].vd-schedule__event,
+    [data-dragging].vd-schedule__block {
+      outline-color: Highlight;
     }
   }
 }

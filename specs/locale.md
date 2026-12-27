@@ -46,6 +46,9 @@ Optional chart entries for experimental `vd-heatmap` and `vd-scatter-chart` also
 individually to English: `chart.rowLabel` (heatmap table row header), `chart.seriesLabel`,
 `chart.pointLabel`, `chart.xLabel`, and `chart.yLabel` (scatter table headers and default axis names).
 
+Experimental schedule resources add optional `schedule.unassignedText` (falls back to English
+"Unassigned"), used for the unassigned day-view column header and accessible event names.
+
 ## Adding a language
 
 Create a full `VdLocale` object; the type lists every required key, so a missing string is a

@@ -4,6 +4,8 @@ export {
   type VdScheduleColor,
   type VdScheduleEvent,
   type VdScheduleEventChange,
+  type VdScheduleResource,
+  type VdScheduleSlotSelect,
   type VdScheduleView,
   vdScheduleApplyChange,
 } from './core/schedule';

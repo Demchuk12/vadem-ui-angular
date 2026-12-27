@@ -19,10 +19,13 @@ import {
   VdSchedule,
   VdScheduleEvent,
   VdScheduleEventChange,
+  VdScheduleResource,
   VdScheduleSlot,
+  VdScheduleSlotSelect,
   VdScheduleView,
   vdScheduleApplyChange,
 } from '@vadem/ui/schedule';
+import { VdOption, VdSelect } from '@vadem/ui/select';
 import { VdSwitch } from '@vadem/ui/switch';
 import { VdTimeInput } from '@vadem/ui/time-input';
 import { VdToaster } from '@vadem/ui/toast';
@@ -126,6 +129,80 @@ const RTL_EVENTS: VdScheduleEvent[] = [
   },
 ];
 
+const RESOURCES: readonly VdScheduleResource[] = [
+  { id: 'olena', title: 'Олена Коваленко' },
+  { id: 'taras', title: 'Тарас Бондар' },
+  { id: 'room-a', title: 'Переговорна «Говерла»' },
+  { id: 'room-b', title: 'Зала «Карпати»' },
+];
+
+const RESOURCE_EVENTS: readonly VdScheduleEvent[] = [
+  {
+    id: 're1',
+    title: 'Короткий синк',
+    start: '2026-10-21T09:30',
+    end: '2026-10-21T10:00',
+    color: 'accent',
+    resourceId: 'olena',
+  },
+  {
+    id: 're2',
+    title: 'Переговори з клієнтом',
+    start: '2026-10-21T10:00',
+    end: '2026-10-21T12:00',
+    color: 'success',
+    resourceId: 'olena',
+  },
+  {
+    id: 're3',
+    title: 'Узгодження бюджету',
+    start: '2026-10-21T10:30',
+    end: '2026-10-21T11:30',
+    color: 'warning',
+    resourceId: 'olena',
+  },
+  {
+    id: 're4',
+    title: 'Технічне інтерв’ю',
+    start: '2026-10-21T10:00',
+    end: '2026-10-21T11:30',
+    color: 'info',
+    resourceId: 'taras',
+  },
+  {
+    id: 're5',
+    title: 'Демонстрація релізу',
+    start: '2026-10-21T13:00',
+    end: '2026-10-21T14:30',
+    color: 'accent',
+    resourceId: 'room-a',
+  },
+  {
+    id: 're6',
+    title: 'Відрядження',
+    start: '2026-10-21',
+    end: '2026-10-21',
+    allDay: true,
+    color: 'neutral',
+    resourceId: 'taras',
+  },
+  {
+    id: 're7',
+    title: 'Запит без відповідального',
+    start: '2026-10-21T11:00',
+    end: '2026-10-21T12:00',
+    color: 'danger',
+  },
+  {
+    id: 're8',
+    title: 'Чергування підтримки',
+    start: '2026-10-21',
+    end: '2026-10-21',
+    allDay: true,
+    color: 'info',
+  },
+];
+
 @Component({
   selector: 'demo-schedule',
   imports: [
@@ -140,6 +217,8 @@ const RTL_EVENTS: VdScheduleEvent[] = [
     VdSwitch,
     VdTimeInput,
     VD_DIALOG,
+    VdOption,
+    VdSelect,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -371,8 +450,111 @@ const RTL_EVENTS: VdScheduleEvent[] = [
         <vd-schedule locale="ar" view="week" date="2026-10-21" [events]="rtlEvents" />
       </div>
     </section>
+
+    <section lang="uk" class="demo-section" aria-labelledby="resources-demo">
+      <div class="demo-section__head">
+        <p class="vd-eyebrow">Експериментальні можливості · resources · touch · selectable</p>
+        <h2 id="resources-demo">Ресурси та створення перетягуванням</h2>
+        <p>
+          У денному вигляді кожен спеціаліст або кімната отримує окрему колонку. Перетягніть подію
+          вбік, щоб змінити ресурс, або протягніть по порожньому часу, щоб створити подію. З
+          клавіатури скористайтеся кнопкою «Нова подія».
+        </p>
+      </div>
+      <div class="resource-actions">
+        <button vdButton size="sm" variant="primary" type="button" (click)="openResourceCreate()">
+          Нова подія
+        </button>
+      </div>
+      <vd-schedule
+        lang="uk"
+        locale="uk"
+        label="Розклад ресурсів"
+        data-testid="schedule-resources"
+        now="2026-10-21T13:20"
+        selectable
+        [resources]="resources"
+        [events]="resourceEvents()"
+        [(view)]="resourceView"
+        [(date)]="resourceDate"
+        (eventActivate)="onResourceEventActivate($event)"
+        (slotActivate)="onResourceSlotActivate($event)"
+        (slotSelect)="onResourceSlotSelect($event)"
+        (eventChange)="onResourceEventChange($event)"
+      />
+      <dialog vdDialog size="sm" [(open)]="resourceDialogOpen">
+        <form (ngSubmit)="saveResourceEvent()" novalidate>
+          <header vdDialogHeader>
+            <h2 vdDialogTitle>Нова подія ресурсу</h2>
+          </header>
+          <div vdDialogBody class="event-form">
+            <vd-field label="Назва" [error]="resourceTitleError() || undefined">
+              <input
+                vdInput
+                #resourceTitleInput
+                type="text"
+                name="resourceEventTitle"
+                required
+                autocomplete="off"
+                placeholder="Наприклад, дзвінок із клієнтом"
+                [invalid]="!!resourceTitleError()"
+                [(ngModel)]="resourceDraftTitle"
+                (ngModelChange)="resourceTitleError.set('')"
+              />
+            </vd-field>
+            <vd-field label="Ресурс">
+              <vd-select [(value)]="resourceDraftId">
+                <vd-option value="">Без призначення</vd-option>
+                @for (res of resources; track res.id) {
+                  <vd-option [value]="res.id">{{ res.title }}</vd-option>
+                }
+              </vd-select>
+            </vd-field>
+            <div class="event-form__row">
+              <vd-field label="Час початку">
+                <input
+                  vdTimeInput
+                  type="time"
+                  name="resourceStartTime"
+                  hoursLabel="Год"
+                  minutesLabel="Хв"
+                  pickerLabel="Оберіть час початку"
+                  emptyLabel="Немає доступного часу"
+                  [(ngModel)]="resourceDraftStart"
+                />
+              </vd-field>
+              <vd-field label="Час кінця">
+                <input
+                  vdTimeInput
+                  type="time"
+                  name="resourceEndTime"
+                  hoursLabel="Год"
+                  minutesLabel="Хв"
+                  pickerLabel="Оберіть час кінця"
+                  emptyLabel="Немає доступного часу"
+                  [(ngModel)]="resourceDraftEnd"
+                />
+              </vd-field>
+            </div>
+          </div>
+          <footer vdDialogFooter>
+            <button vdButton variant="ghost" vdDialogClose type="button">Скасувати</button>
+            <button vdButton variant="primary" type="submit">Створити</button>
+          </footer>
+        </form>
+      </dialog>
+      <p lang="uk" class="demo-token" data-testid="schedule-resources-last">
+        {{ resourceLast() || 'Ще нічого не сталося' }}
+      </p>
+    </section>
   `,
   styles: `
+    .resource-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--vd-space-2);
+      margin-block-end: var(--vd-space-3);
+    }
     .event-details {
       display: grid;
       gap: var(--vd-space-3);
@@ -414,6 +596,19 @@ export default class SchedulePage {
   protected readonly events = signal<readonly VdScheduleEvent[]>(EVENTS);
   protected readonly eventsTextUk = vdLocaleUk.schedule.eventsText;
   protected readonly rtlEvents = RTL_EVENTS;
+  protected readonly resources = RESOURCES;
+  protected readonly resourceEvents = signal<readonly VdScheduleEvent[]>(RESOURCE_EVENTS);
+  protected readonly resourceView = signal<VdScheduleView>('day');
+  protected readonly resourceDate = signal<VdIsoDate>('2026-10-21');
+  protected readonly resourceLast = signal('');
+  protected readonly resourceDialogOpen = signal(false);
+  protected readonly resourceDraftTitle = signal('');
+  protected readonly resourceDraftId = signal<string | null>('olena');
+  protected readonly resourceDraftStart = signal('14:00');
+  protected readonly resourceDraftEnd = signal('15:00');
+  protected readonly resourceTitleError = signal('');
+  private readonly resourceTitleInput =
+    viewChild<ElementRef<HTMLInputElement>>('resourceTitleInput');
   protected readonly view = signal<VdScheduleView>('week');
   protected readonly date = signal('2026-10-21');
   protected readonly last = signal('');
@@ -653,6 +848,74 @@ export default class SchedulePage {
     const [h, m] = time.split(':').map(Number);
     const total = Math.min(h * 60 + m + 30, 23 * 60 + 59);
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  protected openResourceCreate(): void {
+    this.resourceDraftTitle.set('');
+    this.resourceDraftId.set('olena');
+    this.resourceDraftStart.set('14:00');
+    this.resourceDraftEnd.set('15:00');
+    this.resourceTitleError.set('');
+    this.resourceDialogOpen.set(true);
+    afterNextRender(() => this.resourceTitleInput()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  protected saveResourceEvent(): void {
+    const title = this.resourceDraftTitle().trim();
+    if (!title) {
+      this.resourceTitleError.set('Введіть назву події.');
+      return;
+    }
+    const date = this.resourceDate();
+    const resId = this.resourceDraftId();
+    const created: VdScheduleEvent = {
+      id: `res-${++this.serial}`,
+      title,
+      start: `${date}T${this.resourceDraftStart()}`,
+      end: `${date}T${this.resourceDraftEnd()}`,
+      color: 'accent',
+      ...(resId ? { resourceId: resId } : {}),
+    };
+    this.resourceEvents.set([...this.resourceEvents(), created]);
+    this.resourceLast.set(
+      `Створено формою: ${created.title} (${created.resourceId ?? 'unassigned'})`,
+    );
+    this.resourceDialogOpen.set(false);
+  }
+
+  protected onResourceEventActivate(event: VdScheduleEvent): void {
+    this.resourceLast.set(`Відкрито: ${event.title}`);
+  }
+
+  protected onResourceSlotActivate(slot: VdScheduleSlot): void {
+    const res = slot.resourceId === undefined ? '' : ` [${slot.resourceId ?? 'unassigned'}]`;
+    this.resourceLast.set(`slotActivate: ${slot.date} ${slot.time ?? 'all-day'}${res}`);
+  }
+
+  protected onResourceSlotSelect(sel: VdScheduleSlotSelect): void {
+    const endIso =
+      sel.end === '24:00'
+        ? `${new Date(Date.parse(sel.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10)}T00:00`
+        : `${sel.date}T${sel.end}`;
+    const created: VdScheduleEvent = {
+      id: `sel-${++this.serial}`,
+      title: 'Обраний слот',
+      start: `${sel.date}T${sel.start}`,
+      end: endIso,
+      color: 'info',
+      ...(sel.resourceId ? { resourceId: sel.resourceId } : {}),
+    };
+    this.resourceEvents.set([...this.resourceEvents(), created]);
+    const res = sel.resourceId === undefined ? '' : ` [${sel.resourceId ?? 'unassigned'}]`;
+    this.resourceLast.set(`slotSelect: ${sel.date} ${sel.start}–${sel.end}${res}`);
+  }
+
+  protected onResourceEventChange(change: VdScheduleEventChange): void {
+    this.resourceEvents.set(vdScheduleApplyChange(this.resourceEvents(), change));
+    const res = change.resourceId === undefined ? '' : ` [${change.resourceId ?? 'unassigned'}]`;
+    this.resourceLast.set(`${change.kind}: ${change.id} → ${change.start} – ${change.end}${res}`);
   }
 
   protected readonly productPresentation = signal(false);
