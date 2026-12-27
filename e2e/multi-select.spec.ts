@@ -216,6 +216,8 @@ for (const theme of ['dark', 'light'] as const) {
 
 for (const theme of ['dark', 'light'] as const) {
   test(`keyboard bulk selection and creation with open-list axe (${theme})`, async ({ page }) => {
+    // axe would measure the contrast of a list that is still fading in.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, 'multi-select', theme);
     const input = page.getByRole('combobox', { name: 'Дні доставки' });
     const list = page.locator('[role=listbox]:popover-open');

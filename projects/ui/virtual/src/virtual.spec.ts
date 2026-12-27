@@ -133,6 +133,11 @@ describe('VdVirtual', () => {
   });
   it('replenishes both edges when a control receives focus', () => {
     const { host, v, flush, scroll } = setup();
+    // jsdom decides :focus-visible from earlier events, so it differs between runs.
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector) {
+      return selector === ':focus-visible' || matches.call(this, selector);
+    });
     scroll(880);
     flush();
     const last = v.end() - 1;
