@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-27
 
 - Added `@vadem/ui/virtual`: `vdVirtual` renders only the visible rows of a long table or list with
   equal row heights and keeps focus, scroll position and table semantics.
