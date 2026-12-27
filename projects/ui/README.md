@@ -73,6 +73,18 @@ Customize the accent through the shared token:
 }
 ```
 
+## Starter screens
+
+Generate a standalone starter screen (`list`, `record`, `form`, or `sign-in`) that becomes part of
+your application code:
+
+```sh
+ng generate @vadem/ui:screen orders --type=list
+```
+
+Nested paths such as `admin/orders` place the files under `admin/orders/` and name the component
+after the final segment. Existing files are never overwritten.
+
 ## Testing
 
 `@vadem/ui/testing` (experimental) provides role- and ARIA-based helpers for unit tests (jsdom)

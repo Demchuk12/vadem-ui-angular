@@ -7,7 +7,14 @@
 - Test helpers (`@vadem/ui/testing`, experimental): `vdTesting()` drives selects, menus, dialogs,
   tabs, fields, tables and toasts by role and accessible name, and `vdInstallDomStubs()` adds the
   popover and dialog methods that jsdom lacks.
+- `ng generate @vadem/ui:screen <name> --type=list|record|form|sign-in` writes a starter screen with
+  its own tests into the application.
 - Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
+
+### Fixed
+
+- Select, multi-select, date picker and tree select bound with `formControlName` now show the
+  control's error and required state. With `[formControl]` and `[(ngModel)]` they already did.
 
 ## 1.4.0 - 2026-12-27
 

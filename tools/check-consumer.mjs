@@ -60,7 +60,14 @@ try {
       readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'),
     ).version;
   }
-  for (const name of ['@angular/build', '@angular/cli', '@angular/compiler-cli', 'typescript']) {
+  for (const name of [
+    '@angular/build',
+    '@angular/cli',
+    '@angular/compiler-cli',
+    'jsdom',
+    'typescript',
+    'vitest',
+  ]) {
     devDependencies[name] = JSON.parse(
       readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'),
     ).version;
@@ -100,11 +107,24 @@ try {
       .join('\n'),
   );
   // Use only the consumer's installed CLI, builder, declarations, and runtime packages.
-  run(process.execPath, [
-    join(workspace, 'node_modules/@angular/cli/bin/ng.js'),
-    'build',
-    'consumer',
-  ]);
+  const ng = join(workspace, 'node_modules/@angular/cli/bin/ng.js');
+  for (const [name, type] of [
+    ['orders', 'list'],
+    ['order-detail', 'record'],
+    ['order-form', 'form'],
+    ['sign-in', 'sign-in'],
+  ]) {
+    run(process.execPath, [
+      ng,
+      'generate',
+      '@vadem/ui:screen',
+      name,
+      `--type=${type}`,
+      '--project=consumer',
+    ]);
+  }
+  run(process.execPath, [ng, 'build', 'consumer']);
+  run(process.execPath, [ng, 'test', 'consumer', '--watch=false']);
 
   const output = join(workspace, 'dist/browser');
   const mime = {
@@ -184,6 +204,16 @@ try {
       `Consumer axe failures (${theme}).`,
     );
     await page.screenshot({ path: join(screenshots, `${theme}.png`), fullPage: true });
+  }
+  const screens = page.getByTestId('generated-screens');
+  for (const [label, heading] of [
+    ['List', 'Records'],
+    ['Record', 'Atlas Logistics Renewal'],
+    ['Form', 'Create record'],
+    ['Sign in', 'Sign in'],
+  ]) {
+    await screens.getByRole('button', { name: label, exact: true }).click();
+    await expect(screens.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }
   assert.ok(fonts.length >= 2, 'Expected bundled Latin and Cyrillic font requests.');
   assert.ok(

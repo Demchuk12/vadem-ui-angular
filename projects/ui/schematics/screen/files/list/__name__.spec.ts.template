@@ -1,0 +1,80 @@
+import { TestBed } from '@angular/core/testing';
+import { vdInstallDomStubs, vdTesting } from '@vadem/ui/testing';
+import { __Name__ } from './__name__';
+
+describe('__Name__', () => {
+  let restoreStubs: () => void;
+
+  beforeAll(() => {
+    restoreStubs = vdInstallDomStubs(document);
+  });
+
+  afterAll(() => {
+    restoreStubs();
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  async function setup() {
+    const fixture = TestBed.createComponent(__Name__);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const ui = vdTesting(fixture.nativeElement, {
+      settle: async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      },
+    });
+    return { fixture, component: fixture.componentInstance, ui };
+  }
+
+  it('filters rows by search and status and resets with Clear all', async () => {
+    const { fixture, ui } = await setup();
+
+    expect(ui.table('Records').rows().length).toBe(4);
+
+    await ui.select('Status').choose('Pending');
+    expect(ui.table('Records').rows().map((row) => row[1])).toEqual([
+      'Beacon Studio',
+      'Ember Cloud',
+    ]);
+
+    await ui.field('Search').fill('Ember');
+    expect(ui.table('Records').rows().map((row) => row[1])).toEqual(['Ember Cloud']);
+
+    const clearAll = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((button) => button.textContent?.trim() === 'Clear all');
+    clearAll?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(ui.table('Records').rows().length).toBe(4);
+  });
+
+  it('sorts table rows when a sortable column header is activated', async () => {
+    const { ui } = await setup();
+    const table = ui.table('Records');
+
+    await table.sort('Name');
+    expect(table.rows()[0][1]).toBe('Atlas Logistics');
+
+    await table.sort('Name');
+    expect(table.rows()[0][1]).toBe('Grove Retail');
+  });
+
+  it('shows distinct empty states for no data and no matching records', async () => {
+    const { fixture, component, ui } = await setup();
+
+    await ui.field('Search').fill('nonexistent-query');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No matching records');
+
+    component.items.set([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No records yet');
+  });
+});

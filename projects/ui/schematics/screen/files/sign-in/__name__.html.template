@@ -1,0 +1,51 @@
+<section class="page" aria-labelledby="__name__-heading">
+  <div vdCard class="panel">
+    <header class="header">
+      <h1 id="__name__-heading">Sign in</h1>
+      <p class="subtitle">Enter your email and password to continue.</p>
+    </header>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (authError()) {
+        <div vdAlert variant="danger" role="alert">
+          <p vdAlertTitle>Invalid email or password</p>
+          <p>{{ authError() }}</p>
+        </div>
+      }
+
+      <vd-field label="Email" error="Enter a valid email address.">
+        <input
+          vdInput
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="name@example.com"
+        />
+      </vd-field>
+
+      <vd-field label="Password" error="Enter your password.">
+        <vd-password-input>
+          <input
+            vdPasswordInput
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+        </vd-password-input>
+      </vd-field>
+
+      <label vdChoice>
+        <input type="checkbox" vdCheckbox formControlName="rememberMe" />
+        Remember me
+      </label>
+
+      <button vdButton variant="primary" type="submit" class="submit" [loading]="loading()">
+        Sign in
+      </button>
+
+      @if (signedIn()) {
+        <p class="status" role="status">Signed in successfully.</p>
+      }
+    </form>
+  </div>
+</section>

@@ -16,17 +16,22 @@ import { vdInstallDomStubs, vdTesting } from './public-api';
 
 describe('vdInstallDomStubs', () => {
   it('installs missing Popover and dialog stand-ins and restores previous state', () => {
-    const hadShowPopover = 'showPopover' in HTMLElement.prototype;
-    const hadTogglePopover = 'togglePopover' in HTMLElement.prototype;
-    const hadShowModal = 'showModal' in HTMLDialogElement.prototype;
-    const hadClose = 'close' in HTMLDialogElement.prototype;
-    const originalMatches = Element.prototype.matches;
+    // A document of its own: other specs in the same worker leave popover fakes on the shared one.
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const doc = frame.contentDocument!;
+    const view = frame.contentWindow as Window & typeof globalThis;
+    const hadShowPopover = 'showPopover' in view.HTMLElement.prototype;
+    const hadTogglePopover = 'togglePopover' in view.HTMLElement.prototype;
+    const hadShowModal = 'showModal' in view.HTMLDialogElement.prototype;
+    const hadClose = 'close' in view.HTMLDialogElement.prototype;
+    const originalMatches = view.Element.prototype.matches;
 
-    const restore = vdInstallDomStubs(document);
+    const restore = vdInstallDomStubs(doc);
     try {
-      const pop = document.createElement('div');
+      const pop = doc.createElement('div');
       pop.setAttribute('popover', 'auto');
-      document.body.append(pop);
+      doc.body.append(pop);
 
       const events: string[] = [];
       pop.addEventListener('beforetoggle', (event) => {
@@ -55,8 +60,8 @@ describe('vdInstallDomStubs', () => {
       expect(pop.matches(':popover-open')).toBe(false);
       pop.removeEventListener('beforetoggle', block);
 
-      const dialog = document.createElement('dialog');
-      document.body.append(dialog);
+      const dialog = doc.createElement('dialog');
+      doc.body.append(dialog);
       let closeCount = 0;
       dialog.addEventListener('close', () => closeCount++);
 
@@ -79,23 +84,24 @@ describe('vdInstallDomStubs', () => {
       expect(closeCount).toBe(2);
 
       // Second install does nothing because stubs are already present.
-      const restoreSecond = vdInstallDomStubs(document);
+      const restoreSecond = vdInstallDomStubs(doc);
       restoreSecond();
-      expect(typeof HTMLElement.prototype.showPopover).toBe('function');
-      expect(typeof HTMLDialogElement.prototype.showModal).toBe('function');
+      expect(typeof view.HTMLElement.prototype.showPopover).toBe('function');
+      expect(typeof view.HTMLDialogElement.prototype.showModal).toBe('function');
 
       pop.remove();
       dialog.remove();
     } finally {
       restore();
       restore();
+      frame.remove();
     }
 
-    expect('showPopover' in HTMLElement.prototype).toBe(hadShowPopover);
-    expect('togglePopover' in HTMLElement.prototype).toBe(hadTogglePopover);
-    expect('showModal' in HTMLDialogElement.prototype).toBe(hadShowModal);
-    expect('close' in HTMLDialogElement.prototype).toBe(hadClose);
-    expect(Element.prototype.matches).toBe(originalMatches);
+    expect('showPopover' in view.HTMLElement.prototype).toBe(hadShowPopover);
+    expect('togglePopover' in view.HTMLElement.prototype).toBe(hadTogglePopover);
+    expect('showModal' in view.HTMLDialogElement.prototype).toBe(hadShowModal);
+    expect('close' in view.HTMLDialogElement.prototype).toBe(hadClose);
+    expect(view.Element.prototype.matches).toBe(originalMatches);
   });
 });
 

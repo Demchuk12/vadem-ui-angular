@@ -1,0 +1,197 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { VD_ALERT } from '@vadem/ui/alert';
+import { VdButton } from '@vadem/ui/button';
+import { VdDatePicker, type VdIsoDate } from '@vadem/ui/calendar';
+import { VdCard } from '@vadem/ui/card';
+import { VdCharacterCount } from '@vadem/ui/character-count';
+import { VdCheckbox } from '@vadem/ui/checkbox';
+import { VdChoice, VdField } from '@vadem/ui/field';
+import { VdFormErrorSummary, type VdFormError } from '@vadem/ui/form-error-summary';
+import { VdInput } from '@vadem/ui/input';
+import { VD_PAGE_HEADER } from '@vadem/ui/page-header';
+import { VdOption, VdSelect } from '@vadem/ui/select';
+import { VdToaster } from '@vadem/ui/toast';
+
+export interface __Name__Value {
+  readonly title: string;
+  readonly category: string;
+  readonly dueDate: VdIsoDate;
+  readonly notes: string;
+  readonly confirmed: boolean;
+}
+
+const CATEGORIES: readonly { readonly value: string; readonly label: string }[] = [
+  { value: 'general', label: 'General' },
+  { value: 'operations', label: 'Operations' },
+  { value: 'finance', label: 'Finance' },
+  { value: 'support', label: 'Support' },
+];
+
+const MAX_NOTES_LENGTH = 240;
+
+@Component({
+  selector: '__selector__',
+  imports: [
+    ReactiveFormsModule,
+    VD_ALERT,
+    VD_PAGE_HEADER,
+    VdButton,
+    VdCard,
+    VdCharacterCount,
+    VdCheckbox,
+    VdChoice,
+    VdDatePicker,
+    VdField,
+    VdFormErrorSummary,
+    VdInput,
+    VdOption,
+    VdSelect,
+  ],
+  templateUrl: './__name__.html',
+  styleUrl: './__name__.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class __Name__ {
+  // Mount <vd-toaster /> once in your application shell to display saved toasts.
+  private readonly toaster = inject(VdToaster);
+
+  protected readonly categories = CATEGORIES;
+  protected readonly maxNotesLength = MAX_NOTES_LENGTH;
+
+  readonly saving = signal(false);
+  readonly submitError = signal('');
+  readonly errors = signal<readonly VdFormError[]>([]);
+
+  readonly form = new FormGroup({
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(3)],
+    }),
+    category: new FormControl<string | null>(null, {
+      validators: [Validators.required],
+    }),
+    dueDate: new FormControl<VdIsoDate | null>(null, {
+      validators: [Validators.required],
+    }),
+    notes: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(MAX_NOTES_LENGTH)],
+    }),
+    confirmed: new FormControl(false, {
+      nonNullable: true,
+      validators: [Validators.requiredTrue],
+    }),
+  });
+
+  protected readonly notesValue = toSignal(this.form.controls.notes.valueChanges, {
+    initialValue: this.form.controls.notes.value,
+  });
+
+  private readonly errorSummary = viewChild.required(VdFormErrorSummary);
+  private readonly categorySelect = viewChild.required<VdSelect<string>>('categorySelect');
+  private readonly dueDatePicker = viewChild.required('dueDatePicker', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  // Replace with your application's persistence call.
+  async saveRecord(_value: __Name__Value): Promise<void> {
+    await Promise.resolve();
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.saving()) return;
+    this.submitError.set('');
+    this.form.markAllAsTouched();
+
+    const nextErrors = this.collectErrors();
+    this.errors.set(nextErrors);
+    if (nextErrors.length > 0) {
+      this.errorSummary().focus();
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const payload: __Name__Value = {
+      title: raw.title.trim(),
+      category: raw.category ?? '',
+      dueDate: raw.dueDate ?? '',
+      notes: raw.notes,
+      confirmed: raw.confirmed,
+    };
+
+    this.saving.set(true);
+    this.form.disable({ emitEvent: false });
+    try {
+      await this.saveRecord(payload);
+      this.toaster.success('Record saved', payload.title);
+    } catch (error: unknown) {
+      this.submitError.set(
+        error instanceof Error && error.message
+          ? error.message
+          : 'The changes could not be saved. Try again.',
+      );
+    } finally {
+      this.form.enable({ emitEvent: false });
+      this.saving.set(false);
+    }
+  }
+
+  protected resetForm(): void {
+    this.form.reset({
+      title: '',
+      category: null,
+      dueDate: null,
+      notes: '',
+      confirmed: false,
+    });
+    this.errors.set([]);
+    this.submitError.set('');
+  }
+
+  private collectErrors(): readonly VdFormError[] {
+    const list: VdFormError[] = [];
+    const { title, category, dueDate, notes, confirmed } = this.form.controls;
+
+    if (title.invalid) {
+      list.push({
+        target: '__name__-title',
+        message: 'Enter a title with at least 3 characters.',
+      });
+    }
+    if (category.invalid) {
+      list.push({
+        target: this.categorySelect().controlId,
+        message: 'Select a category.',
+      });
+    }
+    if (dueDate.invalid) {
+      const dueDateId = this.dueDatePicker().nativeElement.querySelector('input')?.id ?? '';
+      list.push({
+        target: dueDateId,
+        message: 'Choose a due date.',
+      });
+    }
+    if (notes.invalid) {
+      list.push({
+        target: '__name__-notes',
+        message: `Keep notes within ${MAX_NOTES_LENGTH} characters.`,
+      });
+    }
+    if (confirmed.invalid) {
+      list.push({
+        target: '__name__-confirmed',
+        message: 'Confirm that the details are ready to submit.',
+      });
+    }
+    return list;
+  }
+}

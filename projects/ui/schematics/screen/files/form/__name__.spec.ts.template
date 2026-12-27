@@ -1,0 +1,112 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { vdInstallDomStubs, vdTesting } from '@vadem/ui/testing';
+import { VdToaster, VdToasterOutlet } from '@vadem/ui/toast';
+import { __Name__ } from './__name__';
+
+@Component({
+  imports: [__Name__, VdToasterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<__selector__ /><vd-toaster />`,
+})
+class TestHost {}
+
+describe('__Name__', () => {
+  let restoreStubs: () => void;
+
+  beforeAll(() => {
+    restoreStubs = vdInstallDomStubs(document);
+  });
+
+  afterAll(() => {
+    restoreStubs();
+  });
+
+  afterEach(() => {
+    TestBed.inject(VdToaster).store.dismissAll();
+    document.body.replaceChildren();
+  });
+
+  async function setup() {
+    const fixture = TestBed.createComponent(TestHost);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const debugEl = fixture.debugElement.query(By.directive(__Name__));
+    const component = debugEl.componentInstance as __Name__;
+    const ui = vdTesting(fixture.nativeElement, {
+      settle: async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      },
+    });
+    return { fixture, component, ui };
+  }
+
+  async function flush(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  function submitButton(root: HTMLElement): HTMLButtonElement {
+    return root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  }
+
+  it('shows the error summary and moves focus to it on an invalid submit', async () => {
+    const { fixture, ui } = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+
+    submitButton(root).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(ui.field('Title').invalid()).toBe(true);
+    expect(ui.select('Category').invalid()).toBe(true);
+
+    const summary = root.querySelector<HTMLElement>('vd-form-error-summary')!;
+    expect(summary.hidden).toBe(false);
+    expect(summary.textContent).toContain('Enter a title with at least 3 characters.');
+    expect(document.activeElement).toBe(summary);
+  });
+
+  it('saves valid data and shows a success toast', async () => {
+    const { fixture, ui } = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+
+    await ui.field('Title').fill('Quarterly audit');
+    await ui.select('Category').choose('Operations');
+    await ui.field('Due date').fill('2026-11-15');
+    await ui.field('Notes').fill('Prepared for review.');
+    root.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+
+    submitButton(root).click();
+    await flush();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(ui.toasts()).toEqual(['Record saved Quarterly audit']);
+  });
+
+  it('shows an inline alert when saving fails', async () => {
+    const { fixture, component, ui } = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+    vi.spyOn(component, 'saveRecord').mockRejectedValueOnce(new Error('Service unavailable'));
+
+    await ui.field('Title').fill('Quarterly audit');
+    await ui.select('Category').choose('Operations');
+    await ui.field('Due date').fill('2026-11-15');
+    root.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+
+    submitButton(root).click();
+    await flush();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const alert = root.querySelector<HTMLElement>('[role="alert"]');
+    expect(alert?.textContent).toContain('Could not save record');
+    expect(alert?.textContent).toContain('Service unavailable');
+    expect(ui.field('Title').disabled()).toBe(false);
+  });
+});

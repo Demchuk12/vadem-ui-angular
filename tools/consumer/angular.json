@@ -19,6 +19,13 @@
             "styles": ["src/styles.css"],
             "outputPath": "dist"
           }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "consumer:build",
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     }

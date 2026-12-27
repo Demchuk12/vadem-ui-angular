@@ -43,11 +43,12 @@ Commands: `npm start` (demo, :4200) · `npm run lint` · `npm test` · `npm run 
 Package checks after `build:ui`:
 
 - `npm run check:package` verifies version, exports, assets and gzip budgets for CSS, each FESM and all FESMs combined.
+- `npm run check:screens` runs the `ng generate @vadem/ui:screen` schematic in memory.
 - `npm run check:hydration` verifies that Chromium reuses the server-rendered elements in every SSR example.
 - `npm run check:api` (public API snapshot `docs/api-surface.json`; `npm run update:api` after an
   intentional change).
 - `npm run check:ssr` (renders the examples of `tools/ssr-examples.mjs` in Node; add new components there).
-- `npm run check:consumer` (isolated tarball app + Chromium).
+- `npm run check:consumer` (isolated tarball app + Chromium; also runs the tests of the generated screens).
 
 Release steps: `docs/PUBLISHING.md`. Manual browser and screen reader script:
 `docs/MANUAL_CHECKS.md`. Support and public API policy: `docs/COMPATIBILITY.md`.

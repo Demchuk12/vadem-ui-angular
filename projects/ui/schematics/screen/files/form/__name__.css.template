@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vd-space-5);
+  max-inline-size: calc(var(--vd-space-24) * 7);
+  min-inline-size: 0;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vd-space-5);
+  min-inline-size: 0;
+}
+
+.error-summary {
+  scroll-margin-block-start: var(--vd-space-16);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--vd-space-24) * 2.5)), 1fr));
+  gap: var(--vd-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--vd-space-3);
+  padding-block-start: var(--vd-space-2);
+  border-block-start: var(--vd-border-width) solid var(--vd-color-border);
+}

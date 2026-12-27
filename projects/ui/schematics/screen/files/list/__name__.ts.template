@@ -1,0 +1,256 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { VdActiveFilters, type VdActiveFilter } from '@vadem/ui/active-filters';
+import { VdBadge, type VdBadgeVariant } from '@vadem/ui/badge';
+import { VdButton } from '@vadem/ui/button';
+import { VdCard } from '@vadem/ui/card';
+import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
+import { VdField } from '@vadem/ui/field';
+import { VdIcon } from '@vadem/ui/icon';
+import { VD_PAGE_HEADER } from '@vadem/ui/page-header';
+import { VdPagination } from '@vadem/ui/pagination';
+import { VD_SEARCH_INPUT } from '@vadem/ui/search-input';
+import { VdOption, VdSelect } from '@vadem/ui/select';
+import { VdSkeleton } from '@vadem/ui/skeleton';
+import { VD_TABLE, type VdSort, vdSortRows } from '@vadem/ui/table';
+
+export type __Name__Status = 'active' | 'pending' | 'archived';
+
+export interface __Name__Item {
+  readonly id: string;
+  readonly name: string;
+  readonly owner: string;
+  readonly status: __Name__Status;
+  readonly updatedAt: string;
+  readonly amount: number;
+}
+
+const PAGE_SIZE = 4;
+
+const STATUS_META: Readonly<
+  Record<__Name__Status, { readonly label: string; readonly variant: VdBadgeVariant }>
+> = {
+  active: { label: 'Active', variant: 'success' },
+  pending: { label: 'Pending', variant: 'warning' },
+  archived: { label: 'Archived', variant: 'neutral' },
+};
+
+const SAMPLE_ITEMS: readonly __Name__Item[] = [
+  {
+    id: 'REC-101',
+    name: 'Atlas Logistics',
+    owner: 'Olena Koval',
+    status: 'active',
+    updatedAt: '2026-10-18',
+    amount: 4820,
+  },
+  {
+    id: 'REC-102',
+    name: 'Beacon Studio',
+    owner: 'Taras Melnyk',
+    status: 'pending',
+    updatedAt: '2026-10-16',
+    amount: 1950,
+  },
+  {
+    id: 'REC-103',
+    name: 'Cedar Works',
+    owner: 'Iryna Bondar',
+    status: 'active',
+    updatedAt: '2026-10-14',
+    amount: 12400,
+  },
+  {
+    id: 'REC-104',
+    name: 'Delta Freight',
+    owner: 'Andrii Shevchuk',
+    status: 'archived',
+    updatedAt: '2026-10-11',
+    amount: 860,
+  },
+  {
+    id: 'REC-105',
+    name: 'Ember Cloud',
+    owner: 'Olena Koval',
+    status: 'pending',
+    updatedAt: '2026-10-09',
+    amount: 3150,
+  },
+  {
+    id: 'REC-106',
+    name: 'Fjord Energy',
+    owner: 'Taras Melnyk',
+    status: 'active',
+    updatedAt: '2026-10-06',
+    amount: 9600,
+  },
+  {
+    id: 'REC-107',
+    name: 'Grove Retail',
+    owner: 'Iryna Bondar',
+    status: 'archived',
+    updatedAt: '2026-10-02',
+    amount: 640,
+  },
+];
+
+@Component({
+  selector: '__selector__',
+  imports: [
+    VD_EMPTY_STATE,
+    VD_PAGE_HEADER,
+    VD_SEARCH_INPUT,
+    VD_TABLE,
+    VdActiveFilters,
+    VdBadge,
+    VdButton,
+    VdCard,
+    VdField,
+    VdIcon,
+    VdOption,
+    VdPagination,
+    VdSelect,
+    VdSkeleton,
+  ],
+  templateUrl: './__name__.html',
+  styleUrl: './__name__.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class __Name__ {
+  // Replace with application data from a store or service.
+  readonly items = signal<readonly __Name__Item[]>(SAMPLE_ITEMS);
+  readonly loading = signal(false);
+  readonly query = signal('');
+  readonly statusFilter = signal<'all' | __Name__Status>('all');
+  readonly sort = signal<VdSort | null>({ key: 'updatedAt', direction: 'descending' });
+  readonly page = signal(1);
+
+  protected readonly skeletonRows = [1, 2, 3, 4] as const;
+  protected readonly statusOptions: readonly { value: __Name__Status; label: string }[] = [
+    { value: 'active', label: STATUS_META.active.label },
+    { value: 'pending', label: STATUS_META.pending.label },
+    { value: 'archived', label: STATUS_META.archived.label },
+  ];
+
+  private readonly amountFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private nextId = SAMPLE_ITEMS.length + 101;
+
+  protected readonly activeFilters = computed<readonly VdActiveFilter[]>(() => {
+    const filters: VdActiveFilter[] = [];
+    const q = this.query().trim();
+    if (q) filters.push({ id: 'query', label: 'Search', value: q });
+    const status = this.statusFilter();
+    if (status !== 'all') {
+      filters.push({ id: 'status', label: 'Status', value: STATUS_META[status].label });
+    }
+    return filters;
+  });
+
+  protected readonly filteredItems = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const status = this.statusFilter();
+    return this.items().filter((item) => {
+      const matchesStatus = status === 'all' || item.status === status;
+      const matchesQuery =
+        !q ||
+        item.id.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.owner.toLowerCase().includes(q);
+      return matchesStatus && matchesQuery;
+    });
+  });
+
+  protected readonly sortedItems = computed(() =>
+    vdSortRows(this.filteredItems(), this.sort(), { locale: 'en' }),
+  );
+
+  protected readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.sortedItems().length / PAGE_SIZE)),
+  );
+
+  protected readonly currentPage = computed(() => Math.min(this.page(), this.pageCount()));
+
+  protected readonly pagedItems = computed(() => {
+    const start = (this.currentPage() - 1) * PAGE_SIZE;
+    return this.sortedItems().slice(start, start + PAGE_SIZE);
+  });
+
+  protected readonly resultsText = computed(() => {
+    if (this.loading()) return 'Loading records…';
+    const total = this.items().length;
+    if (total === 0) return 'No records available.';
+    const matched = this.sortedItems().length;
+    if (matched === 0) return 'No matching records found.';
+    const start = (this.currentPage() - 1) * PAGE_SIZE + 1;
+    const end = start + this.pagedItems().length - 1;
+    return `Showing ${start}–${end} of ${matched} records`;
+  });
+
+  protected statusMeta(status: __Name__Status): {
+    readonly label: string;
+    readonly variant: VdBadgeVariant;
+  } {
+    return STATUS_META[status];
+  }
+
+  protected formatAmount(amount: number): string {
+    return this.amountFormatter.format(amount);
+  }
+
+  protected onQueryInput(event: Event): void {
+    this.setQuery((event.target as HTMLInputElement).value);
+  }
+
+  protected setQuery(value: string): void {
+    this.query.set(value);
+    this.page.set(1);
+  }
+
+  protected onStatusChange(value: string | null): void {
+    if (value === 'all' || value === 'active' || value === 'pending' || value === 'archived') {
+      this.statusFilter.set(value);
+      this.page.set(1);
+    }
+  }
+
+  protected removeFilter(id: string): void {
+    if (id === 'query') this.query.set('');
+    if (id === 'status') this.statusFilter.set('all');
+    this.page.set(1);
+    if (this.activeFilters().length === 0) {
+      this.searchInput()?.nativeElement.focus();
+    }
+  }
+
+  protected clearFilters(): void {
+    this.query.set('');
+    this.statusFilter.set('all');
+    this.page.set(1);
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  protected addItem(): void {
+    const id = `REC-${this.nextId++}`;
+    const created: __Name__Item = {
+      id,
+      name: `New Record ${id}`,
+      owner: 'Unassigned',
+      status: 'pending',
+      updatedAt: '2026-10-19',
+      amount: 0,
+    };
+    this.items.update((list) => [created, ...list]);
+    this.page.set(1);
+  }
+}

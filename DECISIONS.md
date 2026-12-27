@@ -2393,3 +2393,14 @@ its own pace.
 - The budget for all modules together rises from 205,000 to 215,000 bytes for the two packs. The
   locale module itself is 12,119 of 16,000 bytes, so a fifth or sixth language needs its own entry
   point.
+
+### D185 — Screen generator (2026-12-27)
+
+- `ng generate @vadem/ui:screen` writes ordinary application code: it has no runtime part, the files
+  belong to the application, and an update of the library never touches them.
+- No dependency on `@angular-devkit/schematics`: like `ng add`, it uses only the tree it is given.
+- It refuses to overwrite files, and an unknown `--project` is an error rather than a fallback.
+- The consumer check generates every type, compiles it in strict mode, opens it in Chromium and runs
+  its tests against the packed library.
+- That check found that `formControlName` sets its control after `ngOnInit` of a value accessor, so
+  such controls ask the parent form for it (`vdNgControlState`).
