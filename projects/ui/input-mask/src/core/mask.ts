@@ -22,10 +22,23 @@ export function compileMask(pattern: string) {
     } else literal += char === '\\' ? (chars.next().value ?? '\\') : char;
   }
 
+  /**
+   * Length of a country code typed without its other literals ("380671234567" for "+38 (000)...").
+   * Counts only when the text holds exactly that many characters beyond the slots.
+   */
+  function bareCode(text: string): number {
+    const first = fields[0];
+    if (!first?.prefix || text.startsWith(first.prefix[0])) return 0;
+    const accepted = (value: string) => [...value].filter((char) => first.accepts.test(char));
+    const code = accepted(first.prefix).join('');
+    const extra = accepted(text).length - fields.length;
+    return code && text.startsWith(code) && extra === [...code].length ? code.length : 0;
+  }
+
   function parse(text: string, offset = 0, formatted = true) {
     const raw: string[] = [];
     const ends: number[] = [];
-    let index = 0;
+    let index = formatted && offset === 0 ? bareCode(text) : 0;
     for (const field of fields.slice(offset)) {
       if (formatted) {
         for (const char of field.prefix) {

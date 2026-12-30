@@ -11,11 +11,13 @@ page heading and a grid of four rows and three columns. No slots.
 - value (two-way) defaults to null. min and max are inclusive in the same format, default null.
 - locale defaults to the app locale and controls short month names and full field text.
   Accessible names and empty prompts use locale.monthPicker.
+- clearable (default false) adds a Clear button below the grid while there is a value: it empties the
+  field, closes the dialog and returns focus. Its text is locale.monthPicker.clearLabel.
 - size is sm, md (default) or lg. disabled, readonly, required and invalid default to false.
 
 ## Events and states
 
-valueChange emits on selection or clearing with Delete/Backspace. Leaving emits touch.
+valueChange emits on selection or clearing (the Clear button, Delete/Backspace on the trigger). Leaving emits touch.
 Disabled skips focus. Readonly keeps the value focusable and prevents editing.
 Field styling reflects data-size, data-invalid and native disabled. Selection and focus
 are independent. Out-of-bounds cells are aria-disabled and cannot be chosen.

@@ -109,6 +109,7 @@ export const vdLocalePl: VdLocale = {
     nextYear: 'Następny rok',
     previousPage: 'Poprzednie 12 lat',
     nextPage: 'Następne 12 lat',
+    clearLabel: 'Wyczyść',
   },
   dateRangePicker: {
     presetsLabel: 'Gotowe zakresy',

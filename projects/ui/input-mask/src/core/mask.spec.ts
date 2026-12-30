@@ -7,6 +7,9 @@ const selection = (value: string, start = value.length, end = start) => ({ value
 it.each([
   [phone, full, full, '0671234567'],
   [phone, '+380671234567', full, '0671234567'],
+  [phone, '380671234567', full, '0671234567'],
+  [phone, '38 067 123 45 67', full, '0671234567'],
+  [phone, '3806712345', '+38 (380) 671-23-45', '3806712345'],
   [phone, '067 123 45 67', full, '0671234567'],
   [phone, '0671234567', full, '0671234567'],
   [phone, '+38 (', '', ''],

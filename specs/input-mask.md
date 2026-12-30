@@ -21,7 +21,8 @@ Use a text-like type with selection support. The directive leaves native attribu
 Native editing and selection. Backspace and Delete cross separators. Typing and paste insert
 at the selection, shift the suffix and discard overflow. An empty control has no prefix.
 Separators appear with the next character, trailing literals on completion. Paste national
-digits or include the literal country prefix. No placeholder characters enter the value.
+digits or include the literal country prefix; its digits also count without the plus when the
+whole number is pasted (`380671234567`). No placeholder characters enter the value.
 Undo and redo restore the previous value and selection. Composition commits at compositionend.
 
 ## ARIA and tokens

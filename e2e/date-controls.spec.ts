@@ -73,6 +73,10 @@ for (const dir of ['ltr', 'rtl']) {
     await page.keyboard.press('Enter');
     await expect(fields.first()).toBeFocused();
     await expect(fields.first()).toContainText('2027');
+    await fields.first().click();
+    await page.getByRole('button', { name: 'Очистити' }).click();
+    await expect(fields.first()).toBeFocused();
+    await expect(fields.first()).not.toContainText('2027');
     await fields.nth(1).press('Space');
     await expect(active).toBeFocused();
     await page.keyboard.press('PageUp');

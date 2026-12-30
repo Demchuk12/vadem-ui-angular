@@ -16,12 +16,15 @@ import { DemoUkrainian } from '../shell/ukrainian';
     <section class="demo-section" lang="uk">
       <div class="demo-section__head">
         <h2>Період звіту</h2>
-        <p>Стрілки переміщують фокус, Enter підтверджує вибір, Delete очищує поле.</p>
+        <p>
+          Стрілки переміщують фокус, Enter підтверджує вибір, Delete або кнопка «Очистити» очищує
+          поле.
+        </p>
       </div>
       <div class="demo-grid">
         <div class="demo-panel">
           <vd-field label="Звітний місяць" hint="Від жовтня 2025 до березня 2027 року">
-            <vd-month-picker locale="uk" [(value)]="month" min="2025-10" max="2027-03" />
+            <vd-month-picker locale="uk" [(value)]="month" min="2025-10" max="2027-03" clearable />
           </vd-field>
           <p class="vd-eyebrow">{{ month() ?? 'Місяць не обрано' }}</p>
         </div>

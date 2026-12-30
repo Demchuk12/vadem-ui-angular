@@ -47,7 +47,7 @@ test('pasting formatted and unformatted phone numbers produces the same value', 
   const phone = page.getByRole('textbox', { name: 'Телефон' });
   await phone.focus();
 
-  for (const sample of ['+380671234567', '067 123 45 67', '0671234567']) {
+  for (const sample of ['+380671234567', '380671234567', '067 123 45 67', '0671234567']) {
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.press('Backspace');
     await expect(phone).toHaveValue('');

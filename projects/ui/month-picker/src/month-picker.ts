@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { FormValueControl } from '@angular/forms/signals';
+import { VdButton } from '@vadem/ui/button';
 import { VD_FIELD, vdNgControlState, VdNgControlState, vdUniqueId } from '@vadem/ui/field';
 import { vdToday } from '@vadem/ui/calendar';
 import { VdIcon } from '@vadem/ui/icon';
@@ -32,7 +33,7 @@ import { Mode, periodAt, periodIndex, periodLabel, periodTarget } from './core/p
 
 @Component({
   selector: 'vd-month-picker',
-  imports: [VD_POPOVER, VdIcon],
+  imports: [VD_POPOVER, VdButton, VdIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -112,6 +113,11 @@ import { Mode, periodAt, periodIndex, periodLabel, periodTarget } from './core/p
             }
           </tbody>
         </table>
+        @if (clearable() && value() !== null) {
+          <button vdButton variant="ghost" size="sm" type="button" (click)="clear()">
+            {{ clearLabel }}
+          </button>
+        }
       </div>
     </div>
   `,
@@ -129,11 +135,14 @@ export class VdMonthPicker implements FormValueControl<string | null>, OnInit {
   readonly size = input<VdInputSize>('md');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Shows a button in the dialog that clears the value. */
+  readonly clearable = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
   readonly touched = input(true, { transform: booleanAttribute });
   readonly touch = output<void>();
   protected readonly t = inject(VD_LOCALE).monthPicker ?? vdLocaleEn.monthPicker!;
+  protected readonly clearLabel = this.t.clearLabel ?? vdLocaleEn.monthPicker!.clearLabel;
   protected readonly prompt = computed(() =>
     this.mode() === 'year' ? this.t.yearLabel : this.t.monthLabel,
   );
@@ -268,6 +277,12 @@ export class VdMonthPicker implements FormValueControl<string | null>, OnInit {
   protected choose(index: number): void {
     if (this.locked() || index < this.low() || index > this.high()) return;
     this.value.set(periodAt(index, this.mode()));
+    this.popup().hide();
+    this.focus();
+  }
+  protected clear(): void {
+    if (this.locked()) return;
+    this.value.set(null);
     this.popup().hide();
     this.focus();
   }

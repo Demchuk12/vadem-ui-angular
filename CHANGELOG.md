@@ -5,6 +5,12 @@
 ### Added
 
 - Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
+- Month picker: `clearable` adds a button to the dialog that empties the field.
+
+### Fixed
+
+- Input mask: a pasted number that starts with the country code without a plus (`380671234567`) no
+  longer loses its last digits.
 
 ## 1.5.0 - 2026-12-30
 

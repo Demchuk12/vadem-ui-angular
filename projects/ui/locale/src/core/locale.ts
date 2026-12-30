@@ -91,6 +91,8 @@ export interface VdLocale {
     nextYear: string;
     previousPage: string;
     nextPage: string;
+    /** Optional: a pack without it falls back to English. */
+    clearLabel?: string;
   };
   dateRangePicker: {
     presetsLabel?: string;
@@ -383,6 +385,7 @@ export const vdLocaleEn: VdLocale = {
     nextYear: 'Next year',
     previousPage: 'Previous 12 years',
     nextPage: 'Next 12 years',
+    clearLabel: 'Clear',
   },
   dateRangePicker: {
     presetsLabel: 'Preset ranges',
@@ -704,6 +707,7 @@ export const vdLocaleUk: VdLocale = {
     nextYear: 'Наступний рік',
     previousPage: 'Попередні 12 років',
     nextPage: 'Наступні 12 років',
+    clearLabel: 'Очистити',
   },
   dateRangePicker: {
     presetsLabel: 'Готові періоди',

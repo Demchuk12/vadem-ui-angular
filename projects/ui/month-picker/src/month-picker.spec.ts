@@ -66,6 +66,29 @@ describe('Month picker', () => {
     expect(root.querySelector('[aria-selected=true]')?.textContent?.trim()).toBe('2026');
   });
 
+  it('clears by pointer when clearable, and never while readonly', async () => {
+    const f = TestBed.createComponent(VdMonthPicker);
+    f.componentRef.setInput('value', '2026-12');
+    await f.whenStable();
+    const root = f.nativeElement as HTMLElement;
+    const clear = () =>
+      [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Clear');
+    expect(clear()).toBeUndefined();
+
+    f.componentRef.setInput('clearable', true);
+    f.componentRef.setInput('readonly', true);
+    await f.whenStable();
+    clear()!.click();
+    expect(f.componentInstance.value()).toBe('2026-12');
+
+    f.componentRef.setInput('readonly', false);
+    await f.whenStable();
+    clear()!.click();
+    await f.whenStable();
+    expect(f.componentInstance.value()).toBeNull();
+    expect(clear()).toBeUndefined();
+  });
+
   it('ignores a click on a month outside the limits', async () => {
     const f = TestBed.createComponent(VdMonthPicker);
     f.componentRef.setInput('value', '2026-10');
