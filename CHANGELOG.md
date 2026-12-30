@@ -9,7 +9,6 @@
   popover and dialog methods that jsdom lacks.
 - `ng generate @vadem/ui:screen <name> --type=list|record|form|sign-in` writes a starter screen with
   its own tests into the application.
-- Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
 
 ### Fixed
 

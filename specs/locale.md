@@ -13,7 +13,7 @@ camelCase (`toast`, `datePicker`, `multiSelect`...). Each section repeats the na
 component's text inputs, so documentation for an input is also documentation for its locale
 entry. Count-dependent entries are functions (`resultsText(count)`, `starLabel(value)`).
 
-Packs: `vdLocaleEn` (default), `vdLocaleUk`, `vdLocalePl` and `vdLocaleDe` (formal "Sie"). Plurals use CLDR rules through
+Packs: `vdLocaleEn` (default) and `vdLocaleUk`. Plurals use CLDR rules through
 `vdPlural(code, count, { one, few, many, other })`, where `#` is replaced by the count;
 Ukrainian needs one/few/many ("1 підказка", "3 підказки", "5 підказок").
 

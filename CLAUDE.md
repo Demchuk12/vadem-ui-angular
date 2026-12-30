@@ -137,7 +137,7 @@ Fonts: Manrope (UI, headings), JetBrains Mono (code, eyebrows, kbd). Focus ring:
 - Escape hatches: class passthrough, CSS custom properties.
 - User-facing default strings live in the locale (`@vadem/ui/locale`, `specs/locale.md`), never as
   literal input defaults: declare `input<string>()` and resolve with `vdTexts('<component>', ...)`.
-  Add the entry to `VdLocale` and to every pack (`en`, `uk`, `pl`, `de`); counts use `vdPlural`.
+  Add the entry to `VdLocale` and to every pack (`en`, `uk`); counts use `vdPlural`.
 - Forms: native-element controls use the platform value binding (no custom CVA) and read
   validity from `NgControl` / Signal Forms; custom CVAs only for non-native controls.
   Labels/hints/errors go through `vd-field` (`VD_FIELD` contract, see `specs/field.md`). Additional
