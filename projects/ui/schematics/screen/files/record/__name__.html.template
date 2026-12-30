@@ -1,0 +1,115 @@
+<article class="page" aria-labelledby="__name__-heading">
+  <nav vdBreadcrumbs label="Breadcrumb">
+    <ol>
+      <li><a href="#records" (click)="$event.preventDefault()">Records</a></li>
+      <li><span aria-current="page">{{ record().code }}</span></li>
+    </ol>
+  </nav>
+
+  <header vdPageHeader>
+    <h1 vdPageHeaderTitle id="__name__-heading">{{ record().title }}</h1>
+    <div vdPageHeaderDescription class="meta">
+      <span class="code">{{ record().code }}</span>
+      <span vdBadge [variant]="statusVariant()" dot>{{ statusLabel() }}</span>
+    </div>
+    <div vdPageHeaderActions class="actions">
+      <button
+        vdButton
+        variant="secondary"
+        type="button"
+        [disabled]="deleted()"
+        [vdMenuTrigger]="actionsMenu"
+      >
+        Actions<vd-icon name="chevron-down" slot="end" />
+      </button>
+      <div vdMenu #actionsMenu="vdMenu">
+        <button vdMenuItem type="button" (click)="duplicateRecord()">
+          <vd-icon name="copy" />Duplicate
+        </button>
+        <button vdMenuItem type="button" (click)="markArchived()">
+          <vd-icon name="archive" />Archive
+        </button>
+        <hr vdMenuSeparator />
+        <button vdMenuItem type="button" variant="danger" (click)="openDeleteDialog()">
+          <vd-icon name="trash" />Delete
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (deleted()) {
+    <div vdAlert variant="warning" role="status">
+      <p vdAlertTitle>Record deleted</p>
+      <p>{{ statusMessage() }}</p>
+    </div>
+  } @else if (statusMessage()) {
+    <p class="status" role="status">{{ statusMessage() }}</p>
+  }
+
+  <vd-tabs [(value)]="activeTab">
+    <div vdTabList aria-label="Record sections">
+      <button vdTab value="overview">Overview</button>
+      <button vdTab value="activity">Activity</button>
+    </div>
+
+    <div vdTabPanel value="overview">
+      <section vdCard class="panel" aria-labelledby="__name__-details">
+        <h2 class="section-title" id="__name__-details">Details</h2>
+        <dl vdDescriptionList aria-labelledby="__name__-details">
+          <div>
+            <dt>Code</dt>
+            <dd class="code">{{ record().code }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd><span vdBadge [variant]="statusVariant()" dot>{{ statusLabel() }}</span></dd>
+          </div>
+          <div>
+            <dt>Owner</dt>
+            <dd>{{ record().owner }}</dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd>{{ record().category }}</dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd>{{ record().createdAt }}</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>{{ record().updatedAt }}</dd>
+          </div>
+          <div>
+            <dt>Summary</dt>
+            <dd>{{ record().summary }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <div vdTabPanel value="activity">
+      <section vdCard class="panel" aria-labelledby="__name__-activity">
+        <h2 class="section-title" id="__name__-activity">Activity</h2>
+        <ol vdTimeline label="Record activity">
+          @for (event of events(); track event.id) {
+            <li vdTimelineItem [status]="event.status" [statusLabel]="event.statusLabel">
+              <time vdTimelineTime [attr.datetime]="event.datetime">{{ event.timeLabel }}</time>
+              <h3 vdTimelineTitle>{{ event.title }}</h3>
+              <p vdTimelineDescription>{{ event.description }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  </vd-tabs>
+
+  <vd-alert-dialog
+    [(open)]="deleteOpen"
+    [title]="'Delete ' + record().title + '?'"
+    description="This record will be permanently removed and cannot be recovered."
+    confirmLabel="Delete"
+    [action]="confirmDelete"
+    (confirmed)="onDeleted()"
+  />
+</article>

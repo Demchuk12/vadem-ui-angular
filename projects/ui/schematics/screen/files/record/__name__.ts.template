@@ -1,0 +1,145 @@
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { VD_ALERT } from '@vadem/ui/alert';
+import { VdAlertDialog } from '@vadem/ui/alert-dialog';
+import { VdBadge, type VdBadgeVariant } from '@vadem/ui/badge';
+import { VdBreadcrumbs } from '@vadem/ui/breadcrumbs';
+import { VdButton } from '@vadem/ui/button';
+import { VdCard } from '@vadem/ui/card';
+import { VdDescriptionList } from '@vadem/ui/description-list';
+import { VdIcon } from '@vadem/ui/icon';
+import { VD_MENU } from '@vadem/ui/menu';
+import { VD_PAGE_HEADER } from '@vadem/ui/page-header';
+import { VD_TABS } from '@vadem/ui/tabs';
+import { VD_TIMELINE, type VdTimelineStatus } from '@vadem/ui/timeline';
+
+export type __Name__Status = 'active' | 'draft' | 'archived';
+
+export interface __Name__Detail {
+  readonly id: string;
+  readonly code: string;
+  readonly title: string;
+  readonly status: __Name__Status;
+  readonly owner: string;
+  readonly category: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly summary: string;
+}
+
+export interface __Name__Event {
+  readonly id: string;
+  readonly datetime: string;
+  readonly timeLabel: string;
+  readonly title: string;
+  readonly description: string;
+  readonly status: VdTimelineStatus;
+  readonly statusLabel: string;
+}
+
+const STATUS_META: Readonly<
+  Record<__Name__Status, { readonly label: string; readonly variant: VdBadgeVariant }>
+> = {
+  active: { label: 'Active', variant: 'success' },
+  draft: { label: 'Draft', variant: 'warning' },
+  archived: { label: 'Archived', variant: 'neutral' },
+};
+
+const SAMPLE_RECORD: __Name__Detail = {
+  id: 'rec-101',
+  code: 'REC-101',
+  title: 'Atlas Logistics Renewal',
+  status: 'active',
+  owner: 'Olena Koval',
+  category: 'Operations',
+  createdAt: '2026-09-12',
+  updatedAt: '2026-10-18',
+  summary: 'Annual service renewal covering regional freight monitoring and priority support.',
+};
+
+const SAMPLE_EVENTS: readonly __Name__Event[] = [
+  {
+    id: 'evt-3',
+    datetime: '2026-10-18T14:20:00Z',
+    timeLabel: 'Oct 18, 2026 · 14:20',
+    title: 'Record approved',
+    description: 'Olena Koval confirmed the updated renewal terms.',
+    status: 'success',
+    statusLabel: 'Completed',
+  },
+  {
+    id: 'evt-2',
+    datetime: '2026-10-14T09:45:00Z',
+    timeLabel: 'Oct 14, 2026 · 09:45',
+    title: 'Review requested',
+    description: 'Taras Melnyk updated the schedule and requested final sign-off.',
+    status: 'info',
+    statusLabel: 'Update',
+  },
+  {
+    id: 'evt-1',
+    datetime: '2026-09-12T11:00:00Z',
+    timeLabel: 'Sep 12, 2026 · 11:00',
+    title: 'Record created',
+    description: 'Initial draft created for the annual renewal cycle.',
+    status: 'neutral',
+    statusLabel: 'Created',
+  },
+];
+
+@Component({
+  selector: '__selector__',
+  imports: [
+    VD_ALERT,
+    VD_MENU,
+    VD_PAGE_HEADER,
+    VD_TABS,
+    VD_TIMELINE,
+    VdAlertDialog,
+    VdBadge,
+    VdBreadcrumbs,
+    VdButton,
+    VdCard,
+    VdDescriptionList,
+    VdIcon,
+  ],
+  templateUrl: './__name__.html',
+  styleUrl: './__name__.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class __Name__ {
+  // Replace with application data loaded for the active route.
+  readonly record = signal<__Name__Detail>(SAMPLE_RECORD);
+  readonly events = signal<readonly __Name__Event[]>(SAMPLE_EVENTS);
+  readonly activeTab = signal<string | undefined>('overview');
+  readonly deleteOpen = signal(false);
+  readonly deleted = signal(false);
+  readonly statusMessage = signal('');
+
+  protected readonly statusLabel = computed(() => STATUS_META[this.record().status].label);
+  protected readonly statusVariant = computed(() => STATUS_META[this.record().status].variant);
+
+  // Replace with your application's delete request.
+  async deleteRecord(): Promise<void> {
+    await Promise.resolve();
+  }
+
+  protected readonly confirmDelete = (): Promise<void> => this.deleteRecord();
+
+  protected markArchived(): void {
+    this.record.update((current) => ({ ...current, status: 'archived' }));
+    this.statusMessage.set(`${this.record().code} marked as archived.`);
+  }
+
+  protected duplicateRecord(): void {
+    this.statusMessage.set(`Duplicated ${this.record().code}.`);
+  }
+
+  protected openDeleteDialog(): void {
+    this.deleteOpen.set(true);
+  }
+
+  protected onDeleted(): void {
+    this.deleted.set(true);
+    this.statusMessage.set(`${this.record().code} has been deleted.`);
+  }
+}

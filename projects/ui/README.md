@@ -73,6 +73,46 @@ Customize the accent through the shared token:
 }
 ```
 
+## Starter screens
+
+Generate a standalone starter screen (`list`, `record`, `form`, or `sign-in`) that becomes part of
+your application code:
+
+```sh
+ng generate @vadem/ui:screen orders --type=list
+```
+
+Nested paths such as `admin/orders` place the files under `admin/orders/` and name the component
+after the final segment. Existing files are never overwritten.
+
+## Testing
+
+`@vadem/ui/testing` (experimental) provides role- and ARIA-based helpers for unit tests (jsdom)
+and browser tests without relying on internal markup or class names:
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { vdInstallDomStubs, vdTesting } from '@vadem/ui/testing';
+
+let restore: () => void;
+beforeAll(() => (restore = vdInstallDomStubs()));
+afterAll(() => restore());
+
+it('submits the selected city', async () => {
+  const fixture = TestBed.createComponent(CheckoutComponent);
+  await fixture.whenStable();
+
+  const ui = vdTesting(fixture.nativeElement, { settle: () => fixture.whenStable() });
+  await ui.field('Email').fill('user@example.com');
+  await ui.select('City').choose('Kyiv');
+
+  expect(fixture.componentInstance.form.value).toEqual({
+    email: 'user@example.com',
+    city: 'kyiv',
+  });
+});
+```
+
 ## Documentation and examples
 
 - [Source repository](https://github.com/Demchuk12/vadem-ui-angular)

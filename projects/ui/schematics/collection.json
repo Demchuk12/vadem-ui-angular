@@ -5,6 +5,11 @@
       "description": "Add @vadem/ui styles and accent configuration to an Angular application.",
       "factory": "./ng-add/index.cjs#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "screen": {
+      "description": "Generate a starter screen using @vadem/ui components.",
+      "factory": "./screen/index.cjs#screen",
+      "schema": "./screen/schema.json"
     }
   }
 }

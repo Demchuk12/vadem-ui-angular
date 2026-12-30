@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "VademScreen",
+  "title": "Generate a @vadem/ui starter screen",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the screen, optionally with a folder prefix (for example, orders or admin/orders).",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What name would you like to use for the screen?"
+    },
+    "type": {
+      "type": "string",
+      "description": "Type of starter screen to generate.",
+      "enum": ["list", "record", "form", "sign-in"],
+      "x-prompt": {
+        "message": "Which starter screen would you like to generate?",
+        "type": "list",
+        "items": [
+          { "value": "list", "label": "List (header, search, filter, table, pagination)" },
+          { "value": "record", "label": "Record (breadcrumbs, details, tabs, timeline, delete)" },
+          { "value": "form", "label": "Form (reactive form, error summary, toast, alert)" },
+          { "value": "sign-in", "label": "Sign-in (email, password, remember me, error alert)" }
+        ]
+      }
+    },
+    "project": {
+      "type": "string",
+      "description": "Name of the Angular project to generate the screen in."
+    },
+    "path": {
+      "type": "string",
+      "description": "Folder for the generated screen directory (defaults to <sourceRoot>/app)."
+    }
+  },
+  "required": ["name", "type"]
+}

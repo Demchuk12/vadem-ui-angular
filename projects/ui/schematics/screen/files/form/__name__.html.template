@@ -1,0 +1,74 @@
+<section class="page" aria-labelledby="__name__-heading">
+  <header vdPageHeader>
+    <h1 vdPageHeaderTitle id="__name__-heading">Create record</h1>
+    <p vdPageHeaderDescription>Complete the required fields and save your changes.</p>
+  </header>
+
+  <form vdCard class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <vd-form-error-summary class="error-summary" [errors]="errors()" />
+
+    @if (submitError()) {
+      <div vdAlert variant="danger" role="alert">
+        <p vdAlertTitle>Could not save record</p>
+        <p>{{ submitError() }}</p>
+      </div>
+    }
+
+    <vd-field
+      label="Title"
+      hint="Use a concise name that identifies this record."
+      error="Enter a title with at least 3 characters."
+    >
+      <input vdInput id="__name__-title" formControlName="title" autocomplete="off" />
+    </vd-field>
+
+    <div class="row">
+      <vd-field label="Category" error="Select a category.">
+        <vd-select #categorySelect formControlName="category" placeholder="Select a category">
+          @for (item of categories; track item.value) {
+            <vd-option [value]="item.value">{{ item.label }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+
+      <vd-field label="Due date" error="Choose a due date.">
+        <vd-date-picker #dueDatePicker formControlName="dueDate" />
+      </vd-field>
+    </div>
+
+    <vd-field
+      label="Notes"
+      hint="Optional context for reviewers."
+      [error]="'Keep notes within ' + maxNotesLength + ' characters.'"
+      [descriptionIds]="notesCount.descriptionId()"
+    >
+      <textarea vdInput id="__name__-notes" rows="4" formControlName="notes"></textarea>
+      <vd-character-count
+        #notesCount
+        controlId="__name__-notes"
+        [value]="notesValue()"
+        [maxLength]="maxNotesLength"
+      />
+    </vd-field>
+
+    <vd-field error="Confirm that the details are ready to submit.">
+      <label vdChoice>
+        <input type="checkbox" vdCheckbox id="__name__-confirmed" formControlName="confirmed" />
+        I confirm that these details are ready to submit
+      </label>
+    </vd-field>
+
+    <div class="actions">
+      <button
+        vdButton
+        variant="secondary"
+        type="button"
+        [disabled]="saving()"
+        (click)="resetForm()"
+      >
+        Reset
+      </button>
+      <button vdButton variant="primary" type="submit" [loading]="saving()">Save record</button>
+    </div>
+  </form>
+</section>

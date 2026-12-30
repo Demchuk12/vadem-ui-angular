@@ -1,0 +1,68 @@
+import { TestBed } from '@angular/core/testing';
+import { vdInstallDomStubs, vdTesting } from '@vadem/ui/testing';
+import { __Name__ } from './__name__';
+
+describe('__Name__', () => {
+  let restoreStubs: () => void;
+
+  beforeAll(() => {
+    restoreStubs = vdInstallDomStubs(document);
+  });
+
+  afterAll(() => {
+    restoreStubs();
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  async function setup() {
+    const fixture = TestBed.createComponent(__Name__);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const ui = vdTesting(fixture.nativeElement, {
+      settle: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        fixture.detectChanges();
+        await fixture.whenStable();
+      },
+    });
+    return { fixture, component: fixture.componentInstance, ui };
+  }
+
+  it('switches from Overview to the Activity timeline tab', async () => {
+    const { fixture, ui } = await setup();
+    const tabs = ui.tabs('Record sections');
+
+    expect(tabs.selected()).toBe('Overview');
+    await tabs.select('Activity');
+    expect(tabs.selected()).toBe('Activity');
+
+    const timeline = (fixture.nativeElement as HTMLElement).querySelector(
+      'ol[aria-label="Record activity"]',
+    );
+    expect(timeline?.textContent).toContain('Record approved');
+  });
+
+  it('opens the delete confirmation from the Actions menu and cancels without deleting', async () => {
+    const { component, ui } = await setup();
+
+    await ui.menu('Actions').choose('Delete');
+    const dialog = ui.dialog(/Delete Atlas Logistics Renewal/);
+    await dialog.click('Cancel');
+
+    expect(component.deleted()).toBe(false);
+  });
+
+  it('deletes the record after confirming in the alert dialog', async () => {
+    const { fixture, component, ui } = await setup();
+
+    await ui.menu('Actions').choose('Delete');
+    await ui.dialog(/Delete Atlas Logistics Renewal/).click('Delete');
+
+    expect(component.deleted()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Record deleted');
+  });
+});

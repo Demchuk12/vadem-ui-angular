@@ -1,0 +1,94 @@
+import { TestBed } from '@angular/core/testing';
+import { vdInstallDomStubs, vdTesting } from '@vadem/ui/testing';
+import { __Name__ } from './__name__';
+
+describe('__Name__', () => {
+  let restoreStubs: () => void;
+
+  beforeAll(() => {
+    restoreStubs = vdInstallDomStubs(document);
+  });
+
+  afterAll(() => {
+    restoreStubs();
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  async function setup() {
+    const fixture = TestBed.createComponent(__Name__);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const ui = vdTesting(fixture.nativeElement, {
+      settle: async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      },
+    });
+    return { fixture, component: fixture.componentInstance, ui };
+  }
+
+  async function flush(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  function submitButton(root: HTMLElement): HTMLButtonElement {
+    return root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  }
+
+  it('marks invalid fields on submit without calling authenticate', async () => {
+    const { fixture, component, ui } = await setup();
+    const authSpy = vi.spyOn(component, 'authenticate');
+
+    submitButton(fixture.nativeElement as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(ui.field('Email').invalid()).toBe(true);
+    expect(ui.field('Password').invalid()).toBe(true);
+    expect(authSpy).not.toHaveBeenCalled();
+  });
+
+  it('shows a generic error alert when sign-in fails', async () => {
+    const { fixture, component, ui } = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+    vi.spyOn(component, 'authenticate').mockRejectedValueOnce(new Error('Wrong password'));
+
+    await ui.field('Email').fill('user@example.com');
+    await ui.field('Password').fill('incorrect-pass');
+    submitButton(root).click();
+    await flush();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const alert = root.querySelector<HTMLElement>('[role="alert"]');
+    expect(alert?.textContent).toContain('Invalid email or password');
+    expect(alert?.textContent).not.toContain('Wrong password');
+  });
+
+  it('calls authenticate with the entered credentials and remember-me choice', async () => {
+    const { fixture, component, ui } = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+    const authSpy = vi.spyOn(component, 'authenticate').mockResolvedValueOnce();
+
+    await ui.field('Email').fill('user@example.com');
+    await ui.field('Password').fill('valid-password');
+    root.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+
+    submitButton(root).click();
+    await flush();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(authSpy).toHaveBeenCalledWith({
+      email: 'user@example.com',
+      password: 'valid-password',
+      rememberMe: true,
+    });
+    expect(component.signedIn()).toBe(true);
+  });
+});

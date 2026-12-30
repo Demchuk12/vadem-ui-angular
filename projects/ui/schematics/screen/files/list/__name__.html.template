@@ -1,0 +1,146 @@
+<section class="page" aria-labelledby="__name__-heading">
+  <header vdPageHeader>
+    <h1 vdPageHeaderTitle id="__name__-heading">Records</h1>
+    <p vdPageHeaderDescription>Filter, sort, and manage items in this collection.</p>
+    <div vdPageHeaderActions>
+      <button vdButton variant="primary" type="button" (click)="addItem()">
+        <vd-icon name="plus" slot="start" />New record
+      </button>
+    </div>
+  </header>
+
+  <form class="controls" role="search" (submit)="$event.preventDefault()">
+    <vd-field label="Search" class="search-field">
+      <vd-search-input>
+        <input
+          #searchInput
+          vdSearchInput
+          type="search"
+          placeholder="Name, owner, or ID"
+          autocomplete="off"
+          [value]="query()"
+          (input)="onQueryInput($event)"
+          (cleared)="setQuery('')"
+        />
+      </vd-search-input>
+    </vd-field>
+
+    <vd-field label="Status" class="status-field">
+      <vd-select [value]="statusFilter()" (valueChange)="onStatusChange($event)">
+        <vd-option value="all">All statuses</vd-option>
+        @for (option of statusOptions; track option.value) {
+          <vd-option [value]="option.value">{{ option.label }}</vd-option>
+        }
+      </vd-select>
+    </vd-field>
+  </form>
+
+  @if (activeFilters().length) {
+    <vd-active-filters
+      label="Active filters"
+      clearText="Clear all"
+      [filters]="activeFilters()"
+      (filterRemove)="removeFilter($event)"
+      (clearAll)="clearFilters()"
+    />
+  }
+
+  <p class="results" role="status">{{ resultsText() }}</p>
+
+  @if (loading()) {
+    <div vdCard>
+      <div vdTableScroll aria-label="Records">
+        <table vdTable aria-busy="true">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Status</th>
+              <th scope="col">Updated</th>
+              <th scope="col" data-numeric>Amount</th>
+            </tr>
+          </thead>
+          <tbody aria-hidden="true">
+            @for (row of skeletonRows; track row) {
+              <tr>
+                <td><span vdSkeleton shape="text"></span></td>
+                <td><span vdSkeleton shape="text"></span></td>
+                <td><span vdSkeleton shape="text"></span></td>
+                <td><span vdSkeleton shape="text"></span></td>
+                <td><span vdSkeleton shape="text"></span></td>
+                <td><span vdSkeleton shape="text"></span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else if (items().length === 0) {
+    <div vdCard>
+      <section vdEmptyState icon="folder">
+        <h2 vdEmptyStateTitle>No records yet</h2>
+        <p vdEmptyStateDescription>Create the first record to get started.</p>
+        <div slot="actions">
+          <button vdButton variant="primary" type="button" (click)="addItem()">New record</button>
+        </div>
+      </section>
+    </div>
+  } @else if (sortedItems().length === 0) {
+    <div vdCard>
+      <section vdEmptyState icon="search" size="sm">
+        <h2 vdEmptyStateTitle>No matching records</h2>
+        <p vdEmptyStateDescription>Try a different search query or clear the active filters.</p>
+        <div slot="actions">
+          <button vdButton variant="secondary" type="button" (click)="clearFilters()">
+            Clear filters
+          </button>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div vdCard>
+      <div vdTableScroll aria-label="Records">
+        <table vdTable [(sort)]="sort">
+          <thead>
+            <tr>
+              <th scope="col" vdSortHeader="id">ID</th>
+              <th scope="col" vdSortHeader="name">Name</th>
+              <th scope="col" vdSortHeader="owner">Owner</th>
+              <th scope="col" vdSortHeader="status">Status</th>
+              <th scope="col" vdSortHeader="updatedAt">Updated</th>
+              <th scope="col" vdSortHeader="amount" data-numeric>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of pagedItems(); track item.id) {
+              <tr vdRow>
+                <td class="code">{{ item.id }}</td>
+                <th scope="row">{{ item.name }}</th>
+                <td>{{ item.owner }}</td>
+                <td>
+                  @let badge = statusMeta(item.status);
+                  <span vdBadge [variant]="badge.variant" dot>{{ badge.label }}</span>
+                </td>
+                <td>{{ item.updatedAt }}</td>
+                <td data-numeric>{{ formatAmount(item.amount) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (pageCount() > 1) {
+      <div class="footer">
+        <vd-pagination
+          size="sm"
+          label="Records pages"
+          [pageCount]="pageCount()"
+          [page]="currentPage()"
+          (pageChange)="page.set($event)"
+        />
+      </div>
+    }
+  }
+</section>

@@ -9,12 +9,14 @@ import {
   Component,
   computed,
   contentChildren,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
   input,
   linkedSignal,
   model,
+  OnInit,
   ViewEncapsulation,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -94,7 +96,25 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
   private readonly document = inject(DOCUMENT);
 
   private readonly descendants = contentChildren(VdTreeItem, { descendants: true });
-  readonly items = computed(() => this.descendants().filter((item) => item.tree === this));
+  private readonly initialized = new Set<VdTreeItem>();
+  private readonly registrations = signal(0);
+  /**
+   * Nested loops create items before their inputs are set, one view at a time. Collecting them in an
+   * effect counts only initialized items and does it once per pass instead of once per view.
+   */
+  readonly items = signal<readonly VdTreeItem[]>([]);
+  private readonly byKey = computed(
+    () => new Map(this.items().map((item) => [item.value(), item])),
+  );
+  private readonly children = computed(() => {
+    const children = new Map<VdTreeItem | null, VdTreeItem[]>();
+    for (const item of this.items()) {
+      const group = children.get(item.parent);
+      if (group) group.push(item);
+      else children.set(item.parent, [item]);
+    }
+    return children;
+  });
   readonly nodes = computed(() =>
     this.items().map((item) => ({
       key: item.value(),
@@ -118,6 +138,10 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
 
   constructor() {
     super();
+    effect(() => {
+      this.registrations();
+      this.items.set(this.descendants().filter((item) => this.initialized.has(item)));
+    });
     // Host bindings would also clear an id or description bound by a tree outside a field.
     if (this.controlId) this.element.id = this.controlId;
     if (this.field) {
@@ -141,8 +165,18 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
     });
   }
 
+  childrenOf(parent: VdTreeItem | null): readonly VdTreeItem[] {
+    return this.children().get(parent) ?? [];
+  }
+
+  register(item: VdTreeItem): () => void {
+    this.initialized.add(item);
+    this.registrations.update((count) => count + 1);
+    return () => this.initialized.delete(item);
+  }
+
   focus(key: string): void {
-    const item = this.items().find((item) => item.value() === key);
+    const item = this.byKey().get(key);
     if (!item || this.isDisabled() || !this.visible().some((node) => node.key === key)) return;
     this.focused.set(key);
     item.element.focus();
@@ -236,11 +270,7 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
       const visible = this.visible();
       const index = this.typeahead.match(
         event.key,
-        visible.map((node) =>
-          this.items()
-            .find((item) => item.value() === node.key)!
-            .label(),
-        ),
+        visible.map((node) => this.byKey().get(node.key)!.label()),
         visible.map(() => false),
         visible.findIndex((node) => node.key === item.value()),
       );
@@ -299,7 +329,7 @@ export class VdTree<T extends ReadonlySet<string> = never> extends TreeControl<T
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class VdTreeItem {
+export class VdTreeItem implements OnInit {
   readonly value = input.required<string>();
   readonly label = input.required<string>();
   readonly expanded = model(false);
@@ -314,17 +344,21 @@ export class VdTreeItem {
     this.tree.control.checkable() ? this.tree.checks().state(this.value()) : null,
   );
   readonly branch = computed(
-    () => this.lazy() || this.loading() || this.tree.items().some((item) => item.parent === this),
+    () => this.lazy() || this.loading() || this.tree.childrenOf(this).length > 0,
   );
   protected readonly labelId = vdUniqueId('vd-tree-label');
   protected readonly selected = computed(
     () => !this.tree.control.checkable() && this.tree.control.single() === this.value(),
   );
   protected readonly isDisabled = computed(() => this.tree.isDisabled() || this.disabled());
-  protected readonly siblings = computed(() =>
-    this.tree.items().filter((item) => item.parent === this.parent),
-  );
+  protected readonly siblings = computed(() => this.tree.childrenOf(this.parent));
   protected readonly position = computed(() => this.siblings().indexOf(this) + 1);
+  private readonly destroyRef = inject(DestroyRef);
+
+  ngOnInit(): void {
+    this.destroyRef.onDestroy(this.tree.register(this));
+  }
+
   readonly level = computed((): number => (this.parent?.level() ?? 0) + 1);
 
   protected onClick(event: MouseEvent): void {

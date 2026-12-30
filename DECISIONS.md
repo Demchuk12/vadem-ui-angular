@@ -2375,3 +2375,23 @@ its own pace.
   `@vadem/ui/tree-select`.
 - The budget for all modules together rises from 190,000 to 205,000 bytes: 1.4 adds three entry
   points. The limits for one module and for the styles stay as they were.
+
+### D183 — Test helpers: roles instead of markup (2026-12-27)
+
+- `@vadem/ui/testing` finds elements by role and accessible name and acts through DOM events. An
+  application's tests then survive markup changes and also notice a lost label or role.
+- It has no Angular import and no dependency on a test runner. Angular CDK harnesses would bring a
+  dependency the library avoids (D52).
+- The module keeps the 16,000 byte limit but does not count toward the budget of all modules:
+  it never reaches an application's bundle.
+
+### D185 — Screen generator (2026-12-27)
+
+- `ng generate @vadem/ui:screen` writes ordinary application code: it has no runtime part, the files
+  belong to the application, and an update of the library never touches them.
+- No dependency on `@angular-devkit/schematics`: like `ng add`, it uses only the tree it is given.
+- It refuses to overwrite files, and an unknown `--project` is an error rather than a fallback.
+- The consumer check generates every type, compiles it in strict mode, opens it in Chromium and runs
+  its tests against the packed library.
+- That check found that `formControlName` sets its control after `ngOnInit` of a value accessor, so
+  such controls ask the parent form for it (`vdNgControlState`).
