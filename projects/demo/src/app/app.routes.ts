@@ -104,6 +104,7 @@ export const NAV: DemoNavGroup[] = [
       { path: 'card', label: 'Badge & Card' },
       { path: 'table', label: 'Table' },
       { path: 'table-columns', label: 'Table columns' },
+      { path: 'data-grid', label: 'Data grid' },
       { path: 'virtual', label: 'Virtual' },
       { path: 'description-list', label: 'Description list' },
       { path: 'chart', label: 'Charts' },
@@ -369,6 +370,11 @@ const galleryRoutes: Routes = [
     path: 'table-columns',
     title: 'Table columns · Vadem',
     loadComponent: () => import('./pages/table-columns'),
+  },
+  {
+    path: 'data-grid',
+    title: 'Data grid · Vadem',
+    loadComponent: () => import('./pages/data-grid'),
   },
   { path: 'virtual', title: 'Virtual · Vadem', loadComponent: () => import('./pages/virtual') },
   {

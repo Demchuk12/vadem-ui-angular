@@ -5,7 +5,7 @@ Status: stable · Pattern: native `<table>`; APG sortable table
 Tabular data with column headers, optional sorting and row selection. The consumer renders
 rows; the library styles the table, owns the sort state and ships a pure sort helper.
 Not a grid: cells are not focusable and there is no 2D keyboard navigation (use controls inside
-cells instead). A data grid would be a separate component.
+cells instead). For editing and range selection see [Data grid](data-grid.md).
 
 ## Anatomy
 

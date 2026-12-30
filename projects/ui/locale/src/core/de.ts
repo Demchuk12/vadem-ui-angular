@@ -4,6 +4,15 @@ const cards = (count: number) => vdPlural('de', count, { one: '# Karte', other: 
 
 export const vdLocaleDe: VdLocale = {
   code: 'de',
+  dataGrid: {
+    invalid: 'Gültigen Wert eingeben.',
+    required: 'Ein Wert ist erforderlich.',
+    copied: 'Kopiert',
+    pasted: 'Eingefügt',
+    cleared: 'Gelöscht',
+    skipped: 'Übersprungen',
+    cells: (count) => vdPlural('de', count, { one: '# Zelle', other: '# Zellen' }),
+  },
   activeFilters: {
     label: 'Aktive Filter',
     clearText: 'Alle entfernen',

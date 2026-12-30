@@ -588,6 +588,17 @@
       }
     }
   },
+  "@vadem/ui/data-grid": {
+    "exports": ["VdDataGrid", "VdGridChange (type)", "VdGridColumn (type)"],
+    "classes": {
+      "VdDataGrid": {
+        "kind": "component",
+        "selector": "vd-data-grid",
+        "inputs": ["columns!", "label!", "readonly", "rowKey!", "rows!"],
+        "outputs": ["cellsChange", "rowsChange"]
+      }
+    }
+  },
   "@vadem/ui/date-range-picker": {
     "exports": ["VdDateRange (type)", "VdDateRangePicker", "VdDateRangePickerSize (type)"],
     "classes": {

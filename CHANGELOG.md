@@ -5,6 +5,9 @@
 ### Added
 
 - Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
+- Data grid (`@vadem/ui/data-grid`, experimental): cell editing for text, numbers, dates, choices and
+  booleans with validation, range selection, copy and paste with spreadsheets, and a rendered window
+  for thousands of rows.
 - Filter builder (`@vadem/ui/filter-builder`, experimental): conditions and nested groups joined by all
   or any. The value is plain data; `vdFilterComplete` prepares it for a server and `vdFilterMatches`
   applies it to records.

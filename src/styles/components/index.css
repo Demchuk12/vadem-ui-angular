@@ -25,6 +25,7 @@
 @import url('./avatar.css');
 @import url('./progress.css');
 @import url('./table.css');
+@import url('./data-grid.css');
 @import url('./pagination.css');
 @import url('./empty-state.css');
 @import url('./radio.css');

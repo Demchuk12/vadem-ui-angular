@@ -7,6 +7,21 @@ const cards = (count: number) =>
 
 export const vdLocalePl: VdLocale = {
   code: 'pl',
+  dataGrid: {
+    invalid: 'Wpisz poprawną wartość.',
+    required: 'Wartość jest wymagana.',
+    copied: 'Skopiowano',
+    pasted: 'Wklejono',
+    cleared: 'Wyczyszczono',
+    skipped: 'Pominięto',
+    cells: (count) =>
+      vdPlural('pl', count, {
+        one: '# komórkę',
+        few: '# komórki',
+        many: '# komórek',
+        other: '# komórki',
+      }),
+  },
   activeFilters: {
     label: 'Aktywne filtry',
     clearText: 'Wyczyść wszystkie',

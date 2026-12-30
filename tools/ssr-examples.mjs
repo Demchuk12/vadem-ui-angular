@@ -5,6 +5,11 @@ const OPTIONS = '<vd-option value="a">One</vd-option><vd-option value="b">Two</v
 // [entry points, template, text or markup the server HTML must contain]
 export const EXAMPLES = [
   [
+    ['data-grid'],
+    `<vd-data-grid [columns]="[{key:'name',label:'Item',type:'text'}]" [rows]="[{id:1,name:'Milk'}]" rowKey="id" label="Prices" />`,
+    /role="grid"[\s\S]*Milk/,
+  ],
+  [
     ['table'],
     `<table vdTable vdDataTable [columns]="[{key:'city',width:160,pinned:'start'}]" multiSort [sorts]="[{key:'city',direction:'ascending'}]">
       <thead><tr><th vdTableColumn="city" vdSortHeader="city">City<vd-column-resize /></th></tr></thead>

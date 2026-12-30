@@ -501,6 +501,7 @@ export const CATALOG: Record<
     { name: 'Notification list', route: 'notification-list', experimental: true },
     { name: 'Table & Bulk bar', route: 'table' },
     { name: 'Table columns', route: 'table-columns', experimental: true },
+    { name: 'Data grid', route: 'data-grid', experimental: true },
     { name: 'Virtual', route: 'virtual', experimental: true },
     { name: 'Schedule', route: 'schedule' },
     { name: 'Kanban', route: 'kanban' },

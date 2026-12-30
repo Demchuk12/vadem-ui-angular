@@ -6,6 +6,15 @@
 export interface VdLocale {
   /** BCP 47 language tag, also used for plural rules. */
   code: string;
+  dataGrid?: {
+    invalid: string;
+    required: string;
+    copied: string;
+    pasted: string;
+    cleared: string;
+    skipped: string;
+    cells: (count: number) => string;
+  };
   activeFilters: {
     label: string;
     clearText: string;
@@ -314,6 +323,15 @@ export function vdPlural(
 
 export const vdLocaleEn: VdLocale = {
   code: 'en',
+  dataGrid: {
+    invalid: 'Enter a valid value.',
+    required: 'A value is required.',
+    copied: 'Copied',
+    pasted: 'Pasted',
+    cleared: 'Cleared',
+    skipped: 'Skipped',
+    cells: (count) => vdPlural('en', count, { one: '# cell', other: '# cells' }),
+  },
   activeFilters: {
     label: 'Active filters',
     clearText: 'Clear all',
@@ -675,6 +693,21 @@ export const vdLocaleEn: VdLocale = {
 
 export const vdLocaleUk: VdLocale = {
   code: 'uk',
+  dataGrid: {
+    invalid: 'Введіть коректне значення.',
+    required: 'Заповніть клітинку.',
+    copied: 'Скопійовано',
+    pasted: 'Вставлено',
+    cleared: 'Очищено',
+    skipped: 'Пропущено',
+    cells: (count) =>
+      vdPlural('uk', count, {
+        one: '# клітинку',
+        few: '# клітинки',
+        many: '# клітинок',
+        other: '# клітинки',
+      }),
+  },
   activeFilters: {
     label: 'Застосовані фільтри',
     clearText: 'Очистити всі',

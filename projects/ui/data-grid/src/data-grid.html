@@ -1,0 +1,131 @@
+<div #viewport class="vd-data-grid__scroll" tabindex="-1" (scroll)="offset.set(viewport.scrollTop)">
+  <div [style.block-size.px]="height() ? (rows().length + 1) * height() : null">
+    <table
+      role="grid"
+      (pointerup)="pointer = null"
+      (pointercancel)="pointer = null"
+      aria-multiselectable="true"
+      [attr.aria-label]="label()"
+      [attr.aria-rowcount]="rows().length + 1"
+      [attr.aria-colcount]="columns().length"
+      [style.inline-size.px]="width()"
+      (copy)="clipboard($event)"
+      (cut)="clipboard($event)"
+      (paste)="clipboard($event)"
+    >
+      <colgroup>
+        @for (col of columns(); track col.key) {
+          <col [style.width.px]="col.width ?? 160" />
+        }
+      </colgroup>
+      <thead>
+        <tr aria-rowindex="1">
+          @for (col of columns(); track col.key) {
+            <th
+              class="vd-data-grid__header"
+              scope="col"
+              [attr.aria-colindex]="$index + 1"
+              [attr.data-type]="col.type"
+              [title]="col.label"
+            >
+              {{ col.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of indices(); track rows()[r][rowKey()]; let i = $index) {
+          @let gap = r - (indices()[i - 1] ?? -1) - 1;
+          @if (gap) {
+            <tr aria-hidden="true" [style.height.px]="gap * height()"></tr>
+          }
+          <tr #line [attr.aria-rowindex]="r + 2">
+            @for (col of columns(); track col.key; let c = $index) {
+              @let current = active().r === r && active().c === c;
+              @let editing = current && edit();
+              @let value = rows()[r][col.key];
+              @let text = values.format(col, value);
+              <td
+                (keydown)="keydown($event)"
+                role="gridcell"
+                [attr.tabindex]="current && !editing ? 0 : -1"
+                [attr.aria-colindex]="c + 1"
+                [attr.aria-readonly]="locked(col)"
+                [attr.aria-selected]="selected(r, c)"
+                [attr.data-type]="col.type"
+                [attr.data-active]="current ? '' : null"
+                [attr.aria-label]="col.type === 'boolean' ? text : null"
+                [attr.aria-invalid]="current && error() ? true : null"
+                [attr.aria-describedby]="current && error() ? messageId : null"
+                (pointerdown)="press($event, r, c)"
+                (pointerenter)="drag($event, r, c)"
+                (click)="click($event, r, c)"
+                (dblclick)="doubleClick($event)"
+                (compositionstart)="compose()"
+              >
+                @if (editing) {
+                  <vd-field
+                    [descriptionIds]="error() ? messageId : undefined"
+                    (focusout)="leave($event)"
+                    (input)="typed($event)"
+                  >
+                    @switch (col.type) {
+                      @case ('date') {
+                        <vd-date-picker
+                          size="sm"
+                          [aria-label]="col.label"
+                          [value]="editing.value"
+                          [draftText]="editing.seed"
+                          [invalid]="!!error()"
+                          (valueChange)="picked($event)"
+                        />
+                      }
+                      @case ('choice') {
+                        <vd-select
+                          size="sm"
+                          [aria-label]="col.label"
+                          [items]="col.options"
+                          [value]="editing.value"
+                          [invalid]="!!error()"
+                          (valueChange)="picked($event)"
+                        />
+                      }
+                      @default {
+                        <input
+                          vdInput
+                          size="sm"
+                          [attr.aria-label]="col.label"
+                          [attr.inputmode]="col.type === 'number' ? 'decimal' : null"
+                          [invalid]="!!error()"
+                          [value]="editing.seed"
+                          autocomplete="off"
+                        />
+                      }
+                    }
+                  </vd-field>
+                } @else if (col.type === 'boolean') {
+                  <input
+                    class="vd-checkbox"
+                    type="checkbox"
+                    inert
+                    tabindex="-1"
+                    [checked]="!!value"
+                  />
+                } @else {
+                  <span [title]="text">{{ text }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+        @let trailing = rows().length - (indices().at(-1) ?? -1) - 1;
+        @if (trailing) {
+          <tr aria-hidden="true" [style.height.px]="trailing * height()"></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+<div role="status" [id]="messageId" [attr.data-error]="error() ? '' : null">
+  {{ error() ?? status() }}
+</div>

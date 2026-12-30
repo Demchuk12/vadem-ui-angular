@@ -2419,3 +2419,12 @@ its own pace.
 - The budget for all modules together rises from 215,000 to 230,000 bytes for the filter builder and
   the data grid. The limits for one module and for the styles stay as they were, so an
   application that imports neither component pays nothing.
+
+### D188 — Editable data grid (2026-12-30)
+
+- Keep two-dimensional keyboard navigation and block editing separate from the native table.
+  Preserve the active row in the virtual window so scrolling cannot remove the keyboard target.
+- The key field stays immutable. Validate against the original record so paste results do not
+  depend on column order. Publish one batch after replacing the rows.
+- The table sits in a container with the full calculated height. Without it WebKit resets the scroll
+  position to zero while the rows of the window are replaced.
