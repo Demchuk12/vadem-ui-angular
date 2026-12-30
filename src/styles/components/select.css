@@ -224,8 +224,15 @@
     background: transparent;
   }
 
+  /* Rows leave the flow, so replacing them never moves the scroll position. */
   vd-item-window {
     display: block;
+    position: relative;
+  }
+
+  vd-item-window[data-measured] > .vd-option {
+    position: absolute;
+    inset-inline: 0;
   }
 
   vd-item-window .vd-option__label {

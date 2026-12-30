@@ -48,13 +48,17 @@ export async function expectActiveOption(control: Locator, text: string) {
 
 export async function checkWheelScroll(page: Page, control: Locator, list: Locator) {
   const width = await list.evaluate((el) => el.clientWidth);
+  const activeRows = async () =>
+    list.locator(`[id="${await control.getAttribute('aria-activedescendant')}"]`).count();
+  // Firefox limits one wheel event to a page, so the wheel starts and a scrollbar jump finishes.
   await list.hover();
-  await control.press('Home');
-  const id = await control.getAttribute('aria-activedescendant');
-  await page.mouse.wheel(0, 1000000);
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  await expect.poll(activeRows).toBe(1);
+  await page.mouse.move(0, 0);
+  await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await expect(list.locator('[aria-posinset="10000"]')).toBeInViewport();
   expect(await list.evaluate((el) => el.clientWidth)).toBe(width);
   expect(await list.locator('[role=option]').count()).toBeLessThan(60);
-  await expect(control).toHaveAttribute('aria-activedescendant', id!);
-  await expect(list.locator('[id="' + id + '"]')).toHaveCount(1);
+  await expect.poll(activeRows).toBe(1);
 }

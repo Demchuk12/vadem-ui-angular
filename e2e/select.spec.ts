@@ -337,6 +337,8 @@ test('10,000 items keep keyboard targets visible and wheel scrolling bounded', a
     .analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
   await checkWheelScroll(page, control, list);
+  await control.press('Home');
+  await expectActiveOption(control, 'Відділення №1');
   await control.press('Enter');
   await expect(control).toContainText('Відділення №1');
   const search = page.getByRole('combobox', { name: 'Пошук відділення' });

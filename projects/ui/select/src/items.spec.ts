@@ -94,15 +94,15 @@ describe('items', () => {
     expect(next.map((r) => r.id)).toEqual(['test-item-2', 'test-item-1', 'test-item-3']);
   });
 
-  it('preserves total height with a single extra active row before or after the window', () => {
+  it('renders the visible rows and one extra active row before or after them', () => {
     for (const active of [0, 5000, 9999]) {
-      const { slots, after } = itemWindow(10000, 32.5, 320, 162500, active);
-      expect(slots.length).toBeLessThan(25);
-      expect(slots.filter((s) => s.index === active)).toHaveLength(1);
-      expect(slots.some((s) => s.index === 5000)).toBe(true);
-      expect(slots.reduce((sum, s) => sum + s.gap + 32.5, after)).toBe(325000);
+      const indices = itemWindow(10000, 32.5, 320, 162500, active);
+      expect(indices.length).toBeLessThan(25);
+      expect(indices.filter((index) => index === active)).toHaveLength(1);
+      expect(indices).toContain(5000);
+      expect(indices).toEqual([...indices].sort((a, b) => a - b));
     }
-    expect(itemWindow(0, 0, 0, 0, -1).slots).toEqual([]);
+    expect(itemWindow(0, 0, 0, 0, -1)).toEqual([]);
   });
 
   it('opens on a distant reactive value, skips disabled rows and resolves typeahead', () => {
@@ -129,25 +129,23 @@ describe('items', () => {
     const measure = vi
       .spyOn(Element.prototype, 'getBoundingClientRect')
       .mockReturnValue(new DOMRect(0, 0, 180, 34));
-    const reveal = vi.spyOn(Element.prototype, 'scrollIntoView');
     try {
       const list = root.querySelector<HTMLElement>('[role=listbox]')!;
       Object.defineProperty(list, 'clientHeight', { value: 320 });
       key(select, 'ArrowDown');
       fixture.detectChanges();
-      expect(reveal).toHaveBeenCalledWith({ block: 'nearest' });
-      expect(reveal.mock.contexts.at(-1)).toBe(active(select));
-      expect(list.querySelector<HTMLElement>('[role=presentation]')!.style.height).not.toBe('');
-      reveal.mockClear();
+      const content = list.querySelector<HTMLElement>('vd-item-window')!;
+      expect(content.style.blockSize).toBe('340000px');
+      expect((active(select) as HTMLElement).style.insetBlockStart).toBe('306000px');
+      expect(list.scrollTop).toBe(306000 + 34 + 4 - 320);
       list.scrollTop = 340000;
       list.dispatchEvent(new Event('scroll'));
       fixture.detectChanges();
       expect(list.querySelector('[aria-posinset="10000"]')).not.toBeNull();
       expect(active(select).textContent).toContain('9000');
-      expect(reveal).not.toHaveBeenCalled();
+      expect(list.scrollTop).toBe(340000);
     } finally {
       measure.mockRestore();
-      reveal.mockRestore();
     }
   });
 
