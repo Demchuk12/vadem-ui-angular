@@ -15,6 +15,8 @@
 
 - Select, multi-select, date picker and tree select bound with `formControlName` now show the
   control's error and required state. With `[formControl]` and `[(ngModel)]` they already did.
+- Tree and tree select: items rendered from data by nested `@for` blocks no longer fail with NG0950,
+  and creating a tree with thousands of items no longer takes quadratic time.
 
 ## 1.4.0 - 2026-12-27
 

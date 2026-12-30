@@ -92,6 +92,10 @@ Import `VD_TREE` in the consumer's standalone imports. `selected` starts at null
 existing key; `docsOpen` is a boolean. Use explicit boolean bindings for expanded, such
 as `[expanded]="true"`, and replace/update lists through normal consumer rendering.
 
+Items may come from nested loops. The tree collects them once per change detection pass, so
+their number, position and level are correct after that pass, and a tree with 5,000 items
+is created in under a second. For larger data load branches on demand (`lazy`).
+
 ## Checking and loading
 
 Tree `checkable` (false) replaces single selection with `checked`, a two-way
