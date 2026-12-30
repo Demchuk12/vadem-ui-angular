@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
+
 ## 1.5.0 - 2026-12-30
 
 ### Added

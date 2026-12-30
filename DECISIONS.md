@@ -2385,6 +2385,15 @@ its own pace.
 - The module keeps the 16,000 byte limit but does not count toward the budget of all modules:
   it never reaches an application's bundle.
 
+### D184 — Polish and German packs (2026-12-27)
+
+- Each language is its own exported object in its own file, so an application's bundle holds only
+  the packs it imports (checked: an English-only bundle contains no Polish or German text).
+- German uses the formal "Sie". An application that wants "du" overrides the entries.
+- The budget for all modules together rises from 205,000 to 215,000 bytes for the two packs. The
+  locale module itself is 12,119 of 16,000 bytes, so a fifth or sixth language needs its own entry
+  point.
+
 ### D185 — Screen generator (2026-12-27)
 
 - `ng generate @vadem/ui:screen` writes ordinary application code: it has no runtime part, the files
