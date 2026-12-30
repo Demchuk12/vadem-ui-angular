@@ -19,8 +19,9 @@ import { VdIcon } from '@vadem/ui/icon';
 import { vdMatchesQuery } from '@vadem/ui/keyboard';
 import { vdTexts } from '@vadem/ui/locale';
 import { VdListboxBase } from './listbox-base';
+import { VdItemWindow } from './item-window';
 import { VD_LISTBOX } from './listbox-host';
-import type { VdOption } from './option';
+import type { OptionRow } from './core/items';
 import { remoteSearch } from './remote-search';
 
 /**
@@ -29,7 +30,7 @@ import { remoteSearch } from './remote-search';
  */
 @Component({
   selector: 'vd-combobox',
-  imports: [VdIcon],
+  imports: [VdIcon, VdItemWindow],
   template: `
     <!-- Pointer convenience only: the input inside handles every key. -->
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
@@ -52,7 +53,7 @@ import { remoteSearch } from './remote-search';
         [disabled]="isDisabled()"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="listboxId"
-        [attr.aria-activedescendant]="open() ? activeId() : null"
+        [attr.aria-activedescendant]="activeDescendant()"
         [attr.aria-invalid]="showInvalid() || null"
         [attr.aria-required]="isRequired() || null"
         [attr.aria-describedby]="describedBy()"
@@ -67,6 +68,7 @@ import { remoteSearch } from './remote-search';
     </div>
     <div
       #list
+      [class.vd-listbox--items]="items() !== undefined"
       class="vd-listbox"
       popover="auto"
       role="listbox"
@@ -76,6 +78,9 @@ import { remoteSearch } from './remote-search';
       (mousedown)="$event.preventDefault()"
     >
       <ng-content />
+      @if (items() && open()) {
+        <vd-item-window [rows]="visibleOptions()" [active]="activeId()" />
+      }
       @if (remote()) {
         @if (message(); as text) {
           <p
@@ -153,7 +158,7 @@ export class VdCombobox<T = string> extends VdListboxBase<T> {
     });
   }
 
-  isSelected(option: VdOption<T>): boolean {
+  isSelected(option: OptionRow<T>): boolean {
     return this.equal(option.value(), this.value());
   }
 
@@ -164,7 +169,7 @@ export class VdCombobox<T = string> extends VdListboxBase<T> {
     this.query.set(null);
   }
 
-  choose(option: VdOption<T>): void {
+  choose(option: OptionRow<T>): void {
     if (option.disabled() || this.isDisabled()) return;
     this.requests.cancel();
     if (this.remote()) this.chosen.set({ value: option.value(), label: option.textLabel() });
@@ -202,7 +207,7 @@ export class VdCombobox<T = string> extends VdListboxBase<T> {
     this.inputRef().nativeElement.focus();
   }
 
-  override isVisible(option: VdOption<T>): boolean {
+  override isVisible(option: OptionRow<T>): boolean {
     const q = this.query();
     return this.remote() || q === null || vdMatchesQuery(option.textLabel(), q);
   }

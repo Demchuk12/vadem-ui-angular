@@ -5,6 +5,8 @@
 ### Added
 
 - Polish and German component texts: `vdLocalePl` and `vdLocaleDe` in `@vadem/ui/locale`.
+- Select, combobox and multi-select: `items` takes the options as data and renders only the visible
+  rows, so lists with thousands of options open and filter without a delay (experimental).
 - Month picker: `clearable` adds a button to the dialog that empties the field.
 
 ### Fixed

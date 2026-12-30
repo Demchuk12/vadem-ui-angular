@@ -161,7 +161,7 @@ export const EXAMPLES = [
   ],
   [
     ['select'],
-    `<vd-select>${OPTIONS}</vd-select><vd-combobox>${OPTIONS}</vd-combobox><vd-multi-select [value]="['a']">${OPTIONS}</vd-multi-select>`,
+    `<vd-select [items]="[{value:'a',label:'Alpha'}]" value="a" /><vd-select>${OPTIONS}</vd-select><vd-combobox>${OPTIONS}</vd-combobox><vd-multi-select [value]="['a']">${OPTIONS}</vd-multi-select>`,
     'Two',
   ],
   [

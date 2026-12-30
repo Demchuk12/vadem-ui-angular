@@ -212,6 +212,29 @@
       overlay var(--vd-duration-fast) allow-discrete;
   }
 
+  .vd-listbox--items {
+    inline-size: anchor-size(inline);
+    overflow-anchor: none;
+  }
+
+  :where(.vd-multi-select__list > button, vd-item-window > button).vd-option {
+    inline-size: 100%;
+    text-align: start;
+    border: none;
+    background: transparent;
+  }
+
+  vd-item-window {
+    display: block;
+  }
+
+  vd-item-window .vd-option__label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .vd-listbox:popover-open {
     transition-duration: var(--vd-duration-base);
     opacity: 1;

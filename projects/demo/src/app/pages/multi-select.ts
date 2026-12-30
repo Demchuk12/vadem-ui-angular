@@ -246,6 +246,14 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
         </vd-field>
       </div>
     </section>
+    <section class="demo-section" aria-labelledby="branches" lang="uk">
+      <div class="demo-section__head"><h2 id="branches">10 000 відділень</h2></div>
+      <div class="demo-multi-layout">
+        <vd-field label="Відділення"
+          ><vd-multi-select [items]="branches" selectAll placeholder="Введіть номер"
+        /></vd-field>
+      </div>
+    </section>
   `,
   styles: `
     .demo-multi-layout {
@@ -267,6 +275,10 @@ import { VdMultiSelect, VdOption } from '@vadem/ui/select';
   `,
 })
 export default class MultiSelectPage {
+  readonly branches = Array.from({ length: 10_000 }, (_, i) => ({
+    value: i + 1,
+    label: `Відділення №${i + 1}`,
+  }));
   protected readonly options = [
     { value: 'kyiv', label: 'Київ' },
     { value: 'lviv', label: 'Львів' },

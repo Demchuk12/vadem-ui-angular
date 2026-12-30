@@ -208,3 +208,22 @@ selection helpers, rendering the same markup with idiomatic controlled-value API
 Multi-select shares the disabled/open-list and active-option repair behavior described in
 [Select & Combobox](select.md#dynamic-options-and-form-updates). Its existing multiple-value
 and query/reset contracts remain specific to Multi-select.
+
+## Long lists
+
+Status: experimental
+
+For more than about 200 options, pass `[items]` as a readonly array of
+`VdSelectItem<T = string>` from `@vadem/ui/select`. Each entry has `value: T`, `label: string`
+and optional `disabled: boolean`. Replace the array to update results. Use either items or
+projected options. Groups and icons require projected options.
+
+Rows use one line with ellipsis and a measured uniform height. Browser find sees only rendered
+rows. The list renders the viewport with overscan and keeps the active row mounted separately
+when scrolled out of view. Focus stays on the combobox and
+the keyboard works as with projected options. A value keeps its row, and stays active, when the
+array is replaced. `aria-posinset` and `aria-setsize` describe the
+filtered data, including disabled rows.
+The “Select all” and “Create” actions stay outside the numbered set and omit both attributes.
+Above 200 selected values in items mode the field shows the localized selection count to avoid
+mounting thousands of remove buttons. Deselect through the list or Backspace as usual.

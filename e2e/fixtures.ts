@@ -1,4 +1,4 @@
-import { Page, test } from '@playwright/test';
+import { expect, type Locator, Page, test } from '@playwright/test';
 import routes from '../tools/gallery-routes.json' with { type: 'json' };
 
 export type Theme = 'dark' | 'light';
@@ -27,3 +27,34 @@ export const browserIs = (name: 'chromium' | 'firefox' | 'webkit') =>
 
 /** Leaves a control. Firefox under Playwright never tabs from the last control to the browser UI. */
 export const leaveKey = () => (browserIs('firefox') ? 'Shift+Tab' : 'Tab');
+
+export async function expectActiveOption(control: Locator, text: string) {
+  await expect
+    .poll(() =>
+      control.evaluate((el) => {
+        const row = document.getElementById(el.getAttribute('aria-activedescendant') ?? '');
+        const list = row?.closest('[role=listbox]');
+        if (!row || !list || list.id !== el.getAttribute('aria-controls')) return null;
+        const rect = row.getBoundingClientRect();
+        const bounds = list.getBoundingClientRect();
+        return rect.top >= bounds.top && rect.bottom <= bounds.bottom
+          ? row.textContent?.trim()
+          : null;
+      }),
+    )
+    .toBe(text);
+  await expect(control).toBeFocused();
+}
+
+export async function checkWheelScroll(page: Page, control: Locator, list: Locator) {
+  const width = await list.evaluate((el) => el.clientWidth);
+  await list.hover();
+  await control.press('Home');
+  const id = await control.getAttribute('aria-activedescendant');
+  await page.mouse.wheel(0, 1000000);
+  await expect(list.locator('[aria-posinset="10000"]')).toBeInViewport();
+  expect(await list.evaluate((el) => el.clientWidth)).toBe(width);
+  expect(await list.locator('[role=option]').count()).toBeLessThan(60);
+  await expect(control).toHaveAttribute('aria-activedescendant', id!);
+  await expect(list.locator('[id="' + id + '"]')).toHaveCount(1);
+}

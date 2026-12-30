@@ -10,8 +10,9 @@ import {
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdListboxBase } from './listbox-base';
+import { VdItemWindow } from './item-window';
 import { VD_LISTBOX } from './listbox-host';
-import type { VdOption } from './option';
+import type { OptionRow } from './core/items';
 
 /**
  * Select-only combobox (APG): a button that opens a listbox; focus stays on the button and the
@@ -19,7 +20,7 @@ import type { VdOption } from './option';
  */
 @Component({
   selector: 'vd-select',
-  imports: [VdIcon],
+  imports: [VdIcon, VdItemWindow],
   template: `
     <button
       #trigger
@@ -31,7 +32,7 @@ import type { VdOption } from './option';
       [disabled]="isDisabled()"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="listboxId"
-      [attr.aria-activedescendant]="open() ? activeId() : null"
+      [attr.aria-activedescendant]="activeDescendant()"
       [attr.aria-invalid]="showInvalid() || null"
       [attr.aria-required]="isRequired() || null"
       [attr.aria-describedby]="describedBy()"
@@ -48,8 +49,19 @@ import type { VdOption } from './option';
       </span>
       <vd-icon name="chevron-down" class="vd-select__chevron" />
     </button>
-    <div #list class="vd-listbox" popover="auto" role="listbox" [id]="listboxId" tabindex="-1">
+    <div
+      #list
+      [class.vd-listbox--items]="items() !== undefined"
+      class="vd-listbox"
+      popover="auto"
+      role="listbox"
+      [id]="listboxId"
+      tabindex="-1"
+    >
       <ng-content />
+      @if (items() && open()) {
+        <vd-item-window [rows]="visibleOptions()" [active]="activeId()" />
+      }
       @if (visibleOptions().length === 0) {
         <p class="vd-listbox__empty">{{ t().emptyText }}</p>
       }
@@ -75,7 +87,7 @@ import type { VdOption } from './option';
 export class VdSelect<T = string> extends VdListboxBase<T> {
   readonly value = model<T | null>(null);
 
-  isSelected(option: VdOption<T>): boolean {
+  isSelected(option: OptionRow<T>): boolean {
     return this.equal(option.value(), this.value());
   }
 
@@ -83,7 +95,7 @@ export class VdSelect<T = string> extends VdListboxBase<T> {
     this.value.set(value ?? null);
   }
 
-  choose(option: VdOption<T>): void {
+  choose(option: OptionRow<T>): void {
     if (option.disabled() || this.isDisabled()) return;
     if (!this.isSelected(option)) this.setValue(option.value());
     this.onChosen(option);

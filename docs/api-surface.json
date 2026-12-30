@@ -1224,6 +1224,7 @@
         "kind": "component",
         "selector": "vd-month-picker",
         "inputs": [
+          "clearable",
           "disabled",
           "invalid",
           "locale",
@@ -1671,6 +1672,7 @@
       "VdOption",
       "VdOptionGroup",
       "VdSelect",
+      "VdSelectItem (type)",
       "VdSelectSize (type)"
     ],
     "classes": {
@@ -1685,6 +1687,7 @@
           "emptyText",
           "errorText",
           "invalid",
+          "items",
           "loading",
           "loadingText",
           "placeholder",
@@ -1710,6 +1713,7 @@
           "emptyText",
           "errorText",
           "invalid",
+          "items",
           "labelFor",
           "limitLabel",
           "loading",
@@ -1750,6 +1754,7 @@
           "disabled",
           "emptyText",
           "invalid",
+          "items",
           "placeholder",
           "required",
           "size",
@@ -2325,7 +2330,7 @@
     }
   },
   "@vadem/ui/virtual": {
-    "exports": ["VdVirtual", "VdVirtualRow"],
+    "exports": ["ɵvirtualRange", "VdVirtual", "VdVirtualRow"],
     "classes": {
       "VdVirtual": {
         "kind": "directive",

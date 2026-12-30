@@ -20,29 +20,34 @@ import { vdMatchesQuery } from '@vadem/ui/keyboard';
 import { vdTexts } from '@vadem/ui/locale';
 import { vdToggleSelection, vdUniqueSelection } from './core/multi-selection';
 import { VdListboxBase } from './listbox-base';
+import { VdItemWindow } from './item-window';
 import { VD_LISTBOX } from './listbox-host';
-import type { VdOption } from './option';
+import type { OptionRow } from './core/items';
 import { remoteSearch } from './remote-search';
 
 /** Searchable multiple selection. Spec: specs/multi-select.md. */
 @Component({
   selector: 'vd-multi-select',
-  imports: [VdIcon],
+  imports: [VdIcon, VdItemWindow],
   template: `
     <div #field class="vd-multi-select__field" (pointerdown)="onFieldPointerDown($event)">
-      @for (item of selectedItems(); track item.value) {
-        <span class="vd-multi-select__chip">
-          <span class="vd-multi-select__label" [title]="item.label">{{ item.label }}</span>
-          <button
-            type="button"
-            class="vd-multi-select__remove"
-            [disabled]="isDisabled() || item.disabled"
-            [attr.aria-label]="multiTexts().removeLabel(item.label)"
-            (click)="remove(item.value)"
-          >
-            <vd-icon name="x" />
-          </button>
-        </span>
+      @if (items() && selection().length > 200) {
+        <span aria-hidden="true">{{ multiTexts().selectionLabel(selection().length) }}</span>
+      } @else {
+        @for (item of selectedItems(); track item.value) {
+          <span class="vd-multi-select__chip">
+            <span class="vd-multi-select__label" [title]="item.label">{{ item.label }}</span>
+            <button
+              type="button"
+              class="vd-multi-select__remove"
+              [disabled]="isDisabled() || item.disabled"
+              [attr.aria-label]="multiTexts().removeLabel(item.label)"
+              (click)="remove(item.value)"
+            >
+              <vd-icon name="x" />
+            </button>
+          </span>
+        }
       }
       <input
         #input
@@ -57,7 +62,7 @@ import { remoteSearch } from './remote-search';
         [disabled]="isDisabled()"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="listboxId"
-        [attr.aria-activedescendant]="open() ? activeId() : null"
+        [attr.aria-activedescendant]="activeDescendant()"
         [attr.aria-invalid]="showInvalid() || null"
         [attr.aria-required]="isRequired() || null"
         [attr.aria-describedby]="descriptionIds()"
@@ -76,6 +81,7 @@ import { remoteSearch } from './remote-search';
     </span>
     <div
       #list
+      [class.vd-listbox--items]="items() !== undefined"
       class="vd-listbox vd-multi-select__list"
       popover="auto"
       role="listbox"
@@ -103,6 +109,9 @@ import { remoteSearch } from './remote-search';
         </button>
       }
       <ng-content />
+      @if (items() && open()) {
+        <vd-item-window [rows]="visibleOptions()" [active]="activeId()" />
+      }
       @if (message(); as text) {
         <p
           class="vd-listbox__empty"
@@ -204,19 +213,45 @@ export class VdMultiSelect<T = string> extends VdListboxBase<T, T[]> {
     return this.visibleOptions().length ? '' : this.t().emptyText;
   });
 
-  private readonly selection = computed(() => vdUniqueSelection(this.value(), this.equal));
+  private readonly comparator = computed(() => (this.defaultComparison() ? undefined : this.equal));
+  protected readonly selection = computed(() => vdUniqueSelection(this.value(), this.comparator()));
+  private readonly selectedValues = computed(() => new Set(this.selection()));
+  private readonly selectedRows = computed(
+    () =>
+      new Set(
+        this.ordered().filter((row) =>
+          this.selection().some((value) => this.equal(value, row.value())),
+        ),
+      ),
+  );
   private readonly remembered = linkedSignal<T[], { value: T; label: string }[]>({
     source: this.selection,
     computation: (values, previous) =>
-      previous?.value.filter((entry) => values.some((value) => this.equal(value, entry.value))) ??
-      [],
+      previous?.value.filter((entry) =>
+        this.defaultComparison()
+          ? this.selectedValues().has(entry.value)
+          : values.some((value) => this.equal(value, entry.value)),
+      ) ?? [],
   });
   protected readonly selectedItems = computed(() => {
     const remembered = this.remembered();
+    const options = new Map<T, OptionRow<T>>();
+    const labels = new Map<T, string>();
+    if (this.defaultComparison()) {
+      for (const row of this.ordered())
+        if (!options.has(row.value())) options.set(row.value(), row);
+      for (const entry of remembered)
+        if (!labels.has(entry.value)) labels.set(entry.value, entry.label);
+    }
     return this.selection().map((value) => {
-      const option = this.ordered().find((item) => this.equal(item.value(), value));
+      const option = this.defaultComparison()
+        ? options.get(value)
+        : this.ordered().find((item) => this.equal(item.value(), value));
       const label =
-        (option?.textLabel() || remembered.find((item) => this.equal(item.value, value))?.label) ??
+        (option?.textLabel() ||
+          (this.defaultComparison()
+            ? labels.get(value)
+            : remembered.find((item) => this.equal(item.value, value))?.label)) ??
         this.labelFor()?.(value) ??
         (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
       return { value, label, disabled: option?.disabled() ?? false };
@@ -273,27 +308,29 @@ export class VdMultiSelect<T = string> extends VdListboxBase<T, T[]> {
     this.inputRef().nativeElement.focus();
   }
 
-  isSelected(option: VdOption<T>): boolean {
-    return this.selection().some((value) => this.equal(value, option.value()));
+  isSelected(option: OptionRow<T>): boolean {
+    return this.defaultComparison()
+      ? this.selectedValues().has(option.value())
+      : this.selectedRows().has(option);
   }
 
-  override optionDisabled(option: VdOption<T>): boolean {
+  override optionDisabled(option: OptionRow<T>): boolean {
     return option.disabled() || (this.atLimit() && !this.isSelected(option));
   }
 
-  override isVisible(option: VdOption<T>): boolean {
+  override isVisible(option: OptionRow<T>): boolean {
     return this.remote() || vdMatchesQuery(option.textLabel(), this.query());
   }
 
-  choose(option: VdOption<T>): void {
+  choose(option: OptionRow<T>): void {
     if (this.isDisabled() || this.optionDisabled(option)) return;
     const adding = !this.isSelected(option);
-    this.setValue(vdToggleSelection(this.selection(), option.value(), this.equal));
+    this.setValue(vdToggleSelection(this.selection(), option.value(), this.comparator()));
     if (adding) this.remember([option]);
     this.focus();
   }
 
-  private remember(options: VdOption<T>[]): void {
+  private remember(options: OptionRow<T>[]): void {
     this.remembered.update((labels) => [
       ...options
         .map((option) => ({ value: option.value(), label: option.textLabel() }))
@@ -306,15 +343,27 @@ export class VdMultiSelect<T = string> extends VdListboxBase<T, T[]> {
     if (this.isDisabled() || !this.showAll() || this.allRow.disabled()) return;
     const options = this.eligible();
     if (this.allSelected()) {
+      const removed = new Set(options.map((row) => row.value()));
       this.setValue(
-        this.selection().filter((value) => !options.some((o) => this.equal(o.value(), value))),
+        this.selection().filter((value) =>
+          this.defaultComparison()
+            ? !removed.has(value)
+            : !options.some((o) => this.equal(o.value(), value)),
+        ),
       );
     } else {
       const next = [...this.selection()];
-      const added: VdOption<T>[] = [];
+      const added: OptionRow<T>[] = [];
+      const seen = new Set(next);
       for (const option of options) {
         if (next.length >= (this.maxSelected() ?? Infinity)) break;
-        if (next.some((value) => this.equal(value, option.value()))) continue;
+        if (
+          this.defaultComparison()
+            ? seen.has(option.value())
+            : next.some((value) => this.equal(value, option.value()))
+        )
+          continue;
+        seen.add(option.value());
         next.push(option.value());
         added.push(option);
       }
@@ -334,7 +383,7 @@ export class VdMultiSelect<T = string> extends VdListboxBase<T, T[]> {
   }
 
   writeValue(value: T[] | null): void {
-    this.value.set(vdUniqueSelection(value, this.equal));
+    this.value.set(vdUniqueSelection(value, this.comparator()));
   }
 
   protected remove(value: T): void {

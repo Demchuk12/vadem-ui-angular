@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { Page } from '@playwright/test';
-import { openGallery } from './fixtures';
+import { checkWheelScroll, expectActiveOption, openGallery } from './fixtures';
 
 /** Playwright can't `press` Cyrillic keys; real layouts send keydown with key="л". */
 async function typeKey(page: Page, key: string) {
@@ -313,4 +313,36 @@ test('object values and the none option work from both keyboards', async ({ page
   await search.fill('Льв');
   await search.press('Enter');
   await expect(trigger).toHaveText('Львів');
+});
+
+test('10,000 items keep keyboard targets visible and wheel scrolling bounded', async ({ page }) => {
+  await openGallery(page, 'select');
+  const control = page.getByRole('combobox', { name: 'Відділення', exact: true });
+  await control.click();
+  const list = page.locator('vd-select[data-open] [role=listbox]');
+  await expectActiveOption(control, 'Відділення №9001');
+  for (const [key, label] of [
+    ['End', 'Відділення №10000'],
+    ['ArrowUp', 'Відділення №9999'],
+    ['Home', 'Відділення №1'],
+    ['PageDown', 'Відділення №11'],
+  ]) {
+    await control.press(key);
+    await expectActiveOption(control, label);
+    expect(await list.locator('[role=option]').count()).toBeLessThan(60);
+  }
+  const results = await new AxeBuilder({ page })
+    .include('vd-select[data-open]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await checkWheelScroll(page, control, list);
+  await control.press('Enter');
+  await expect(control).toContainText('Відділення №1');
+  const search = page.getByRole('combobox', { name: 'Пошук відділення' });
+  await search.fill('9999');
+  await expectActiveOption(search, 'Відділення №9999');
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
+  await search.press('Enter');
+  await expect(search).toHaveValue('Відділення №9999');
 });

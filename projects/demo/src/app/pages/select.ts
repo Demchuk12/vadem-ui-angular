@@ -186,6 +186,15 @@ const people =
         </vd-field>
       </div>
     </section>
+    <section class="demo-section" aria-labelledby="branches" lang="uk">
+      <div class="demo-section__head"><h2 id="branches">10 000 відділень</h2></div>
+      <div class="demo-panel demo-form-grid">
+        <vd-field label="Відділення"><vd-select [items]="branches" [value]="9001" /></vd-field>
+        <vd-field label="Пошук відділення"
+          ><vd-combobox [items]="branches" placeholder="Введіть номер"
+        /></vd-field>
+      </div>
+    </section>
   `,
   styles: `
     .demo-form-grid {
@@ -207,6 +216,10 @@ const people =
   `,
 })
 export default class SelectPage {
+  readonly branches = Array.from({ length: 10_000 }, (_, i) => ({
+    value: i + 1,
+    label: `Відділення №${i + 1}`,
+  }));
   protected readonly cities = [
     { value: 'kyiv', label: 'Київ' },
     { value: 'kharkiv', label: 'Харків' },

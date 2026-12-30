@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { leaveKey, openGallery } from './fixtures';
+import { leaveKey, checkWheelScroll, expectActiveOption, openGallery } from './fixtures';
 
 test('keyboard toggles multiple values without closing or changing selection on Tab', async ({
   page,
@@ -272,4 +272,44 @@ test('remote multi-select keeps the picked label across result sets', async ({ p
   await input.fill('Одеса');
   await expect(page.getByRole('option', { name: 'Одеса' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Вилучити Львів' })).toBeVisible();
+});
+
+test('10,000 items keep keyboard targets visible and wheel scrolling bounded', async ({ page }) => {
+  await openGallery(page, 'multi-select');
+  const control = page.getByRole('combobox', { name: 'Відділення', exact: true });
+  const list = page.locator('vd-multi-select[data-open] [role=listbox]');
+  await control.press('ArrowUp');
+  await expectActiveOption(control, 'Відділення №10000');
+  await control.press('PageUp');
+  await expectActiveOption(control, 'Відділення №9990');
+  await control.press('Escape');
+  await control.click();
+  await expectActiveOption(control, 'Відділення №1');
+  for (const [key, label] of [
+    ['PageDown', 'Відділення №11'],
+    ['PageUp', 'Відділення №1'],
+    ['ArrowUp', 'Вибрати всі'],
+    ['PageDown', 'Відділення №10'],
+  ]) {
+    await control.press(key);
+    await expectActiveOption(control, label);
+    expect(await list.locator('[role=option]').count()).toBeLessThan(60);
+  }
+  const results = await new AxeBuilder({ page })
+    .include('vd-multi-select[data-open]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await checkWheelScroll(page, control, list);
+  const all = list.getByRole('option', { name: 'Вибрати всі' });
+  await all.click();
+  await expect(all).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('vd-multi-select[data-open] [role=status]').first()).toHaveText(
+    'Обрано: 10000',
+  );
+  await control.press('Enter');
+  await expect(all).toHaveAttribute('aria-selected', 'false');
+  await control.fill('9999');
+  await expectActiveOption(control, 'Відділення №9999');
+  await expect(list.getByRole('option')).toHaveCount(2);
 });
