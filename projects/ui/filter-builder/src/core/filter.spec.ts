@@ -70,6 +70,17 @@ describe('filter tree', () => {
     ).toBe(false);
     expect(vdFilterMatches({ ...any, items: [group()] }, {}, fields)).toBe(true);
   });
+  it('joins the conditions of nested groups by all or any', () => {
+    const cities: VdFilterGroup = {
+      id: 'cities',
+      match: 'any',
+      items: [row('city', 'equals', 'Kyiv'), { ...row('city', 'equals', 'Lviv'), id: 'second' }],
+    };
+    const query = group(row('cost', 'greater', 10), cities);
+    expect(vdFilterMatches(query, { city: 'Lviv', cost: 11 }, fields)).toBe(true);
+    expect(vdFilterMatches(query, { city: 'Lviv', cost: 10 }, fields)).toBe(false);
+    expect(vdFilterMatches(query, { city: 'Odesa', cost: 11 }, fields)).toBe(false);
+  });
   it('normalizes text and apostrophes', () => {
     expect(
       vdFilterMatches(
