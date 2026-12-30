@@ -175,6 +175,11 @@ export const EXAMPLES = [
     'Done',
   ],
   [
+    ['filter-builder'],
+    `<vd-filter-builder [fields]="[{id:'city',label:'City',type:'text'}]" [value]="{id:'root',match:'all',items:[{id:'a',field:'city',operator:'contains',value:'Kyiv'}]}" />`,
+    'Kyiv',
+  ],
+  [
     ['tree-select', 'tree'],
     '<vd-tree-select placeholder="Folder" checkable><ul vdTree><li vdTreeItem value="a" label="Reports" lazy></li></ul></vd-tree-select>',
     'Reports',

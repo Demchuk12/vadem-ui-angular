@@ -1,0 +1,133 @@
+@if (value().items.length) {
+  <vd-segmented
+    size="sm"
+    [attr.aria-label]="t.match"
+    [value]="value().match"
+    (valueChange)="match($event)"
+    [disabled]="disabled()"
+  >
+    <vd-segment value="all">{{ t.all }}</vd-segment>
+    <vd-segment value="any">{{ t.any }}</vd-segment>
+  </vd-segmented>
+  <ul class="vd-filter-group__items">
+    @for (row of value().items; track row.id; let i = $index) {
+      @if ('items' in row) {
+        <li>
+          <div class="vd-filter-group__nested">
+            <vd-filter-builder
+              [label]="t.group + ' ' + (i + 1)"
+              [fields]="fields()"
+              [value]="row"
+              (valueChange)="replace($event)"
+              [disabled]="disabled()"
+              [maxDepth]="maxDepth() - 1"
+            />
+            <button
+              vdButton
+              iconOnly
+              variant="ghost"
+              [disabled]="disabled()"
+              [attr.aria-label]="t.removeGroup + ' ' + (i + 1)"
+              (click)="discard(i)"
+            >
+              <vd-icon name="trash" />
+            </button>
+          </div>
+        </li>
+      } @else {
+        @let field = byId().get(row.field);
+        <li class="vd-filter-group__row" [attr.aria-label]="t.condition + ' ' + (i + 1)">
+          <vd-select
+            #fieldControl
+            [items]="fieldItems()"
+            [aria-label]="t.field"
+            [placeholder]="row.field"
+            [value]="row.field"
+            (valueChange)="selectField(row, $event)"
+            [disabled]="disabled()"
+          />
+          @if (field) {
+            <vd-select
+              [items]="field.operators"
+              [aria-label]="t.operator"
+              [value]="row.operator"
+              (valueChange)="selectOperator(row, $event)"
+              [disabled]="disabled()"
+            />
+            @if (!unary(row.operator)) {
+              @if (field.type === 'choice') {
+                <vd-multi-select
+                  [aria-label]="t.value"
+                  [placeholder]="t.value"
+                  [items]="field.options"
+                  [value]="choices(row.value)"
+                  (valueChange)="edit(row, $event)"
+                  [disabled]="disabled()"
+                />
+              } @else {
+                <div class="vd-filter-group__range">
+                  @for (key of row.operator === 'between' ? bounds : single; track key) {
+                    @let part = bound(row.value, key);
+                    @if (field.type === 'date') {
+                      <vd-date-picker
+                        [aria-label]="t[key]"
+                        [placeholder]="t[key]"
+                        [value]="typeof part === 'string' ? part : null"
+                        (valueChange)="editBound(row, key, $event)"
+                        [disabled]="disabled()"
+                      />
+                    } @else {
+                      <input
+                        vdInput
+                        #control
+                        [type]="field.type"
+                        [attr.step]="field.type === 'number' ? 'any' : null"
+                        [attr.aria-label]="t[key]"
+                        [placeholder]="t[key]"
+                        [value]="part ?? ''"
+                        (input)="editBound(row, key, inputValue(control))"
+                        [disabled]="disabled()"
+                      />
+                    }
+                  }
+                </div>
+              }
+            }
+          } @else {
+            <span>{{ t.missing }}</span>
+          }
+          <button
+            #removeButton
+            vdButton
+            iconOnly
+            variant="ghost"
+            [disabled]="disabled()"
+            [attr.aria-label]="
+              t.removeCondition + ' ' + (i + 1) + ', ' + (field?.label ?? row.field)
+            "
+            (click)="discard(i)"
+          >
+            <vd-icon name="x" />
+          </button>
+        </li>
+      }
+    }
+  </ul>
+} @else {
+  <p>{{ t.empty }}</p>
+}
+<div class="vd-filter-group__actions">
+  <button #addButton vdButton [disabled]="disabled() || !fields().length" (click)="append(false)">
+    <vd-icon slot="start" name="plus" />{{ t.addCondition }}
+  </button>
+  @if (maxDepth() > 1) {
+    <button
+      vdButton
+      variant="ghost"
+      [disabled]="disabled() || !fields().length"
+      (click)="append(true)"
+    >
+      <vd-icon slot="start" name="plus" />{{ t.addGroup }}
+    </button>
+  }
+</div>

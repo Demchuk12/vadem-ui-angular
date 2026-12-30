@@ -2404,3 +2404,18 @@ its own pace.
   its tests against the packed library.
 - That check found that `formControlName` sets its control after `ngOnInit` of a value accessor, so
   such controls ask the parent form for it (`vdNgControlState`).
+
+### D186 — Filter builder drafts (2026-12-30)
+
+- Each group reuses the builder with one less level available for additions. Existing branches
+  stay editable even when an application lowers the depth limit.
+- A new group starts with one condition so keyboard users land on its field. Empty subgroups and
+  incomplete rows stay in the draft but never influence an any group during evaluation.
+- Date bounds use two date pickers so each change can emit a partial range. Record dates use the
+  written day even when an ISO timestamp carries an offset.
+
+### D187 — Budget for the 1.6 components (2026-12-30)
+
+- The budget for all modules together rises from 215,000 to 230,000 bytes for the filter builder and
+  the data grid. The limits for one module and for the styles stay as they were, so an
+  application that imports neither component pays nothing.

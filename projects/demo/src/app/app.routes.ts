@@ -45,6 +45,7 @@ export const NAV: DemoNavGroup[] = [
       { path: 'autocomplete', label: 'Autocomplete' },
       { path: 'multi-select', label: 'Multi-select' },
       { path: 'tree-select', label: 'Tree select' },
+      { path: 'filter-builder', label: 'Filter builder' },
       { path: 'choice', label: 'Checkbox & Switch' },
       { path: 'radio', label: 'Radio & Fieldset' },
       { path: 'rating', label: 'Rating' },
@@ -331,6 +332,11 @@ const galleryRoutes: Routes = [
   { path: 'tooltip', title: 'Tooltip · Vadem', loadComponent: () => import('./pages/tooltip') },
   { path: 'toast', title: 'Toast · Vadem', loadComponent: () => import('./pages/toast') },
   { path: 'select', title: 'Select · Vadem', loadComponent: () => import('./pages/select') },
+  {
+    path: 'filter-builder',
+    title: 'Filter builder · Vadem',
+    loadComponent: () => import('./pages/filter-builder'),
+  },
   {
     path: 'tree-select',
     title: 'Tree select · Vadem',

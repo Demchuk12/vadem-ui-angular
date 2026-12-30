@@ -461,6 +461,7 @@ export const CATALOG: Record<
     { name: 'Select', route: 'select' },
     { name: 'Multi-select', route: 'multi-select', experimental: true },
     { name: 'Tree select', route: 'tree-select', experimental: true },
+    { name: 'Filter builder', route: 'filter-builder', experimental: true },
     { name: 'Autocomplete', route: 'autocomplete' },
     { name: 'Segmented', route: 'segmented' },
     { name: 'Slider', route: 'slider', experimental: true },

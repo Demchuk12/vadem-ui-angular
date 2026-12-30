@@ -249,6 +249,46 @@ export interface VdLocale {
   toast: { label: string; closeLabel: string };
   toolbar: { label: string };
   tree: { label: string };
+  filterBuilder?: {
+    label: string;
+    match: string;
+    all: string;
+    any: string;
+    field: string;
+    operator: string;
+    value: string;
+    from: string;
+    to: string;
+    addCondition: string;
+    addGroup: string;
+    empty: string;
+    missing: string;
+    group: string;
+    condition: string;
+    removeGroup: string;
+    removeCondition: string;
+    operators: {
+      contains: string;
+      notContains: string;
+      equals: string;
+      notEquals: string;
+      startsWith: string;
+      isEmpty: string;
+      isNotEmpty: string;
+      less: string;
+      lessOrEqual: string;
+      greater: string;
+      greaterOrEqual: string;
+      between: string;
+      on: string;
+      before: string;
+      after: string;
+      isTrue: string;
+      isFalse: string;
+      isAnyOf: string;
+      isNoneOf: string;
+    };
+  };
   treeSelect?: { countText: (count: number) => string; clearLabel: string };
   uploadList: {
     label: string;
@@ -570,6 +610,46 @@ export const vdLocaleEn: VdLocale = {
   toast: { label: 'Notifications', closeLabel: 'Close' },
   toolbar: { label: 'Toolbar' },
   tree: { label: 'Tree' },
+  filterBuilder: {
+    label: 'Filters',
+    match: 'Match',
+    all: 'All conditions',
+    any: 'Any condition',
+    field: 'Field',
+    operator: 'Operator',
+    value: 'Value',
+    from: 'From',
+    to: 'To',
+    addCondition: 'Add condition',
+    addGroup: 'Add group',
+    empty: 'Add a condition to narrow the results.',
+    missing: 'This field is no longer available.',
+    group: 'Group',
+    condition: 'Condition',
+    removeGroup: 'Remove group',
+    removeCondition: 'Remove condition',
+    operators: {
+      contains: 'contains',
+      notContains: 'does not contain',
+      equals: 'equals',
+      notEquals: 'does not equal',
+      startsWith: 'starts with',
+      isEmpty: 'is empty',
+      isNotEmpty: 'is not empty',
+      less: 'less than',
+      lessOrEqual: 'at most',
+      greater: 'greater than',
+      greaterOrEqual: 'at least',
+      between: 'between',
+      on: 'on',
+      before: 'before',
+      after: 'after',
+      isTrue: 'is true',
+      isFalse: 'is false',
+      isAnyOf: 'is any of',
+      isNoneOf: 'is none of',
+    },
+  },
   treeSelect: {
     countText: (count) =>
       vdPlural('en', count, { one: '# item selected', other: '# items selected' }),
@@ -913,6 +993,46 @@ export const vdLocaleUk: VdLocale = {
   toast: { label: 'Сповіщення', closeLabel: 'Закрити' },
   toolbar: { label: 'Панель інструментів' },
   tree: { label: 'Дерево' },
+  filterBuilder: {
+    label: 'Фільтри',
+    match: 'Збіг умов',
+    all: 'Усі умови',
+    any: 'Будь-яка умова',
+    field: 'Поле',
+    operator: 'Оператор',
+    value: 'Значення',
+    from: 'Від',
+    to: 'До',
+    addCondition: 'Додати умову',
+    addGroup: 'Додати групу',
+    empty: 'Додайте умову, щоб звузити пошук.',
+    missing: 'Це поле більше недоступне.',
+    group: 'Група',
+    condition: 'Умова',
+    removeGroup: 'Видалити групу',
+    removeCondition: 'Видалити умову',
+    operators: {
+      contains: 'містить',
+      notContains: 'не містить',
+      equals: 'дорівнює',
+      notEquals: 'не дорівнює',
+      startsWith: 'починається з',
+      isEmpty: 'порожнє',
+      isNotEmpty: 'не порожнє',
+      less: 'менше ніж',
+      lessOrEqual: 'не більше ніж',
+      greater: 'більше ніж',
+      greaterOrEqual: 'не менше ніж',
+      between: 'між',
+      on: 'саме',
+      before: 'до',
+      after: 'після',
+      isTrue: 'так',
+      isFalse: 'ні',
+      isAnyOf: 'одне з',
+      isNoneOf: 'жодне з',
+    },
+  },
   treeSelect: {
     countText: (count) =>
       vdPlural('uk', count, {

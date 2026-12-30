@@ -1,0 +1,95 @@
+@layer vd.components {
+  .vd-filter-builder {
+    --vd-filter-builder-gap: calc(var(--vd-space-2) * var(--vd-density));
+    --vd-filter-builder-padding: calc(var(--vd-space-3) * var(--vd-density));
+    --vd-filter-builder-border: var(--vd-color-border-strong);
+    --vd-filter-builder-muted: var(--vd-color-text-muted);
+    min-inline-size: 0;
+  }
+  .vd-filter-builder,
+  .vd-filter-group__items,
+  .vd-filter-group__row,
+  .vd-filter-group__range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--vd-filter-builder-gap);
+    min-inline-size: 0;
+  }
+  .vd-filter-builder {
+    container: vd-filter / inline-size;
+    gap: var(--vd-filter-builder-padding);
+  }
+  .vd-filter-builder > .vd-segmented {
+    justify-self: start;
+  }
+  .vd-filter-group__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vd-filter-group__nested {
+    position: relative;
+    padding: var(--vd-filter-builder-padding);
+    border: var(--vd-border-width) solid var(--vd-filter-builder-border);
+    border-radius: calc(var(--vd-radius-control) + var(--vd-filter-builder-padding));
+  }
+  .vd-filter-group__nested > button {
+    position: absolute;
+    inset-block-start: var(--vd-filter-builder-padding);
+    inset-inline-end: var(--vd-filter-builder-padding);
+  }
+  .vd-filter-group__nested > .vd-filter-builder > :first-child {
+    margin-inline-end: var(--vd-control-height-md);
+  }
+  .vd-filter-group__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vd-filter-builder-gap);
+  }
+  .vd-filter-builder > p,
+  .vd-filter-group__row > span {
+    color: var(--vd-filter-builder-muted);
+    font-size: var(--vd-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .vd-filter-group__row {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) auto;
+  }
+  .vd-filter-group__row > button {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .vd-filter-group__row > span {
+    grid-column: 2/4;
+  }
+  .vd-filter-group__range:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vd-filter-builder .vd-date-picker {
+    max-inline-size: none;
+  }
+  @container vd-filter (width < 40rem) {
+    .vd-filter-group__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .vd-filter-group__row > button {
+      grid-column: 2;
+    }
+    .vd-filter-group__row > :not(:first-child, button) {
+      grid-column: 1/-1;
+    }
+    .vd-filter-group__range:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vd-filter-group__row + .vd-filter-group__row {
+      padding-block-start: var(--vd-filter-builder-gap);
+      border-block-start: var(--vd-border-width) solid var(--vd-filter-builder-border);
+    }
+  }
+  @media (forced-colors: active) {
+    .vd-filter-group__nested {
+      border-color: CanvasText;
+    }
+  }
+}

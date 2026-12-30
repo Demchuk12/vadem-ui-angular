@@ -878,6 +878,27 @@
     ],
     "classes": {}
   },
+  "@vadem/ui/filter-builder": {
+    "exports": [
+      "VdFilterBuilder",
+      "vdFilterComplete",
+      "VdFilterCondition (type)",
+      "VdFilterField (type)",
+      "VdFilterFieldType (type)",
+      "VdFilterGroup (type)",
+      "vdFilterMatches",
+      "VdFilterOperator (type)",
+      "VdFilterValue (type)"
+    ],
+    "classes": {
+      "VdFilterBuilder": {
+        "kind": "component",
+        "selector": "vd-filter-builder",
+        "inputs": ["disabled", "fields!", "label", "maxDepth", "value"],
+        "outputs": ["valueChange"]
+      }
+    }
+  },
   "@vadem/ui/form-error-summary": {
     "exports": ["VdFormError (type)", "VdFormErrorSummary"],
     "classes": {
